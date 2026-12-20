@@ -170,7 +170,7 @@
       padding: 14px;
     }
     .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
     .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .pill-ok { color: var(--ok); font-weight: 600; }
     .pill-warn { color: #f59e0b; font-weight: 600; }
@@ -266,7 +266,7 @@
     </section>
 
     <section class="toolbar">
-      <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, મોબાઈલ શોધો" />
+      <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
       <select id="villageFilter">
         <option value="">બધા ગામ</option>
       </select>
@@ -282,6 +282,8 @@
       <h3 id="memberModalTitle">નવો સભ્ય ઉમેરો</h3>
       <input id="mName" class="field-input" type="text" placeholder="સભ્યનું પૂરું નામ" />
       <input id="mVillage" class="field-input" type="text" placeholder="ગામ" />
+      <input id="mCity" class="field-input" type="text" placeholder="શહેર (City - દા.ત. અમદાવાદ, મુંબઈ)" />
+      <input id="mAddress" class="field-input" type="text" placeholder="સરનામું (સોસાયટી, ફ્લેટ/મકાન, વિસ્તાર)" />
       <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
       <label class="check-row">
         <input id="mFeePaid" type="checkbox" />
@@ -379,6 +381,14 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(v) {
+      return String(v || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function showToast(msg, isError = false) {
       const t = $("toast");
@@ -484,6 +494,8 @@
       $("memberModalTitle").textContent = member ? "સભ્યની વિગત સુધારો" : "નવો સભ્ય ઉમેરો";
       $("mName").value = member?.name || "";
       $("mVillage").value = member?.village || state.selectedVillage || "";
+      $("mCity").value = member?.city || "";
+      $("mAddress").value = member?.address || "";
       $("mPhone").value = member?.phone || "";
       $("mFeePaid").checked = Boolean(member?.feePaid);
       $("memberModal").classList.add("open");
@@ -513,7 +525,7 @@
       const sel = $("villageFilter");
       const current = sel.value;
       const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${v}">${v}</option>`).join("");
+      sel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       sel.value = villages.includes(current) ? current : "";
     }
 
@@ -532,9 +544,9 @@
         area.innerHTML = list.length
           ? list.map((c) => `
               <div class="card">
-                <h3>${c.memberName || "-"}</h3>
-                <div class="muted">ગામ: ${c.village || "-"} • તારીખ: ${c.date || "-"}</div>
-                <div class="muted" style="margin-top:4px;">નોંધ: ${c.note || "-"} • રકમ: ₹${c.amount || 100}</div>
+                <h3>${escapeHtml(c.memberName || "-")}</h3>
+                <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div>
+                <div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")} • રકમ: ₹${escapeHtml(c.amount || 100)}</div>
               </div>
             `).join("")
           : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`;
@@ -550,10 +562,10 @@
         area.innerHTML = map.size
           ? [...map.entries()].map(([v, count]) => `
               <div class="card">
-                <h3>📁 ${v}</h3>
+                <h3>📁 ${escapeHtml(v)}</h3>
                 <div class="muted">કુલ સભ્યો: ${count}</div>
                 <div class="row-actions">
-                  <button class="btn-outline" type="button" data-open-village="${v}">ખોલો</button>
+                  <button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button>
                 </div>
               </div>
             `).join("")
@@ -571,26 +583,32 @@
       const filtered = state.members.filter((m) => {
         const vMatch = !state.selectedVillage || m.village === state.selectedVillage;
         const tMatch = state.tab !== "paid" || Boolean(m.feePaid);
-        const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.phone || ""}`.toLowerCase().includes(q);
+        const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q);
         return vMatch && tMatch && qMatch;
       });
 
       area.innerHTML = filtered.length
-        ? filtered.map((m) => `
-            <div class="card">
-              <h3>${m.name || "-"}</h3>
-              <div class="muted">ગામ: ${m.village || "-"} • મો.: ${m.phone || "-"}</div>
-              <div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">
-                ${m.feePaid ? "₹300 ફી ભરેલી" : "₹100 / ફી બાકી"}
-              </div>
-              ${canWrite() ? `
-                <div class="row-actions">
-                  <button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>
-                  <button class="btn-outline" type="button" data-del="${m.id}">Delete</button>
+        ? filtered.map((m) => {
+            const locParts = [m.village, m.city].map((x) => (x || "").trim()).filter(Boolean);
+            const locLine = locParts.length ? locParts.join(" • ") : "-";
+            const addrLine = (m.address || "").trim();
+            return `
+              <div class="card">
+                <h3>${escapeHtml(m.name || "-")}</h3>
+                <div class="muted">ગામ/શહેર: ${escapeHtml(locLine)} • મો.: ${escapeHtml(m.phone || "-")}</div>
+                ${addrLine ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(addrLine)}</div>` : ""}
+                <div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">
+                  ${m.feePaid ? "₹300 ફી ભરેલી" : "₹100 / ફી બાકી"}
                 </div>
-              ` : ""}
-            </div>
-          `).join("")
+                ${canWrite() ? `
+                  <div class="row-actions">
+                    <button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>
+                    <button class="btn-outline" type="button" data-del="${m.id}">Delete</button>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")
         : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
 
       area.querySelectorAll("[data-edit]").forEach((btn) => {
@@ -639,6 +657,8 @@
       const payload = {
         name: ($("mName").value || "").trim(),
         village: ($("mVillage").value || "").trim(),
+        city: ($("mCity").value || "").trim(),
+        address: ($("mAddress").value || "").trim(),
         phone: ($("mPhone").value || "").trim(),
         feePaid: Boolean($("mFeePaid").checked),
         updatedAt: serverTimestamp()

@@ -68,7 +68,7 @@
       position: absolute;
       right: 0;
       top: 44px;
-      min-width: 210px;
+      min-width: 215px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -233,6 +233,8 @@
         <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
         <button id="openPinBtn" type="button">Admin PIN Unlock</button>
         <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
+        <button id="shareAppBtn" type="button">Share App</button>
+        <button id="installAppBtn" type="button">Install App</button>
         <button id="logoutBtn" type="button">Logout</button>
       </div>
     </div>
@@ -359,12 +361,15 @@
     };
 
     const ADMIN_PIN = "1234";
+    const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
+
+    let deferredInstallPrompt = null;
 
     const state = {
       tab: "folders",
@@ -403,6 +408,64 @@
       document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
     }
     window.closeModals = closeModals;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      showToast("એપ Install થઈ ગઈ.");
+    });
+
+    async function handleShareApp() {
+      $("menuDropdown")?.classList.remove("open");
+      const shareData = {
+        title: "પરિવાર સુરક્ષા કવચ",
+        text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ એપ",
+        url: APP_URL
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(APP_URL);
+        showToast("લિંક કોપી થઈ ગઈ.");
+      } catch {
+        showToast(APP_URL);
+      }
+    }
+
+    async function handleInstallApp() {
+      $("menuDropdown")?.classList.remove("open");
+
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+        showToast("એપ પહેલેથી જ Install થયેલી છે.");
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === "accepted") {
+          showToast("Install શરૂ થઈ ગયું.");
+        } else {
+          showToast("Install રદ કર્યું.");
+        }
+        return;
+      }
+
+      showToast("Chrome માં ⋮ → Add to Home screen / Install app દબાવો.");
+    }
 
     function canWrite() {
       return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
@@ -637,6 +700,8 @@
     $("openPinBtn").addEventListener("click", openPinModal);
     $("verifyPinBtn").addEventListener("click", verifyPin);
     $("openCaseModalBtn").addEventListener("click", openCaseModal);
+    $("shareAppBtn").addEventListener("click", handleShareApp);
+    $("installAppBtn").addEventListener("click", handleInstallApp);
     $("addMemberBtn").addEventListener("click", () => openMemberModal(null));
 
     $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });

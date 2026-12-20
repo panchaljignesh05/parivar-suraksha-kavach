@@ -15,10 +15,10 @@
     :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#f59e0b; --ok:#22c55e; --warn:#ef4444; --line:#334155; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:var(--bg);color:var(--text);padding:14px}
-    .wrap{max-width:980px;margin:0 auto}
+    .wrap{max-width:1100px;margin:0 auto}
     h1{margin:0 0 4px;font-size:20px;color:var(--accent)}
     .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
     .kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:20px;font-weight:700;margin-top:4px}
     .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -27,13 +27,19 @@
     button.ok{background:var(--ok);color:#052e16;font-weight:700}
     .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
     .panel.active{display:block}
-    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
     input,select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:#fff}
-    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
-    th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+    th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
     .badge{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
     .paid{background:#14532d;color:#86efac} .pending{background:#450a0a;color:#fca5a5}
     .status{font-size:12px;color:var(--muted);margin-bottom:8px}
+    details.folder{background:#0f172a;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+    details.folder summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;background:#162033}
+    details.folder summary::-webkit-details-marker{display:none}
+    .folder-meta{font-size:12px;color:var(--muted);font-weight:500}
+    .folder-body{padding:0 10px 10px;overflow-x:auto}
+    .subhead{margin:14px 0 6px;font-size:14px;color:var(--accent);font-weight:700}
   </style>
 </head>
 <body>
@@ -44,55 +50,101 @@
 
   <div class="grid">
     <div class="kpi"><div class="l">કુલ સભ્યો</div><div class="v" id="kMembers">0</div></div>
+    <div class="kpi"><div class="l">કુલ ગામ (Folders)</div><div class="v" id="kVillages">0</div></div>
+    <div class="kpi"><div class="l">કુલ અવસાન કેસ</div><div class="v" id="kCases">0</div></div>
     <div class="kpi"><div class="l">સભ્ય ફી જમા (₹300)</div><div class="v" id="kRegFee">₹0</div></div>
     <div class="kpi"><div class="l">અવસાન ફંડ જમા (₹100)</div><div class="v" id="kFund">₹0</div></div>
     <div class="kpi"><div class="l">પરિવાર સહાય (75%)</div><div class="v" id="kFamily">₹0</div></div>
     <div class="kpi"><div class="l">રિઝર્વ (20%) / ખર્ચ (5%)</div><div class="v" id="kSplit">₹0 / ₹0</div></div>
   </div>
 
+  <div class="row">
+    <input id="searchBox" placeholder="નામ, ગામ, ઘર નં. કે મોબાઇલથી શોધો..." oninput="renderAll()" />
+  </div>
+
   <div class="tabs">
-    <button class="active" onclick="showTab('members',this)">સભ્યો (Members)</button>
-    <button onclick="showTab('cases',this)">અવસાન કેસ (Cases)</button>
+    <button class="active" onclick="showTab('folders',this)">ગામ વાઈઝ ફોલ્ડર્સ</button>
+    <button onclick="showTab('paid300',this)">₹300 ભરેલા (ફોલ્ડર્સ)</button>
+    <button onclick="showTab('paid100',this)">₹100 ભરેલા (ફોલ્ડર્સ)</button>
+    <button onclick="showTab('allList',this)">કુલ સભ્યોનું લિસ્ટ</button>
+    <button onclick="showTab('cases',this)">અવસાન કેસ (રજિસ્ટર & ફોલ્ડર્સ)</button>
     <button onclick="showTab('collect',this)">₹100 કલેક્શન</button>
     <button onclick="showTab('report',this)">રિપોર્ટ / CSV</button>
   </div>
 
-  <div id="members" class="panel active">
+  <div class="panel active" id="folders">
     <div class="row">
+      <input id="mVillage" placeholder="ગામનું નામ (ફોલ્ડર)" />
+      <input id="mHouse" placeholder="ઘર / પરિવાર નં." />
       <input id="mName" placeholder="સભ્યનું પૂરું નામ" />
-      <input id="mVillage" placeholder="ગામનું નામ" />
       <input id="mAddress" placeholder="સરનામું" />
       <input id="mPhone" placeholder="મોબાઇલ / WhatsApp" />
       <select id="mFee"><option value="paid">₹300 ફી: જમા</option><option value="pending">₹300 ફી: બાકી</option></select>
       <button class="primary" onclick="addMember()">+ સભ્ય ઉમેરો</button>
     </div>
-    <div class="row">
-      <input id="searchBox" placeholder="નામ, ગામ કે મોબાઇલથી શોધો..." oninput="renderMembers()" />
-    </div>
-    <table><thead><tr><th>નામ</th><th>ગામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>₹300 ફી</th><th>ક્રિયા</th></tr></thead><tbody id="memberRows"></tbody></table>
+    <div id="folderContainer"></div>
   </div>
 
-  <div id="cases" class="panel">
+  <div class="panel" id="paid300">
+    <p class="status">જે સભ્યોની ₹300 સભ્ય ફી જમા થઈ છે તેમનું ગામ વાઈઝ ફોલ્ડર લિસ્ટ:</p>
+    <div id="paid300Container"></div>
+  </div>
+
+  <div class="panel" id="paid100">
     <div class="row">
-      <input id="cName" placeholder="મરણ પામનારનું નામ" />
-      <input id="cVillage" placeholder="ગામ" />
+      <select id="paid100CaseSelect" onchange="renderPaid100()"></select>
+    </div>
+    <p class="status">પસંદ કરેલા કેસ માટે જે સભ્યોએ ₹100 ભર્યા છે તેમનું ગામ વાઈઝ ફોલ્ડર લિસ્ટ:</p>
+    <div id="paid100Container"></div>
+  </div>
+
+  <div class="panel" id="allList">
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ગામ</th><th>ઘર નં.</th><th>નામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>₹300 ફી</th><th>ક્રિયા</th></tr></thead>
+        <tbody id="allMemberRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="cases">
+    <div class="row">
+      <input id="cName" placeholder="મરણ પામનારનું પૂરું નામ" />
+      <input id="cVillage" placeholder="ગામનું નામ" />
+      <input id="cHouse" placeholder="ઘર / પરિવાર નં." />
+      <input id="cAddress" placeholder="સરનામું" />
+      <input id="cPhone" placeholder="પરિવારનો મોબાઇલ" />
       <input id="cDate" type="date" />
-      <button class="primary" onclick="addCase()">+ કેસ ઉમેરો</button>
+      <input id="cNote" placeholder="નોંધ (દા.ત. પ્રાર્થનાસભા તારીખ)" />
+      <button class="primary" onclick="addCase()">+ અવસાન કેસ ઉમેરો</button>
     </div>
-    <table><thead><tr><th>નામ</th><th>ગામ</th><th>તારીખ</th><th>7 દિવસ મર્યાદા</th><th>ક્રિયા</th></tr></thead><tbody id="caseRows"></tbody></table>
+
+    <div class="subhead">સળંગ અવસાન રજિસ્ટર (શરૂઆતથી અત્યાર સુધી)</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ક્રમ</th><th>નામ</th><th>ગામ</th><th>ઘર નં.</th><th>સરનામું</th><th>મોબાઇલ</th><th>અવસાન તારીખ</th><th>નોંધ</th><th>₹100 જમા</th><th>7 દિવસ મર્યાદા</th><th>ક્રિયા</th></tr></thead>
+        <tbody id="caseRows"></tbody>
+      </table>
+    </div>
+
+    <div class="subhead">મહિના/વર્ષ વાઈઝ અવસાન ફોલ્ડર્સ</div>
+    <div id="caseFolderContainer"></div>
   </div>
 
-  <div id="collect" class="panel">
+  <div class="panel" id="collect">
     <div class="row">
       <select id="caseSelect" onchange="renderCollect()"></select>
       <select id="villageFilter" onchange="renderCollect()"><option value="">બધા ગામ</option></select>
     </div>
-    <table><thead><tr><th>સભ્ય</th><th>ગામ</th><th>સ્થિતિ</th><th>ક્રિયા</th></tr></thead><tbody id="collectRows"></tbody></table>
+    <table><thead><tr><th>સભ્ય</th><th>ગામ</th><th>ઘર નં.</th><th>સ્થિતિ</th><th>ક્રિયા</th></tr></thead><tbody id="collectRows"></tbody></table>
   </div>
 
-  <div id="report" class="panel">
-    <p>બધા સભ્યો અને ₹300 ફી નો હિસાબ CSV (Excel) માં ડાઉનલોડ કરો:</p>
-    <button class="ok" onclick="downloadCSV()">CSV રિપોર્ટ ડાઉનલોડ કરો</button>
+  <div class="panel" id="report">
+    <p>બધા સભ્યો અને અવસાન કેસ CSV (Excel) માં ડાઉનલોડ કરો:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="ok" onclick="downloadCSV()">સભ્યો CSV ડાઉનલોડ કરો</button>
+      <button class="primary" onclick="downloadCasesCSV()">અવસાન કેસ CSV ડાઉનલોડ કરો</button>
+    </div>
   </div>
 </div>
 
@@ -115,6 +167,7 @@
   const db = getFirestore(app);
 
   let members = [], cases = [], payments = {};
+  const openFolders = new Set();
 
   onSnapshot(collection(db, "members"), snap => {
     members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -143,12 +196,19 @@
   };
 
   window.addMember = async () => {
-    const name = mName.value.trim(), village = mVillage.value.trim();
-    if (!name || !village) return alert("નામ અને ગામ લખો.");
+    const village = mVillage.value.trim();
+    const name = mName.value.trim();
+    if (!village || !name) return alert("ગામનું નામ અને સભ્યનું નામ લખો.");
+    openFolders.add(`all_${village}`);
     await addDoc(collection(db, "members"), {
-      name, village, address: mAddress.value.trim(), phone: mPhone.value.trim(), fee: mFee.value
+      village,
+      houseNo: mHouse.value.trim(),
+      name,
+      address: mAddress.value.trim(),
+      phone: mPhone.value.trim(),
+      fee: mFee.value
     });
-    mName.value = mVillage.value = mAddress.value = mPhone.value = "";
+    mHouse.value = mName.value = mAddress.value = mPhone.value = "";
   };
 
   window.toggleFee = async (id, cur) => {
@@ -160,10 +220,23 @@
   };
 
   window.addCase = async () => {
-    const name = cName.value.trim(), village = cVillage.value.trim(), date = cDate.value;
-    if (!name || !village || !date) return alert("નામ, ગામ અને તારીખ ભરો.");
-    await addDoc(collection(db, "cases"), { name, village, date });
-    cName.value = cVillage.value = cDate.value = "";
+    const name = cName.value.trim();
+    const village = cVillage.value.trim();
+    const date = cDate.value;
+    if (!name || !village || !date) return alert("નામ, ગામ અને અવસાન તારીખ ભરો.");
+    const ym = date.slice(0, 7) || "અન્ય";
+    openFolders.add(`case_${ym}`);
+    await addDoc(collection(db, "cases"), {
+      name,
+      village,
+      houseNo: cHouse.value.trim(),
+      address: cAddress.value.trim(),
+      phone: cPhone.value.trim(),
+      date,
+      note: cNote.value.trim(),
+      createdAt: Date.now()
+    });
+    cName.value = cVillage.value = cHouse.value = cAddress.value = cPhone.value = cDate.value = cNote.value = "";
   };
 
   window.delCase = async (id) => {
@@ -181,56 +254,196 @@
     }
   };
 
-  function renderAll() {
-    renderMembers();
-    renderCases();
-    renderCollect();
-    renderKPIs();
+  function filteredMembers(source = members) {
+    const q = (searchBox.value || "").trim().toLowerCase();
+    if (!q) return source;
+    return source.filter(m =>
+      `${m.name || ""} ${m.village || ""} ${m.houseNo || ""} ${m.phone || ""} ${m.address || ""}`.toLowerCase().includes(q)
+    );
   }
 
-  window.renderMembers = () => {
-    const q = (searchBox.value || "").toLowerCase();
-    const list = members.filter(m => `${m.name} ${m.village} ${m.phone}`.toLowerCase().includes(q));
-    memberRows.innerHTML = list.map(m => `
-      <tr>
-        <td>${m.name}</td><td>${m.village}</td><td>${m.address || ""}</td><td>${m.phone || ""}</td>
-        <td><button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button></td>
-        <td><button onclick="delMember('${m.id}')">Delete</button></td>
-      </tr>`).join("");
-  };
+  function sortedCases() {
+    return cases.slice().sort((a, b) =>
+      (a.date || "").localeCompare(b.date || "") || ((a.createdAt || 0) - (b.createdAt || 0))
+    );
+  }
 
-  function renderCases() {
-    caseRows.innerHTML = cases.map(c => {
-      const daysLeft = Math.ceil((new Date(c.date).getTime() + 7*86400000 - Date.now()) / 86400000);
-      return `<tr><td>${c.name}</td><td>${c.village}</td><td>${c.date}</td><td>${daysLeft > 0 ? daysLeft + " દિવસ બાકી" : "7 દિવસ પૂર્ણ"}</td><td><button onclick="delCase('${c.id}')">Delete</button></td></tr>`;
+  function buildFoldersHTML(list, prefix, badgeText, showFeeBtn = true) {
+    const groups = new Map();
+    for (const m of list) {
+      const v = (m.village || "અન્ય").trim();
+      if (!groups.has(v)) groups.set(v, []);
+      groups.get(v).push(m);
+    }
+    const villages = [...groups.keys()].sort((a, b) => a.localeCompare(b, "gu"));
+    if (!villages.length) return `<p class="status">આ યાદીમાં હજુ કોઈ સભ્ય નથી.</p>`;
+    const hasSearch = !!(searchBox.value || "").trim();
+    return villages.map(v => {
+      const gm = groups.get(v);
+      const houses = new Set(gm.map(x => (x.houseNo || "").trim()).filter(Boolean));
+      const houseCount = houses.size || gm.length;
+      const folderKey = `${prefix}_${v}`;
+      const isOpen = hasSearch || openFolders.has(folderKey);
+      return `
+        <details class="folder" ${isOpen ? "open" : ""} ontoggle="onFolderToggle('${folderKey.replace(/'/g,"\\'")}', this.open)">
+          <summary>
+            <span>📁 ${v}</span>
+            <span class="folder-meta">${gm.length} સભ્યો • ${houseCount} ઘર • ${badgeText}</span>
+          </summary>
+          <div class="folder-body">
+            <table>
+              <thead><tr><th>ઘર નં.</th><th>નામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>${showFeeBtn ? "₹300 ફી" : "સ્થિતિ"}</th><th>ક્રિયા</th></tr></thead>
+              <tbody>
+                ${gm.map(m => `
+                  <tr>
+                    <td>${m.houseNo || "-"}</td>
+                    <td>${m.name}</td>
+                    <td>${m.address || ""}</td>
+                    <td>${m.phone || ""}</td>
+                    <td>${showFeeBtn
+                      ? `<button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button>`
+                      : `<span class="badge paid">${badgeText}</span>`
+                    }</td>
+                    <td><button onclick="delMember('${m.id}')">Delete</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      `;
     }).join("");
   }
 
-  window.renderCollect = () => {
-    const prevCase = caseSelect.value;
-    caseSelect.innerHTML = cases.map(c => `<option value="${c.id}">${c.name} (${c.village})</option>`).join("");
-    if (prevCase && cases.some(c => c.id === prevCase)) caseSelect.value = prevCase;
+  function renderFolders() {
+    const list = filteredMembers(members);
+    folderContainer.innerHTML = buildFoldersHTML(list, "all", `₹300 જમા: ${list.filter(x=>x.fee==="paid").length}`, true);
+  }
 
-    const villages = [...new Set(members.map(m => m.village))].sort();
+  function renderPaid300() {
+    const paidList = filteredMembers(members.filter(m => m.fee === "paid"));
+    paid300Container.innerHTML = buildFoldersHTML(paidList, "p300", `₹300 × ${paidList.length}`, true);
+  }
+
+  window.renderPaid100 = () => {
+    const listC = sortedCases();
+    const prev = paid100CaseSelect.value;
+    paid100CaseSelect.innerHTML = listC.map((c, i) => `<option value="${c.id}">#${i+1} ${c.name} (${c.village} • ${c.date})</option>`).join("");
+    if (prev && listC.some(c => c.id === prev)) paid100CaseSelect.value = prev;
+    const cid = paid100CaseSelect.value;
+    if (!cid) {
+      paid100Container.innerHTML = `<p class="status">પહેલા અવસાન કેસ ઉમેરો.</p>`;
+      return;
+    }
+    const paidIds = new Set(
+      Object.values(payments).filter(p => p.caseId === cid && p.paid).map(p => p.memberId)
+    );
+    const list100 = filteredMembers(members.filter(m => paidIds.has(m.id)));
+    paid100Container.innerHTML = buildFoldersHTML(list100, `p100_${cid}`, "₹100 જમા", false);
+  };
+
+  window.onFolderToggle = (key, isOpen) => {
+    if (isOpen) openFolders.add(key);
+    else openFolders.delete(key);
+  };
+
+  function renderAllList() {
+    const list = filteredMembers(members).slice().sort((a, b) =>
+      (a.village || "").localeCompare(b.village || "", "gu") || (a.name || "").localeCompare(b.name || "", "gu")
+    );
+    allMemberRows.innerHTML = list.map(m => `
+      <tr>
+        <td>${m.village}</td>
+        <td>${m.houseNo || "-"}</td>
+        <td>${m.name}</td>
+        <td>${m.address || ""}</td>
+        <td>${m.phone || ""}</td>
+        <td><button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button></td>
+        <td><button onclick="delMember('${m.id}')">Delete</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">કોઈ રેકોર્ડ મળ્યો નથી.</td></tr>`;
+  }
+
+  function renderCases() {
+    const listC = sortedCases();
+    caseRows.innerHTML = listC.map((c, idx) => {
+      const daysLeft = Math.ceil((new Date(c.date).getTime() + 7*86400000 - Date.now()) / 86400000);
+      const paidCount = Object.values(payments).filter(p => p.caseId === c.id && p.paid).length;
+      return `
+        <tr>
+          <td>#${idx + 1}</td>
+          <td>${c.name}</td>
+          <td>${c.village}</td>
+          <td>${c.houseNo || "-"}</td>
+          <td>${c.address || "-"}</td>
+          <td>${c.phone || "-"}</td>
+          <td>${c.date}</td>
+          <td>${c.note || "-"}</td>
+          <td>${paidCount} (₹${(paidCount * 100).toLocaleString("en-IN")})</td>
+          <td>${daysLeft > 0 ? daysLeft + " દિવસ બાકી" : "7 દિવસ પૂર્ણ"}</td>
+          <td><button onclick="delCase('${c.id}')">Delete</button></td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="11">હજુ કોઈ અવસાન કેસ નોંધાયેલ નથી.</td></tr>`;
+
+    const groups = new Map();
+    for (const c of listC) {
+      const ym = (c.date || "").slice(0, 7) || "અન્ય";
+      if (!groups.has(ym)) groups.set(ym, []);
+      groups.get(ym).push(c);
+    }
+    const yms = [...groups.keys()].sort().reverse();
+    caseFolderContainer.innerHTML = yms.map(ym => {
+      const gc = groups.get(ym);
+      const key = `case_${ym}`;
+      const isOpen = openFolders.has(key);
+      return `
+        <details class="folder" ${isOpen ? "open" : ""} ontoggle="onFolderToggle('${key}', this.open)">
+          <summary>
+            <span>📁 ${ym}</span>
+            <span class="folder-meta">${gc.length} કેસ</span>
+          </summary>
+          <div class="folder-body">
+            <table>
+              <thead><tr><th>નામ</th><th>ગામ</th><th>ઘર નં.</th><th>સરનામું</th><th>મોબાઇલ</th><th>તારીખ</th><th>નોંધ</th><th>ક્રિયા</th></tr></thead>
+              <tbody>
+                ${gc.map(c => `<tr><td>${c.name}</td><td>${c.village}</td><td>${c.houseNo || "-"}</td><td>${c.address || "-"}</td><td>${c.phone || "-"}</td><td>${c.date}</td><td>${c.note || "-"}</td><td><button onclick="delCase('${c.id}')">Delete</button></td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      `;
+    }).join("") || `<p class="status">ફોલ્ડર બનાવવા માટે કેસ ઉમેરો.</p>`;
+  }
+
+  window.renderCollect = () => {
+    const listC = sortedCases();
+    const prevCase = caseSelect.value;
+    caseSelect.innerHTML = listC.map((c, i) => `<option value="${c.id}">#${i+1} ${c.name} (${c.village} • ${c.date})</option>`).join("");
+    if (prevCase && listC.some(c => c.id === prevCase)) caseSelect.value = prevCase;
+
+    const villages = [...new Set(members.map(m => m.village).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"gu"));
     const prevV = villageFilter.value;
     villageFilter.innerHTML = `<option value="">બધા ગામ</option>` + villages.map(v => `<option value="${v}">${v}</option>`).join("");
     villageFilter.value = prevV;
 
     const cid = caseSelect.value;
-    if (!cid) { collectRows.innerHTML = `<tr><td colspan="4">પહેલા અવસાન કેસ ઉમેરો.</td></tr>`; return; }
+    if (!cid) { collectRows.innerHTML = `<tr><td colspan="5">પહેલા અવસાન કેસ ઉમેરો.</td></tr>`; return; }
     const list = members.filter(m => !prevV || m.village === prevV);
     collectRows.innerHTML = list.map(m => {
       const paid = !!payments[`${cid}_${m.id}`]?.paid;
       return `<tr>
-        <td>${m.name}</td><td>${m.village}</td>
+        <td>${m.name}</td><td>${m.village}</td><td>${m.houseNo || "-"}</td>
         <td><span class="badge ${paid ? "paid" : "pending"}">${paid ? "₹100 જમા" : "બાકી"}</span></td>
         <td><button class="ok" onclick="togglePay('${cid}','${m.id}',${JSON.stringify(m).replace(/"/g,"&quot;")})">${paid ? "રદ કરો" : "₹100 જમા"}</button></td>
       </tr>`;
     }).join("");
-  }
+  };
 
   function renderKPIs() {
     kMembers.textContent = members.length;
+    kVillages.textContent = new Set(members.map(m => (m.village || "").trim()).filter(Boolean)).size;
+    kCases.textContent = cases.length;
     const regPaid = members.filter(m => m.fee === "paid").length * 300;
     kRegFee.textContent = "₹" + regPaid.toLocaleString("en-IN");
     const total100 = Object.values(payments).filter(p => p.paid).length * 100;
@@ -239,12 +452,35 @@
     kSplit.textContent = `₹${Math.round(total100 * 0.20).toLocaleString("en-IN")} / ₹${Math.round(total100 * 0.05).toLocaleString("en-IN")}`;
   }
 
+  function renderAll() {
+    renderFolders();
+    renderPaid300();
+    renderPaid100();
+    renderAllList();
+    renderCases();
+    renderCollect();
+    renderKPIs();
+  }
+
   window.downloadCSV = () => {
-    const rows = [["Name","Village","Address","Phone","Fee_300"], ...members.map(m => [m.name,m.village,m.address||"",m.phone||"",m.fee])];
+    const rows = [["Village","House_No","Name","Address","Phone","Fee_300"], ...members.map(m => [m.village,m.houseNo||"",m.name,m.address||"",m.phone||"",m.fee])];
     const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = "parivar_suraksha_members.csv";
+    a.click();
+  };
+
+  window.downloadCasesCSV = () => {
+    const listC = sortedCases();
+    const rows = [["Sr_No","Name","Village","House_No","Address","Phone","Date","Note","Paid_100_Count","Fund_100"], ...listC.map((c, i) => {
+      const cnt = Object.values(payments).filter(p => p.caseId === c.id && p.paid).length;
+      return [i + 1, c.name, c.village, c.houseNo||"", c.address||"", c.phone||"", c.date, c.note||"", cnt, cnt * 100];
+    })];
+    const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "parivar_suraksha_cases.csv";
     a.click();
   };
 </script>

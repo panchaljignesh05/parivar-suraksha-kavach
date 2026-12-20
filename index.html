@@ -317,7 +317,8 @@
       <div id="menuDropdown" class="menu-dropdown">
         <button id="menuLoginBtn">🔐 Gmail થી Login</button>
         <button id="menuPinBtn">🔑 Admin PIN Unlock</button>
-        <button id="menuLogoutBtn">🚪 Logout / Lock</button>
+        <button id="menuLockPinBtn">🔒 PIN Lock (Gmail ચાલુ)</button>
+        <button id="menuLogoutBtn">🚪 Gmail Logout</button>
         <button id="menuExportBtn">📥 CSV Export</button>
         <button id="menuShareBtn">📤 Share App</button>
       </div>
@@ -423,14 +424,14 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Firebase Project Config (parivar-suraksha-kavach-24c58)
     const firebaseConfig = {
-      apiKey: "REPLACE_WITH_API_KEY",
+      apiKey: "AIzaSyCCrfHZL2uyfRYSkTx-xWo_H8qst1GHViE",
       authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
       projectId: "parivar-suraksha-kavach-24c58",
       storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
-      messagingSenderId: "REPLACE_WITH_SENDER_ID",
-      appId: "REPLACE_WITH_APP_ID"
+      messagingSenderId: "458042839763",
+      appId: "1:458042839763:web:c85f4ada29e7fb44b9fa26",
+      measurementId: "G-FOTPTMN6F4"
     };
 
     const ADMIN_PIN = "1234"; // જરૂર મુજબ બદલો
@@ -448,6 +449,8 @@
       cases: [],
       user: null,
       isFirestoreAdmin: false,
+      adminRole: "none",
+      adminVillage: "",
       pinUnlocked: false
     };
 
@@ -458,12 +461,20 @@
       setTimeout(() => el.classList.remove("show"), 2600);
     };
 
-    const canEdit = () => Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
+    const isSuperAdmin = () =>
+      Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked &&
+        (state.adminRole === "superadmin" || state.adminVillage === "ALL"));
+
+    const canEditVillage = (village) => {
+      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) return false;
+      if (isSuperAdmin()) return true;
+      return Boolean(village) && state.adminVillage === village;
+    };
 
     const updateRoleBadge = () => {
       const badge = document.getElementById("roleBadge");
-      if (canEdit()) {
-        badge.textContent = "Admin Unlocked";
+      if (state.user && state.isFirestoreAdmin && state.pinUnlocked) {
+        badge.textContent = isSuperAdmin() ? "Super Admin" : `Admin • ${state.adminVillage}`;
         badge.classList.add("admin");
       } else if (state.user && state.isFirestoreAdmin) {
         badge.textContent = "PIN બાકી";
@@ -472,9 +483,9 @@
         badge.textContent = "View-Only";
         badge.classList.remove("admin");
       }
+      render();
     };
 
-    // Smart Back (History API)
     window.addEventListener("popstate", () => {
       if (state.selectedVillage) {
         state.selectedVillage = "";
@@ -482,7 +493,6 @@
       }
     });
 
-    // Menu Toggle
     const menuDropdown = document.getElementById("menuDropdown");
     document.getElementById("menuBtn").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -490,13 +500,12 @@
     });
     document.addEventListener("click", () => menuDropdown.classList.remove("open"));
 
-    // Auth Actions
     document.getElementById("menuLoginBtn").addEventListener("click", async () => {
       try {
         await signInWithPopup(auth, provider);
         toast("Gmail Login સફળ! હવે Admin PIN દાખલ કરો.");
       } catch (err) {
-        toast("Login ભૂલ: " + err.message);
+        toast("Login ભૂલ: " + (err.code || err.message));
       }
     });
 
@@ -518,14 +527,19 @@
       }
     });
 
+    document.getElementById("menuLockPinBtn").addEventListener("click", () => {
+      state.pinUnlocked = false;
+      updateRoleBadge();
+      toast("PIN Lock થયો (Gmail ચાલુ).");
+    });
+
     document.getElementById("menuLogoutBtn").addEventListener("click", async () => {
       state.pinUnlocked = false;
       await signOut(auth);
       updateRoleBadge();
-      toast("Logout / View-Only Mode.");
+      toast("Gmail Logout / View-Only Mode.");
     });
 
-    // Share & CSV
     document.getElementById("menuShareBtn").addEventListener("click", async () => {
       const shareData = {
         title: "પરિવાર સુરક્ષા કવચ",
@@ -555,14 +569,19 @@
       toast("CSV Export પૂર્ણ.");
     });
 
-    // Auth Listener & Root admins/{email} Check
     onAuthStateChanged(auth, async (user) => {
       state.user = user;
       state.isFirestoreAdmin = false;
+      state.adminRole = "none";
+      state.adminVillage = "";
       if (user && user.email) {
         try {
           const snap = await getDoc(doc(db, "admins", user.email.toLowerCase()));
-          state.isFirestoreAdmin = snap.exists() && snap.data()?.active === true;
+          if (snap.exists() && snap.data()?.active === true) {
+            state.isFirestoreAdmin = true;
+            state.adminRole = snap.data()?.role || "superadmin";
+            state.adminVillage = snap.data()?.village || "ALL";
+          }
         } catch {
           state.isFirestoreAdmin = false;
         }
@@ -572,7 +591,6 @@
       updateRoleBadge();
     });
 
-    // Realtime Firestore Listeners
     onSnapshot(query(collection(db, "members"), orderBy("name")), (snap) => {
       state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       syncVillages();
@@ -603,7 +621,6 @@
       document.getElementById("statAmount").textContent = "₹" + totalAmt.toLocaleString("en-IN");
     }
 
-    // Tabs & Filters
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -624,21 +641,28 @@
       render();
     });
 
-    // Modals & CRUD
     window.closeModals = () => {
       document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
     };
 
     document.getElementById("addMemberBtn").addEventListener("click", () => {
-      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) {
+        return toast("Gmail Login + Admin PIN જરૂરી છે.");
+      }
       document.getElementById("memberModalTitle").textContent = "નવો સભ્ય ઉમેરો";
       ["mId", "mName", "mVillage", "mHouse", "mPhone", "mAddress"].forEach((id) => (document.getElementById(id).value = ""));
+      const villageInput = document.getElementById("mVillage");
+      if (!isSuperAdmin() && state.adminVillage) {
+        villageInput.value = state.adminVillage;
+        villageInput.readOnly = true;
+      } else {
+        villageInput.readOnly = false;
+      }
       document.getElementById("mFee").value = "paid";
       document.getElementById("memberModal").classList.add("open");
     });
 
     document.getElementById("saveMemberBtn").addEventListener("click", async () => {
-      if (!canEdit()) return toast("અધિકાર નથી.");
       const id = document.getElementById("mId").value;
       const payload = {
         name: document.getElementById("mName").value.trim(),
@@ -649,6 +673,7 @@
         fee: document.getElementById("mFee").value
       };
       if (!payload.name || !payload.village) return toast("નામ અને ગામ જરૂરી છે.");
+      if (!canEditVillage(payload.village)) return toast("આ ગામ માટે Edit અધિકાર નથી.");
       try {
         if (id) await updateDoc(doc(db, "members", id), payload);
         else await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
@@ -660,16 +685,25 @@
     });
 
     document.getElementById("addCaseBtn").addEventListener("click", () => {
-      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) {
+        return toast("Gmail Login + Admin PIN જરૂરી છે.");
+      }
       ["cName", "cVillage", "cDate", "cNote"].forEach((id) => (document.getElementById(id).value = ""));
+      const villageInput = document.getElementById("cVillage");
+      if (!isSuperAdmin() && state.adminVillage) {
+        villageInput.value = state.adminVillage;
+        villageInput.readOnly = true;
+      } else {
+        villageInput.readOnly = false;
+      }
       document.getElementById("caseModal").classList.add("open");
     });
 
     document.getElementById("saveCaseBtn").addEventListener("click", async () => {
-      if (!canEdit()) return toast("અધિકાર નથી.");
       const name = document.getElementById("cName").value.trim();
       const village = document.getElementById("cVillage").value.trim();
       if (!name || !village) return toast("નામ અને ગામ જરૂરી છે.");
+      if (!canEditVillage(village)) return toast("આ ગામ માટે કેસ નોંધવાનો અધિકાર નથી.");
       try {
         await addDoc(collection(db, "cases"), {
           name,
@@ -686,13 +720,14 @@
     });
 
     window.editMember = (id) => {
-      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
       const m = state.members.find((x) => x.id === id);
       if (!m) return;
+      if (!canEditVillage(m.village)) return toast("આ ગામ માટે Edit અધિકાર નથી.");
       document.getElementById("memberModalTitle").textContent = "સભ્ય સુધારો";
       document.getElementById("mId").value = m.id;
       document.getElementById("mName").value = m.name || "";
       document.getElementById("mVillage").value = m.village || "";
+      document.getElementById("mVillage").readOnly = !isSuperAdmin();
       document.getElementById("mHouse").value = m.houseNo || "";
       document.getElementById("mPhone").value = m.phone || "";
       document.getElementById("mAddress").value = m.address || "";
@@ -701,7 +736,8 @@
     };
 
     window.deleteMember = async (id) => {
-      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      const m = state.members.find((x) => x.id === id);
+      if (!m || !canEditVillage(m.village)) return toast("આ ગામ માટે Delete અધિકાર નથી.");
       if (!confirm("આ સભ્ય ડિલીટ કરવો છે?")) return;
       try {
         await deleteDoc(doc(db, "members", id));
@@ -772,21 +808,26 @@
         : "";
 
       area.innerHTML = backBar + (list.length
-        ? list.map((m) => `
-            <div class="list-card">
-              <div>
-                <div class="member-title">
-                  ${m.name}
-                  <span class="pill ${m.fee === "paid" ? "pill-paid" : "pill-pending"}">${m.fee === "paid" ? "₹300 Paid" : "₹100 / Pending"}</span>
+        ? list.map((m) => {
+            const allowed = canEditVillage(m.village);
+            return `
+              <div class="list-card">
+                <div>
+                  <div class="member-title">
+                    ${m.name}
+                    <span class="pill ${m.fee === "paid" ? "pill-paid" : "pill-pending"}">${m.fee === "paid" ? "₹300 Paid" : "₹100 / Pending"}</span>
+                  </div>
+                  <div class="member-sub">ગામ: ${m.village || "-"} • ઘર: ${m.houseNo || "-"} • ફોન: ${m.phone || "-"}</div>
                 </div>
-                <div class="member-sub">ગામ: ${m.village || "-"} • ઘર: ${m.houseNo || "-"} • ફોન: ${m.phone || "-"}</div>
+                <div class="row-actions">
+                  ${allowed ? `
+                    <button class="btn-outline" onclick="editMember('${m.id}')">Edit</button>
+                    <button class="btn-danger" onclick="deleteMember('${m.id}')">Delete</button>
+                  ` : `<span class="badge">View-Only</span>`}
+                </div>
               </div>
-              <div class="row-actions">
-                <button class="btn-outline" onclick="editMember('${m.id}')">Edit</button>
-                <button class="btn-danger" onclick="deleteMember('${m.id}')">Delete</button>
-              </div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="list-card"><div class="member-sub">મેળ ખાતા સભ્યો મળ્યા નથી.</div></div>`);
     }
   </script>

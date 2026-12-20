@@ -3,577 +3,792 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>પરિવાર સુરક્ષા કવચ - શ્રી બેતાલીસ પંચાલ સેવા સમિતિ</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <meta name="theme-color" content="#f59e0b" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="સુરક્ષા કવચ" />
+  <meta name="theme-color" content="#0b1736" />
+  <title>પરિવાર સુરક્ષા કવચ — શ્રી બેતાલીસ પંચાલ સેવા સમિતિ</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#f59e0b; --ok:#22c55e; --warn:#ef4444; --line:#334155; }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);padding:14px}
-    .wrap{max-width:1100px;margin:0 auto}
-    .topbar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-    .back-btn{background:#1e293b;border:1px solid var(--line);color:var(--accent);font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px}
-    h1{margin:0;font-size:20px;color:var(--accent)}
-    .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
-    .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-    .kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:20px;font-weight:700;margin-top:4px}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-    button{background:#334155;color:#fff;border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-size:13px}
-    button.active,button.primary{background:var(--accent);color:#0f172a;font-weight:700}
-    button.ok{background:var(--ok);color:#052e16;font-weight:700}
-    .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-    .panel.active{display:block}
-    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
-    input,select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:#fff}
-    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-    th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-    .badge{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
-    .paid{background:#14532d;color:#86efac} .pending{background:#450a0a;color:#fca5a5}
-    .status{font-size:12px;color:var(--muted);margin-bottom:8px}
-    details.folder{background:#0f172a;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
-    details.folder summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;background:#162033}
-    details.folder summary::-webkit-details-marker{display:none}
-    .folder-meta{font-size:12px;color:var(--muted);font-weight:500}
-    .folder-body{padding:0 10px 10px;overflow-x:auto}
-    .subhead{margin:14px 0 6px;font-size:14px;color:var(--accent);font-weight:700}
+    :root {
+      --navy-950: #060d1f;
+      --navy-900: #0b1736;
+      --navy-800: #132552;
+      --navy-700: #1b3470;
+      --gold-500: #d4af37;
+      --gold-400: #f0cf65;
+      --gold-200: #faecc0;
+      --text-main: #f6f8ff;
+      --text-muted: #b9c4e2;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 223, 128, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Noto Sans Gujarati", sans-serif;
+      background: radial-gradient(circle at top, #182d63 0%, var(--navy-950) 68%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, rgba(11, 23, 54, 0.96), rgba(6, 13, 31, 0.98));
+      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--gold-400);
+      letter-spacing: 0.3px;
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-200);
+      white-space: nowrap;
+    }
+    .badge.admin {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #bbf7d0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: linear-gradient(145deg, var(--navy-700), var(--navy-900));
+      color: var(--gold-400);
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 46px;
+      width: 240px;
+      background: var(--navy-900);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      z-index: 60;
+    }
+    .menu-dropdown.open { display: block; }
+    .menu-dropdown button {
+      width: 100%;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      text-align: left;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .menu-dropdown button:last-child { border-bottom: none; }
+    .menu-dropdown button:hover { background: rgba(212, 175, 55, 0.16); color: var(--gold-200); }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 16px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: linear-gradient(160deg, var(--navy-800), var(--navy-900));
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--card-shadow);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--gold-400); margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--navy-900);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+      color: var(--navy-950);
+      border-color: var(--gold-200);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .search-input, .select-input, .field-input {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(6, 13, 31, 0.85);
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+    .search-input { flex: 1; min-width: 200px; }
+
+    .btn-gold {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+      color: var(--navy-950);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(212, 175, 55, 0.25);
+    }
+    .btn-outline {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: transparent;
+      color: var(--gold-200);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn-danger {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .folder-3d {
+      position: relative;
+      background: linear-gradient(155deg, #1b3470 0%, #0d1b3e 100%);
+      border: 1px solid rgba(240, 207, 101, 0.52);
+      border-radius: 6px 18px 18px 18px;
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transform: translateY(0);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .folder-3d::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 0;
+      width: 82px;
+      height: 12px;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+    }
+    .folder-3d:hover { transform: translateY(-4px); border-color: var(--gold-200); }
+    .folder-name { font-size: 1.05rem; font-weight: 800; color: var(--gold-200); }
+    .folder-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
+
+    .list-card {
+      background: linear-gradient(160deg, rgba(19, 37, 82, 0.92), rgba(11, 23, 54, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .member-title { font-weight: 800; font-size: 1rem; color: var(--gold-200); }
+    .member-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 3px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .pill-paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .pill-pending { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--navy-900);
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h3 { color: var(--gold-400); font-size: 1.08rem; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--navy-800);
+      color: var(--gold-200);
+      border: 1px solid var(--gold-500);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <button class="back-btn" id="appBackBtn" onclick="smartBack()">← પાછા</button>
-    <h1>પરિવાર સુરક્ષા કવચ</h1>
-  </div>
-  <div class="sub">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • લક્ષ્ય: 1000 સભ્યો</div>
-  <div class="status" id="dbStatus">Firebase જોડાઈ રહ્યું છે...</div>
-
-  <div class="grid">
-    <div class="kpi"><div class="l">કુલ સભ્યો</div><div class="v" id="kMembers">0</div></div>
-    <div class="kpi"><div class="l">કુલ ગામ (Folders)</div><div class="v" id="kVillages">0</div></div>
-    <div class="kpi"><div class="l">કુલ અવસાન કેસ</div><div class="v" id="kCases">0</div></div>
-    <div class="kpi"><div class="l">સભ્ય ફી જમા (₹300)</div><div class="v" id="kRegFee">₹0</div></div>
-    <div class="kpi"><div class="l">અવસાન ફંડ જમા (₹100)</div><div class="v" id="kFund">₹0</div></div>
-    <div class="kpi"><div class="l">પરિવાર સહાય (75%)</div><div class="v" id="kFamily">₹0</div></div>
-    <div class="kpi"><div class="l">રિઝર્વ (20%) / ખર્ચ (5%)</div><div class="v" id="kSplit">₹0 / ₹0</div></div>
-  </div>
-
-  <div class="row">
-    <input id="searchBox" placeholder="નામ, ગામ, ઘર નં. કે મોબાઇલથી શોધો..." oninput="renderAll()" />
-  </div>
-
-  <div class="tabs">
-    <button class="active" data-tab="folders" onclick="showTab('folders',this)">ગામ વાઈઝ ફોલ્ડર્સ</button>
-    <button data-tab="paid300" onclick="showTab('paid300',this)">₹300 ભરેલા (ફોલ્ડર્સ)</button>
-    <button data-tab="paid100" onclick="showTab('paid100',this)">₹100 ભરેલા (ફોલ્ડર્સ)</button>
-    <button data-tab="allList" onclick="showTab('allList',this)">કુલ સભ્યોનું લિસ્ટ</button>
-    <button data-tab="cases" onclick="showTab('cases',this)">અવસાન કેસ (રજિસ્ટર & ફોલ્ડર્સ)</button>
-    <button data-tab="collect" onclick="showTab('collect',this)">₹100 કલેક્શન</button>
-    <button data-tab="report" onclick="showTab('report',this)">રિપોર્ટ / CSV</button>
-  </div>
-
-  <div class="panel active" id="folders">
-    <div class="row">
-      <input id="mVillage" placeholder="ગામનું નામ (ફોલ્ડર)" />
-      <input id="mHouse" placeholder="ઘર / પરિવાર નં." />
-      <input id="mName" placeholder="સભ્યનું પૂરું નામ" />
-      <input id="mAddress" placeholder="સરનામું" />
-      <input id="mPhone" placeholder="મોબાઇલ / WhatsApp" />
-      <select id="mFee"><option value="paid">₹300 ફી: જમા</option><option value="pending">₹300 ફી: બાકી</option></select>
-      <button class="primary" onclick="addMember()">+ સભ્ય ઉમેરો</button>
+  <header>
+    <div class="brand">
+      <div class="brand-title">પરિવાર સુરક્ષા કવચ</div>
+      <div class="brand-sub">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ (₹300 ફી / ₹100 અવસાન)</div>
     </div>
-    <div id="folderContainer"></div>
-  </div>
-
-  <div class="panel" id="paid300">
-    <p class="status">જે સભ્યોની ₹300 સભ્ય ફી જમા થઈ છે તેમનું ગામ વાઈઝ ફોલ્ડર લિસ્ટ:</p>
-    <div id="paid300Container"></div>
-  </div>
-
-  <div class="panel" id="paid100">
-    <div class="row">
-      <select id="paid100CaseSelect" onchange="renderPaid100()"></select>
+    <div class="header-actions">
+      <span id="roleBadge" class="badge">View-Only</span>
+      <button id="menuBtn" class="icon-btn" aria-label="મેનુ">⋮</button>
+      <div id="menuDropdown" class="menu-dropdown">
+        <button id="menuLoginBtn">🔐 Gmail થી Login</button>
+        <button id="menuPinBtn">🔑 Admin PIN Unlock</button>
+        <button id="menuLogoutBtn">🚪 Logout / Lock</button>
+        <button id="menuExportBtn">📥 CSV Export</button>
+        <button id="menuShareBtn">📤 Share App</button>
+      </div>
     </div>
-    <p class="status">પસંદ કરેલા કેસ માટે જે સભ્યોએ ₹100 ભર્યા છે તેમનું ગામ વાઈઝ ફોલ્ડર લિસ્ટ:</p>
-    <div id="paid100Container"></div>
-  </div>
+  </header>
 
-  <div class="panel" id="allList">
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>ગામ</th><th>ઘર નં.</th><th>નામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>₹300 ફી</th><th>ક્રિયા</th></tr></thead>
-        <tbody id="allMemberRows"></tbody>
-      </table>
-    </div>
-  </div>
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">કુલ સભ્યો (Max 1000)</div>
+        <div id="statMembers" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">₹300 ફી ભરેલા</div>
+        <div id="statPaid" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">અવસાન કેસ (₹100/ઘર)</div>
+        <div id="statCases" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">અંદાજિત કલેક્શન</div>
+        <div id="statAmount" class="stat-value">₹0</div>
+      </div>
+    </section>
 
-  <div class="panel" id="cases">
-    <div class="row">
-      <input id="cName" placeholder="મરણ પામનારનું પૂરું નામ" />
-      <input id="cVillage" placeholder="ગામનું નામ" />
-      <input id="cHouse" placeholder="ઘર / પરિવાર નં." />
-      <input id="cAddress" placeholder="સરનામું" />
-      <input id="cPhone" placeholder="પરિવારનો મોબાઇલ" />
-      <input id="cDate" type="date" />
-      <input id="cNote" placeholder="નોંધ (દા.ત. પ્રાર્થનાસભા તારીખ)" />
-      <button class="primary" onclick="addCase()">+ અવસાન કેસ ઉમેરો</button>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="folders">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
+      <button class="tab-btn" data-tab="fee300">💳 ₹300 ભરેલા</button>
+      <button class="tab-btn" data-tab="fee100">🕯️ ₹100 / બાકી</button>
+      <button class="tab-btn" data-tab="cases">📜 અવસાન રજિસ્ટર</button>
+    </nav>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="text" placeholder="નામ, ગામ, ઘર નં. અથવા ફોન શોધો..." />
+      <select id="villageFilter" class="select-input">
+        <option value="">બધા ગામ</option>
+      </select>
+      <button id="addMemberBtn" class="btn-gold">+ નવો સભ્ય</button>
+      <button id="addCaseBtn" class="btn-outline">+ અવસાન કેસ</button>
     </div>
 
-    <div class="subhead">સળંગ અવસાન રજિસ્ટર (શરૂઆતથી અત્યાર સુધી)</div>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>ક્રમ</th><th>નામ</th><th>ગામ</th><th>ઘર નં.</th><th>સરનામું</th><th>મોબાઇલ</th><th>અવસાન તારીખ</th><th>નોંધ</th><th>₹100 જમા</th><th>7 દિવસ મર્યાદા</th><th>ક્રિયા</th></tr></thead>
-        <tbody id="caseRows"></tbody>
-      </table>
-    </div>
+    <div id="contentArea"></div>
+  </main>
 
-    <div class="subhead">મહિના/વર્ષ વાઈઝ અવસાન ફોલ્ડર્સ</div>
-    <div id="caseFolderContainer"></div>
-  </div>
-
-  <div class="panel" id="collect">
-    <div class="row">
-      <select id="caseSelect" onchange="renderCollect()"></select>
-      <select id="villageFilter" onchange="renderCollect()"><option value="">બધા ગામ</option></select>
-    </div>
-    <table><thead><tr><th>સભ્ય</th><th>ગામ</th><th>ઘર નં.</th><th>સ્થિતિ</th><th>ક્રિયા</th></tr></thead><tbody id="collectRows"></tbody></table>
-  </div>
-
-  <div class="panel" id="report">
-    <p>બધા સભ્યો અને અવસાન કેસ CSV (Excel) માં ડાઉનલોડ કરો:</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="ok" onclick="downloadCSV()">સભ્યો CSV ડાઉનલોડ કરો</button>
-      <button class="primary" onclick="downloadCasesCSV()">અવસાન કેસ CSV ડાઉનલોડ કરો</button>
+  <!-- Member Modal -->
+  <div id="memberModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="memberModalTitle">સભ્ય નોંધ</h3>
+      <input id="mId" type="hidden" />
+      <input id="mName" class="field-input" placeholder="પૂરું નામ *" />
+      <input id="mVillage" class="field-input" placeholder="ગામ (દા.ત. આમોદરા) *" />
+      <input id="mHouse" class="field-input" placeholder="ઘર નં." />
+      <input id="mPhone" class="field-input" placeholder="મોબાઈલ નંબર" />
+      <input id="mAddress" class="field-input" placeholder="સરનામું" />
+      <select id="mFee" class="select-input">
+        <option value="paid">₹300 ભરેલ (Paid)</option>
+        <option value="pending">₹100 / બાકી (Pending)</option>
+      </select>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
+        <button id="saveMemberBtn" class="btn-gold">સેવ કરો</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc }
-    from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- Case Modal -->
+  <div id="caseModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>નવો અવસાન કેસ</h3>
+      <input id="cName" class="field-input" placeholder="સ્વર્ગસ્થનું નામ *" />
+      <input id="cVillage" class="field-input" placeholder="ગામ *" />
+      <input id="cDate" class="field-input" type="date" />
+      <input id="cNote" class="field-input" placeholder="નોંધ / વિગત" />
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
+        <button id="saveCaseBtn" class="btn-gold">નોંધો</button>
+      </div>
+    </div>
+  </div>
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H0qst1GHViE",
-    authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
-    projectId: "parivar-suraksha-kavach-24c58",
-    storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
-    messagingSenderId: "458042839763",
-    appId: "1:458042839763:web:cf60c549a520fca3b9fa26",
-    measurementId: "G-5CT4EWT7CK"
-  };
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Admin PIN દાખલ કરો</h3>
+      <input id="pinInput" class="field-input" type="password" inputmode="numeric" placeholder="4-અંકનો PIN" />
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
+        <button id="verifyPinBtn" class="btn-gold">Unlock</button>
+      </div>
+    </div>
+  </div>
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  <div id="toast" class="toast"></div>
 
-  let members = [], cases = [], payments = {};
-  const openFolders = new Set();
-  const folderStack = [];
-  let currentTab = "folders";
-  let handlingPopState = false;
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  function ensureBaseHistory() {
-    if (!history.state || !history.state.pskBase) {
-      history.replaceState({ pskBase: true, tab: "folders" }, "");
-      history.pushState({ pskTrap: true, tab: "folders" }, "");
-    }
-  }
-  ensureBaseHistory();
+    // Firebase Project Config (parivar-suraksha-kavach-24c58)
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_API_KEY",
+      authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
+      projectId: "parivar-suraksha-kavach-24c58",
+      storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
+      messagingSenderId: "REPLACE_WITH_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
+    };
 
-  function pushNavState() {
-    if (handlingPopState) return;
-    history.pushState({ pskNav: true, tab: currentTab, t: Date.now() }, "");
-  }
+    const ADMIN_PIN = "1234"; // જરૂર મુજબ બદલો
 
-  function activateTabUI(id) {
-    currentTab = id;
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
-    document.getElementById(id).classList.add("active");
-  }
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-  window.showTab = (id, btn) => {
-    activateTabUI(id);
-    pushNavState();
-  };
+    const state = {
+      tab: "folders",
+      selectedVillage: "",
+      search: "",
+      members: [],
+      cases: [],
+      user: null,
+      isFirestoreAdmin: false,
+      pinUnlocked: false
+    };
 
-  function closeTopFolder() {
-    while (folderStack.length) {
-      const key = folderStack.pop();
-      if (openFolders.has(key)) {
-        openFolders.delete(key);
-        renderFolders();
-        renderPaid300();
-        renderPaid100();
-        renderCases();
-        return true;
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    };
+
+    const canEdit = () => Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
+
+    const updateRoleBadge = () => {
+      const badge = document.getElementById("roleBadge");
+      if (canEdit()) {
+        badge.textContent = "Admin Unlocked";
+        badge.classList.add("admin");
+      } else if (state.user && state.isFirestoreAdmin) {
+        badge.textContent = "PIN બાકી";
+        badge.classList.remove("admin");
+      } else {
+        badge.textContent = "View-Only";
+        badge.classList.remove("admin");
       }
-    }
-    if (openFolders.size) {
-      const lastKey = [...openFolders].pop();
-      openFolders.delete(lastKey);
-      renderFolders();
-      renderPaid300();
-      renderPaid100();
-      renderCases();
-      return true;
-    }
-    return false;
-  }
+    };
 
-  window.smartBack = () => {
-    if (closeTopFolder()) return;
-    if (currentTab !== "folders") {
-      activateTabUI("folders");
-      return;
-    }
-    if (searchBox.value.trim()) {
-      searchBox.value = "";
-      renderAll();
-    }
-  };
-
-  window.addEventListener("popstate", () => {
-    handlingPopState = true;
-    if (closeTopFolder()) {
-      history.pushState({ pskTrap: true, tab: currentTab }, "");
-      handlingPopState = false;
-      return;
-    }
-    if (currentTab !== "folders") {
-      activateTabUI("folders");
-      history.pushState({ pskTrap: true, tab: "folders" }, "");
-      handlingPopState = false;
-      return;
-    }
-    // બધું બંધ અને મુખ્ય ટેબ પર હોય તો હવે ખરેખર પાછા જવા દઈએ
-    handlingPopState = false;
-    history.back();
-  });
-
-  onSnapshot(collection(db, "members"), snap => {
-    members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    document.getElementById("dbStatus").textContent = "Firebase લાઈવ જોડાયેલું છે ✓";
-    renderAll();
-  }, err => {
-    document.getElementById("dbStatus").textContent = "Firebase ભૂલ: " + err.message;
-  });
-
-  onSnapshot(collection(db, "cases"), snap => {
-    cases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderAll();
-  });
-
-  onSnapshot(collection(db, "payments"), snap => {
-    payments = {};
-    snap.docs.forEach(d => { payments[d.id] = d.data(); });
-    renderAll();
-  });
-
-  window.addMember = async () => {
-    const village = mVillage.value.trim();
-    const name = mName.value.trim();
-    if (!village || !name) return alert("ગામનું નામ અને સભ્યનું નામ લખો.");
-    const key = `all_${village}`;
-    openFolders.add(key);
-    folderStack.push(key);
-    pushNavState();
-    await addDoc(collection(db, "members"), {
-      village,
-      houseNo: mHouse.value.trim(),
-      name,
-      address: mAddress.value.trim(),
-      phone: mPhone.value.trim(),
-      fee: mFee.value
+    // Smart Back (History API)
+    window.addEventListener("popstate", () => {
+      if (state.selectedVillage) {
+        state.selectedVillage = "";
+        render();
+      }
     });
-    mHouse.value = mName.value = mAddress.value = mPhone.value = "";
-  };
 
-  window.toggleFee = async (id, cur) => {
-    await updateDoc(doc(db, "members", id), { fee: cur === "paid" ? "pending" : "paid" });
-  };
-
-  window.delMember = async (id) => {
-    if (confirm("સભ્ય કાઢવો છે?")) await deleteDoc(doc(db, "members", id));
-  };
-
-  window.addCase = async () => {
-    const name = cName.value.trim();
-    const village = cVillage.value.trim();
-    const date = cDate.value;
-    if (!name || !village || !date) return alert("નામ, ગામ અને અવસાન તારીખ ભરો.");
-    const ym = date.slice(0, 7) || "અન્ય";
-    const key = `case_${ym}`;
-    openFolders.add(key);
-    folderStack.push(key);
-    pushNavState();
-    await addDoc(collection(db, "cases"), {
-      name,
-      village,
-      houseNo: cHouse.value.trim(),
-      address: cAddress.value.trim(),
-      phone: cPhone.value.trim(),
-      date,
-      note: cNote.value.trim(),
-      createdAt: Date.now()
+    // Menu Toggle
+    const menuDropdown = document.getElementById("menuDropdown");
+    document.getElementById("menuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdown.classList.toggle("open");
     });
-    cName.value = cVillage.value = cHouse.value = cAddress.value = cPhone.value = cDate.value = cNote.value = "";
-  };
+    document.addEventListener("click", () => menuDropdown.classList.remove("open"));
 
-  window.delCase = async (id) => {
-    if (confirm("કેસ કાઢવો છે?")) await deleteDoc(doc(db, "cases", id));
-  };
+    // Auth Actions
+    document.getElementById("menuLoginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+        toast("Gmail Login સફળ! હવે Admin PIN દાખલ કરો.");
+      } catch (err) {
+        toast("Login ભૂલ: " + err.message);
+      }
+    });
 
-  window.togglePay = async (caseId, memberId, member) => {
-    const key = `${caseId}_${memberId}`;
-    const paid = !!payments[key]?.paid;
-    await setDoc(doc(db, "payments", key), { caseId, memberId, paid: !paid });
-    if (!paid && member.phone) {
-      const c = cases.find(x => x.id === caseId);
-      const msg = encodeURIComponent(`નમસ્તે ${member.name}, ${c?.name || ""} (ગામ: ${c?.village || ""}) સહાય ફંડમાં આપના ₹100 જમા થયા છે. આભાર.`);
-      window.open(`https://wa.me/91${member.phone.replace(/\D/g,"").slice(-10)}?text=${msg}`, "_blank");
+    document.getElementById("menuPinBtn").addEventListener("click", () => {
+      if (!state.user) return toast("પહેલા Gmail થી Login કરો.");
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.add("open");
+    });
+
+    document.getElementById("verifyPinBtn").addEventListener("click", () => {
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === ADMIN_PIN && state.isFirestoreAdmin) {
+        state.pinUnlocked = true;
+        updateRoleBadge();
+        closeModals();
+        toast("Admin Mode Active!");
+      } else {
+        toast("ખોટો PIN અથવા Admin અધિકાર નથી.");
+      }
+    });
+
+    document.getElementById("menuLogoutBtn").addEventListener("click", async () => {
+      state.pinUnlocked = false;
+      await signOut(auth);
+      updateRoleBadge();
+      toast("Logout / View-Only Mode.");
+    });
+
+    // Share & CSV
+    document.getElementById("menuShareBtn").addEventListener("click", async () => {
+      const shareData = {
+        title: "પરિવાર સુરક્ષા કવચ",
+        text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ PWA",
+        url: window.location.href
+      };
+      if (navigator.share) await navigator.share(shareData);
+      else {
+        await navigator.clipboard.writeText(window.location.href);
+        toast("લિંક કોપી થઈ ગઈ.");
+      }
+    });
+
+    document.getElementById("menuExportBtn").addEventListener("click", () => {
+      const rows = [["Name", "Village", "HouseNo", "Phone", "Address", "Fee"]];
+      state.members.forEach((m) =>
+        rows.push([m.name || "", m.village || "", m.houseNo || "", m.phone || "", m.address || "", m.fee || ""])
+      );
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "parivar-suraksha-members.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("CSV Export પૂર્ણ.");
+    });
+
+    // Auth Listener & Root admins/{email} Check
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      state.isFirestoreAdmin = false;
+      if (user && user.email) {
+        try {
+          const snap = await getDoc(doc(db, "admins", user.email.toLowerCase()));
+          state.isFirestoreAdmin = snap.exists() && snap.data()?.active === true;
+        } catch {
+          state.isFirestoreAdmin = false;
+        }
+      } else {
+        state.pinUnlocked = false;
+      }
+      updateRoleBadge();
+    });
+
+    // Realtime Firestore Listeners
+    onSnapshot(query(collection(db, "members"), orderBy("name")), (snap) => {
+      state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      syncVillages();
+      updateStats();
+      render();
+    });
+
+    onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (snap) => {
+      state.cases = snap.docs.map((d, idx) => ({ id: d.id, sr: idx + 1, ...d.data() }));
+      updateStats();
+      render();
+    });
+
+    function syncVillages() {
+      const sel = document.getElementById("villageFilter");
+      const current = sel.value;
+      const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${v}">${v}</option>`).join("");
+      sel.value = villages.includes(current) ? current : "";
     }
-  };
 
-  function filteredMembers(source = members) {
-    const q = (searchBox.value || "").trim().toLowerCase();
-    if (!q) return source;
-    return source.filter(m =>
-      `${m.name || ""} ${m.village || ""} ${m.houseNo || ""} ${m.phone || ""} ${m.address || ""}`.toLowerCase().includes(q)
-    );
-  }
-
-  function sortedCases() {
-    return cases.slice().sort((a, b) =>
-      (a.date || "").localeCompare(b.date || "") || ((a.createdAt || 0) - (b.createdAt || 0))
-    );
-  }
-
-  function buildFoldersHTML(list, prefix, badgeText, showFeeBtn = true) {
-    const groups = new Map();
-    for (const m of list) {
-      const v = (m.village || "અન્ય").trim();
-      if (!groups.has(v)) groups.set(v, []);
-      groups.get(v).push(m);
+    function updateStats() {
+      const paidCount = state.members.filter((m) => m.fee === "paid").length;
+      const totalAmt = paidCount * 300 + state.cases.length * 100 * Math.max(state.members.length, 1);
+      document.getElementById("statMembers").textContent = state.members.length;
+      document.getElementById("statPaid").textContent = paidCount;
+      document.getElementById("statCases").textContent = state.cases.length;
+      document.getElementById("statAmount").textContent = "₹" + totalAmt.toLocaleString("en-IN");
     }
-    const villages = [...groups.keys()].sort((a, b) => a.localeCompare(b, "gu"));
-    if (!villages.length) return `<p class="status">આ યાદીમાં હજુ કોઈ સભ્ય નથી.</p>`;
-    const hasSearch = !!(searchBox.value || "").trim();
-    return villages.map(v => {
-      const gm = groups.get(v);
-      const houses = new Set(gm.map(x => (x.houseNo || "").trim()).filter(Boolean));
-      const houseCount = houses.size || gm.length;
-      const folderKey = `${prefix}_${v}`;
-      const isOpen = hasSearch || openFolders.has(folderKey);
-      return `
-        <details class="folder" ${isOpen ? "open" : ""} ontoggle="onFolderToggle('${folderKey.replace(/'/g,"\\'")}', this.open)">
-          <summary>
-            <span>📁 ${v}</span>
-            <span class="folder-meta">${gm.length} સભ્યો • ${houseCount} ઘર • ${badgeText}</span>
-          </summary>
-          <div class="folder-body">
-            <table>
-              <thead><tr><th>ઘર નં.</th><th>નામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>${showFeeBtn ? "₹300 ફી" : "સ્થિતિ"}</th><th>ક્રિયા</th></tr></thead>
-              <tbody>
-                ${gm.map(m => `
-                  <tr>
-                    <td>${m.houseNo || "-"}</td>
-                    <td>${m.name}</td>
-                    <td>${m.address || ""}</td>
-                    <td>${m.phone || ""}</td>
-                    <td>${showFeeBtn
-                      ? `<button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button>`
-                      : `<span class="badge paid">${badgeText}</span>`
-                    }</td>
-                    <td><button onclick="delMember('${m.id}')">Delete</button></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      `;
-    }).join("");
-  }
 
-  function renderFolders() {
-    const list = filteredMembers(members);
-    folderContainer.innerHTML = buildFoldersHTML(list, "all", `₹300 જમા: ${list.filter(x=>x.fee==="paid").length}`, true);
-  }
+    // Tabs & Filters
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        state.selectedVillage = "";
+        render();
+      });
+    });
 
-  function renderPaid300() {
-    const paidList = filteredMembers(members.filter(m => m.fee === "paid"));
-    paid300Container.innerHTML = buildFoldersHTML(paidList, "p300", `₹300 × ${paidList.length}`, true);
-  }
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value.trim().toLowerCase();
+      render();
+    });
 
-  window.renderPaid100 = () => {
-    const listC = sortedCases();
-    const prev = paid100CaseSelect.value;
-    paid100CaseSelect.innerHTML = listC.map((c, i) => `<option value="${c.id}">#${i+1} ${c.name} (${c.village} • ${c.date})</option>`).join("");
-    if (prev && listC.some(c => c.id === prev)) paid100CaseSelect.value = prev;
-    const cid = paid100CaseSelect.value;
-    if (!cid) {
-      paid100Container.innerHTML = `<p class="status">પહેલા અવસાન કેસ ઉમેરો.</p>`;
-      return;
+    document.getElementById("villageFilter").addEventListener("change", (e) => {
+      state.selectedVillage = e.target.value;
+      render();
+    });
+
+    // Modals & CRUD
+    window.closeModals = () => {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+    };
+
+    document.getElementById("addMemberBtn").addEventListener("click", () => {
+      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      document.getElementById("memberModalTitle").textContent = "નવો સભ્ય ઉમેરો";
+      ["mId", "mName", "mVillage", "mHouse", "mPhone", "mAddress"].forEach((id) => (document.getElementById(id).value = ""));
+      document.getElementById("mFee").value = "paid";
+      document.getElementById("memberModal").classList.add("open");
+    });
+
+    document.getElementById("saveMemberBtn").addEventListener("click", async () => {
+      if (!canEdit()) return toast("અધિકાર નથી.");
+      const id = document.getElementById("mId").value;
+      const payload = {
+        name: document.getElementById("mName").value.trim(),
+        village: document.getElementById("mVillage").value.trim(),
+        houseNo: document.getElementById("mHouse").value.trim(),
+        phone: document.getElementById("mPhone").value.trim(),
+        address: document.getElementById("mAddress").value.trim(),
+        fee: document.getElementById("mFee").value
+      };
+      if (!payload.name || !payload.village) return toast("નામ અને ગામ જરૂરી છે.");
+      try {
+        if (id) await updateDoc(doc(db, "members", id), payload);
+        else await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
+        closeModals();
+        toast("સભ્ય સેવ થયો.");
+      } catch (err) {
+        toast("ભૂલ: " + err.message);
+      }
+    });
+
+    document.getElementById("addCaseBtn").addEventListener("click", () => {
+      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      ["cName", "cVillage", "cDate", "cNote"].forEach((id) => (document.getElementById(id).value = ""));
+      document.getElementById("caseModal").classList.add("open");
+    });
+
+    document.getElementById("saveCaseBtn").addEventListener("click", async () => {
+      if (!canEdit()) return toast("અધિકાર નથી.");
+      const name = document.getElementById("cName").value.trim();
+      const village = document.getElementById("cVillage").value.trim();
+      if (!name || !village) return toast("નામ અને ગામ જરૂરી છે.");
+      try {
+        await addDoc(collection(db, "cases"), {
+          name,
+          village,
+          date: document.getElementById("cDate").value || new Date().toISOString().slice(0, 10),
+          note: document.getElementById("cNote").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        closeModals();
+        toast("અવસાન કેસ નોંધાયો.");
+      } catch (err) {
+        toast("ભૂલ: " + err.message);
+      }
+    });
+
+    window.editMember = (id) => {
+      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      const m = state.members.find((x) => x.id === id);
+      if (!m) return;
+      document.getElementById("memberModalTitle").textContent = "સભ્ય સુધારો";
+      document.getElementById("mId").value = m.id;
+      document.getElementById("mName").value = m.name || "";
+      document.getElementById("mVillage").value = m.village || "";
+      document.getElementById("mHouse").value = m.houseNo || "";
+      document.getElementById("mPhone").value = m.phone || "";
+      document.getElementById("mAddress").value = m.address || "";
+      document.getElementById("mFee").value = m.fee || "pending";
+      document.getElementById("memberModal").classList.add("open");
+    };
+
+    window.deleteMember = async (id) => {
+      if (!canEdit()) return toast("View-Only Mode: Gmail Login + Admin PIN જરૂરી છે.");
+      if (!confirm("આ સભ્ય ડિલીટ કરવો છે?")) return;
+      try {
+        await deleteDoc(doc(db, "members", id));
+        toast("સભ્ય ડિલીટ થયો.");
+      } catch (err) {
+        toast("ભૂલ: " + err.message);
+      }
+    };
+
+    window.openVillageFolder = (village) => {
+      state.selectedVillage = village;
+      history.pushState({ village }, "", "#village");
+      render();
+    };
+
+    function filteredMembers() {
+      return state.members.filter((m) => {
+        const matchVillage = !state.selectedVillage || m.village === state.selectedVillage;
+        const matchSelect = !document.getElementById("villageFilter").value || m.village === document.getElementById("villageFilter").value;
+        const hay = `${m.name || ""} ${m.village || ""} ${m.houseNo || ""} ${m.phone || ""}`.toLowerCase();
+        const matchSearch = !state.search || hay.includes(state.search);
+        const matchTab =
+          state.tab === "fee300" ? m.fee === "paid" :
+          state.tab === "fee100" ? m.fee !== "paid" : true;
+        return matchVillage && matchSelect && matchSearch && matchTab;
+      });
     }
-    const paidIds = new Set(
-      Object.values(payments).filter(p => p.caseId === cid && p.paid).map(p => p.memberId)
-    );
-    const list100 = filteredMembers(members.filter(m => paidIds.has(m.id)));
-    paid100Container.innerHTML = buildFoldersHTML(list100, `p100_${cid}`, "₹100 જમા", false);
-  };
 
-  window.onFolderToggle = (key, isOpen) => {
-    if (isOpen) {
-      openFolders.add(key);
-      folderStack.push(key);
-      pushNavState();
-    } else {
-      openFolders.delete(key);
+    function render() {
+      const area = document.getElementById("contentArea");
+
+      if (state.tab === "cases") {
+        area.innerHTML = state.cases.length
+          ? state.cases.map((c) => `
+              <div class="list-card">
+                <div>
+                  <div class="member-title">#${c.sr} • ${c.name}</div>
+                  <div class="member-sub">ગામ: ${c.village} • તારીખ: ${c.date || "-"} • ${c.note || ""}</div>
+                </div>
+                <span class="pill pill-pending">₹100/ઘર</span>
+              </div>
+            `).join("")
+          : `<div class="list-card"><div class="member-sub">કોઈ અવસાન કેસ નોંધાયેલ નથી.</div></div>`;
+        return;
+      }
+
+      if (state.tab === "folders" && !state.selectedVillage && !state.search) {
+        const grouped = {};
+        state.members.forEach((m) => {
+          const v = m.village || "અન્ય";
+          grouped[v] = (grouped[v] || 0) + 1;
+        });
+        const entries = Object.entries(grouped);
+        area.innerHTML = entries.length
+          ? `<div class="folder-grid">${entries.map(([v, count]) => `
+              <div class="folder-3d" onclick="openVillageFolder('${v.replace(/'/g, "\\'")}')">
+                <div class="folder-name">📁 ${v}</div>
+                <div class="folder-meta">${count} સભ્યો • ખોલવા ક્લિક કરો</div>
+              </div>
+            `).join("")}</div>`
+          : `<div class="list-card"><div class="member-sub">હજુ કોઈ સભ્ય ડેટા નથી.</div></div>`;
+        return;
+      }
+
+      const list = filteredMembers();
+      const backBar = state.selectedVillage
+        ? `<div style="margin-bottom:10px;"><button class="btn-outline" onclick="state.selectedVillage='';render();">← બધા ફોલ્ડર્સ</button></div>`
+        : "";
+
+      area.innerHTML = backBar + (list.length
+        ? list.map((m) => `
+            <div class="list-card">
+              <div>
+                <div class="member-title">
+                  ${m.name}
+                  <span class="pill ${m.fee === "paid" ? "pill-paid" : "pill-pending"}">${m.fee === "paid" ? "₹300 Paid" : "₹100 / Pending"}</span>
+                </div>
+                <div class="member-sub">ગામ: ${m.village || "-"} • ઘર: ${m.houseNo || "-"} • ફોન: ${m.phone || "-"}</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn-outline" onclick="editMember('${m.id}')">Edit</button>
+                <button class="btn-danger" onclick="deleteMember('${m.id}')">Delete</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="list-card"><div class="member-sub">મેળ ખાતા સભ્યો મળ્યા નથી.</div></div>`);
     }
-  };
-
-  function renderAllList() {
-    const list = filteredMembers(members).slice().sort((a, b) =>
-      (a.village || "").localeCompare(b.village || "", "gu") || (a.name || "").localeCompare(b.name || "", "gu")
-    );
-    allMemberRows.innerHTML = list.map(m => `
-      <tr>
-        <td>${m.village}</td>
-        <td>${m.houseNo || "-"}</td>
-        <td>${m.name}</td>
-        <td>${m.address || ""}</td>
-        <td>${m.phone || ""}</td>
-        <td><button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button></td>
-        <td><button onclick="delMember('${m.id}')">Delete</button></td>
-      </tr>
-    `).join("") || `<tr><td colspan="7">કોઈ રેકોર્ડ મળ્યો નથી.</td></tr>`;
-  }
-
-  function renderCases() {
-    const listC = sortedCases();
-    caseRows.innerHTML = listC.map((c, idx) => {
-      const daysLeft = Math.ceil((new Date(c.date).getTime() + 7*86400000 - Date.now()) / 86400000);
-      const paidCount = Object.values(payments).filter(p => p.caseId === c.id && p.paid).length;
-      return `
-        <tr>
-          <td>#${idx + 1}</td>
-          <td>${c.name}</td>
-          <td>${c.village}</td>
-          <td>${c.houseNo || "-"}</td>
-          <td>${c.address || "-"}</td>
-          <td>${c.phone || "-"}</td>
-          <td>${c.date}</td>
-          <td>${c.note || "-"}</td>
-          <td>${paidCount} (₹${(paidCount * 100).toLocaleString("en-IN")})</td>
-          <td>${daysLeft > 0 ? daysLeft + " દિવસ બાકી" : "7 દિવસ પૂર્ણ"}</td>
-          <td><button onclick="delCase('${c.id}')">Delete</button></td>
-        </tr>
-      `;
-    }).join("") || `<tr><td colspan="11">હજુ કોઈ અવસાન કેસ નોંધાયેલ નથી.</td></tr>`;
-
-    const groups = new Map();
-    for (const c of listC) {
-      const ym = (c.date || "").slice(0, 7) || "અન્ય";
-      if (!groups.has(ym)) groups.set(ym, []);
-      groups.get(ym).push(c);
-    }
-    const yms = [...groups.keys()].sort().reverse();
-    caseFolderContainer.innerHTML = yms.map(ym => {
-      const gc = groups.get(ym);
-      const key = `case_${ym}`;
-      const isOpen = openFolders.has(key);
-      return `
-        <details class="folder" ${isOpen ? "open" : ""} ontoggle="onFolderToggle('${key}', this.open)">
-          <summary>
-            <span>📁 ${ym}</span>
-            <span class="folder-meta">${gc.length} કેસ</span>
-          </summary>
-          <div class="folder-body">
-            <table>
-              <thead><tr><th>નામ</th><th>ગામ</th><th>ઘર નં.</th><th>સરનામું</th><th>મોબાઇલ</th><th>તારીખ</th><th>નોંધ</th><th>ક્રિયા</th></tr></thead>
-              <tbody>
-                ${gc.map(c => `<tr><td>${c.name}</td><td>${c.village}</td><td>${c.houseNo || "-"}</td><td>${c.address || "-"}</td><td>${c.phone || "-"}</td><td>${c.date}</td><td>${c.note || "-"}</td><td><button onclick="delCase('${c.id}')">Delete</button></td></tr>`).join("")}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      `;
-    }).join("") || `<p class="status">ફોલ્ડર બનાવવા માટે કેસ ઉમેરો.</p>`;
-  }
-
-  window.renderCollect = () => {
-    const listC = sortedCases();
-    const prevCase = caseSelect.value;
-    caseSelect.innerHTML = listC.map((c, i) => `<option value="${c.id}">#${i+1} ${c.name} (${c.village} • ${c.date})</option>`).join("");
-    if (prevCase && listC.some(c => c.id === prevCase)) caseSelect.value = prevCase;
-
-    const villages = [...new Set(members.map(m => m.village).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"gu"));
-    const prevV = villageFilter.value;
-    villageFilter.innerHTML = `<option value="">બધા ગામ</option>` + villages.map(v => `<option value="${v}">${v}</option>`).join("");
-    villageFilter.value = prevV;
-
-    const cid = caseSelect.value;
-    if (!cid) { collectRows.innerHTML = `<tr><td colspan="5">પહેલા અવસાન કેસ ઉમેરો.</td></tr>`; return; }
-    const list = members.filter(m => !prevV || m.village === prevV);
-    collectRows.innerHTML = list.map(m => {
-      const paid = !!payments[`${cid}_${m.id}`]?.paid;
-      return `<tr>
-        <td>${m.name}</td><td>${m.village}</td><td>${m.houseNo || "-"}</td>
-        <td><span class="badge ${paid ? "paid" : "pending"}">${paid ? "₹100 જમા" : "બાકી"}</span></td>
-        <td><button class="ok" onclick="togglePay('${cid}','${m.id}',${JSON.stringify(m).replace(/"/g,"&quot;")})">${paid ? "રદ કરો" : "₹100 જમા"}</button></td>
-      </tr>`;
-    }).join("");
-  };
-
-  function renderKPIs() {
-    kMembers.textContent = members.length;
-    kVillages.textContent = new Set(members.map(m => (m.village || "").trim()).filter(Boolean)).size;
-    kCases.textContent = cases.length;
-    const regPaid = members.filter(m => m.fee === "paid").length * 300;
-    kRegFee.textContent = "₹" + regPaid.toLocaleString("en-IN");
-    const total100 = Object.values(payments).filter(p => p.paid).length * 100;
-    kFund.textContent = "₹" + total100.toLocaleString("en-IN");
-    kFamily.textContent = "₹" + Math.round(total100 * 0.75).toLocaleString("en-IN");
-    kSplit.textContent = `₹${Math.round(total100 * 0.20).toLocaleString("en-IN")} / ₹${Math.round(total100 * 0.05).toLocaleString("en-IN")}`;
-  }
-
-  function renderAll() {
-    renderFolders();
-    renderPaid300();
-    renderPaid100();
-    renderAllList();
-    renderCases();
-    renderCollect();
-    renderKPIs();
-  }
-
-  window.downloadCSV = () => {
-    const rows = [["Village","House_No","Name","Address","Phone","Fee_300"], ...members.map(m => [m.village,m.houseNo||"",m.name,m.address||"",m.phone||"",m.fee])];
-    const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "parivar_suraksha_members.csv";
-    a.click();
-  };
-
-  window.downloadCasesCSV = () => {
-    const listC = sortedCases();
-    const rows = [["Sr_No","Name","Village","House_No","Address","Phone","Date","Note","Paid_100_Count","Fund_100"], ...listC.map((c, i) => {
-      const cnt = Object.values(payments).filter(p => p.caseId === c.id && p.paid).length;
-      return [i + 1, c.name, c.village, c.houseNo||"", c.address||"", c.phone||"", c.date, c.note||"", cnt, cnt * 100];
-    })];
-    const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "parivar_suraksha_cases.csv";
-    a.click();
-  };
-</script>
+  </script>
 </body>
 </html>

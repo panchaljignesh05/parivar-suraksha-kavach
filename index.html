@@ -3,384 +3,293 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>પરિવાર સુરક્ષા કવચ</title>
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1736" />
-  <title>પરિવાર સુરક્ષા કવચ — શ્રી બેતાલીસ પંચાલ સેવા સમિતિ</title>
   <style>
     :root {
-      --navy-950: #060d1f;
-      --navy-900: #0b1736;
-      --navy-800: #132552;
-      --navy-700: #1b3470;
-      --gold-500: #d4af37;
-      --gold-400: #f0cf65;
-      --gold-200: #faecc0;
-      --text-main: #f6f8ff;
-      --text-muted: #b9c4e2;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+      --navy: #0b1736;
+      --navy-2: #132554;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --bg: #070f24;
+      --card: #101f45;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(212, 175, 55, 0.32);
       --danger: #ef4444;
-      --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 223, 128, 0.25);
+      --ok: #22c55e;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, "Noto Sans Gujarati", sans-serif;
-      background: radial-gradient(circle at top, #182d63 0%, var(--navy-950) 68%);
-      color: var(--text-main);
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #0d1a3a);
+      color: var(--text);
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 84px;
     }
-
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: linear-gradient(135deg, rgba(11, 23, 54, 0.96), rgba(6, 13, 31, 0.98));
-      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
-      backdrop-filter: blur(10px);
-      padding: 12px 16px;
+      z-index: 20;
+      background: rgba(11, 23, 54, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
     }
-
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .brand-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--gold-400);
-      letter-spacing: 0.3px;
-    }
-    .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
-
-    .header-actions { display: flex; align-items: center; gap: 8px; position: relative; }
-
+    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; position: relative; }
     .badge {
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      border: 1px solid rgba(212, 175, 55, 0.5);
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold-200);
+      font-size: 0.76rem;
+      border: 1px solid var(--border);
+      background: var(--gold-soft);
+      color: var(--gold);
       white-space: nowrap;
     }
-    .badge.admin {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(34, 197, 94, 0.6);
-      color: #bbf7d0;
-    }
-
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      background: linear-gradient(145deg, var(--navy-700), var(--navy-900));
-      color: var(--gold-400);
-      font-size: 1.2rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 1rem;
       cursor: pointer;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
     }
-
     .menu-dropdown {
       display: none;
       position: absolute;
       right: 0;
-      top: 46px;
-      width: 240px;
-      background: var(--navy-900);
-      border: 1px solid rgba(212, 175, 55, 0.55);
-      border-radius: 14px;
-      box-shadow: var(--card-shadow);
+      top: 44px;
+      min-width: 210px;
+      background: var(--navy-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow: hidden;
-      z-index: 60;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+      z-index: 40;
     }
     .menu-dropdown.open { display: block; }
     .menu-dropdown button {
       width: 100%;
-      padding: 12px 14px;
       background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      color: var(--text-main);
+      color: var(--text);
+      border: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 14px;
       text-align: left;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .menu-dropdown button:last-child { border-bottom: 0; }
+    .menu-dropdown button:hover { background: var(--gold-soft); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-card .label { font-size: 0.8rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.5rem; font-weight: 700; color: var(--gold); margin-top: 6px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .menu-dropdown button:last-child { border-bottom: none; }
-    .menu-dropdown button:hover { background: rgba(212, 175, 55, 0.16); color: var(--gold-200); }
-
-    .container { max-width: 1060px; margin: 0 auto; padding: 16px; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: linear-gradient(160deg, var(--navy-800), var(--navy-900));
-      border: 1px solid rgba(212, 175, 55, 0.38);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--card-shadow);
-    }
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); }
-    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--gold-400); margin-top: 4px; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      background: var(--navy-900);
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
-      color: var(--navy-950);
-      border-color: var(--gold-200);
+      background: var(--gold);
+      color: #0b1736;
+      font-weight: 700;
+      border-color: var(--gold);
     }
 
     .toolbar {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .search-input, .select-input, .field-input {
+    .field-input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.38);
-      background: rgba(6, 13, 31, 0.85);
-      color: var(--text-main);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+      width: 100%;
     }
-    .search-input { flex: 1; min-width: 200px; }
+    .toolbar .field-input { flex: 1 1 200px; }
+    .toolbar select { flex: 0 1 180px; }
 
     .btn-gold {
+      background: var(--gold);
+      color: #0b1736;
+      border: 0;
+      border-radius: 10px;
       padding: 10px 14px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
-      color: var(--navy-950);
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(212, 175, 55, 0.25);
     }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-outline {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.5);
       background: transparent;
-      color: var(--gold-200);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.82rem;
-    }
-    .btn-danger {
-      padding: 8px 12px;
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      border: 1px solid rgba(239, 68, 68, 0.6);
-      background: rgba(239, 68, 68, 0.16);
-      color: #fecaca;
-      font-weight: 700;
+      padding: 10px 14px;
       cursor: pointer;
-      font-size: 0.82rem;
     }
 
-    .folder-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .folder-3d {
-      position: relative;
-      background: linear-gradient(155deg, #1b3470 0%, #0d1b3e 100%);
-      border: 1px solid rgba(240, 207, 101, 0.52);
-      border-radius: 6px 18px 18px 18px;
-      padding: 16px;
-      cursor: pointer;
-      box-shadow: var(--card-shadow);
-      transform: translateY(0);
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-    .folder-3d::before {
-      content: "";
-      position: absolute;
-      top: -10px;
-      left: 0;
-      width: 82px;
-      height: 12px;
-      border-radius: 10px 10px 0 0;
-      background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
-    }
-    .folder-3d:hover { transform: translateY(-4px); border-color: var(--gold-200); }
-    .folder-name { font-size: 1.05rem; font-weight: 800; color: var(--gold-200); }
-    .folder-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
-
-    .list-card {
-      background: linear-gradient(160deg, rgba(19, 37, 82, 0.92), rgba(11, 23, 54, 0.96));
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 16px;
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
     }
-    .member-title { font-weight: 800; font-size: 1rem; color: var(--gold-200); }
-    .member-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 3px; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-    .pill-paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .pill-pending { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .pill-ok { color: var(--ok); font-weight: 600; }
+    .pill-warn { color: #f59e0b; font-weight: 600; }
 
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.72);
-      z-index: 80;
+      z-index: 50;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
       max-width: 440px;
-      background: var(--navy-900);
-      border: 1px solid rgba(212, 175, 55, 0.65);
-      border-radius: 18px;
+      background: var(--navy-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 18px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
+      display: grid;
       gap: 10px;
     }
-    .modal h3 { color: var(--gold-400); font-size: 1.08rem; }
+    .modal h3 { margin: 0 0 4px; color: var(--gold); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
 
     .toast {
       position: fixed;
-      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--navy-800);
-      color: var(--gold-200);
-      border: 1px solid var(--gold-500);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      z-index: 100;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--navy);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      z-index: 80;
       transition: transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: var(--danger); color: #fecaca; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <div class="brand-title">પરિવાર સુરક્ષા કવચ</div>
-      <div class="brand-sub">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ (₹300 ફી / ₹100 અવસાન)</div>
+      <h1>પરિવાર સુરક્ષા કવચ</h1>
+      <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ (₹300 ફી / ₹100 અવસાન)</p>
     </div>
-    <div class="header-actions">
-      <span id="roleBadge" class="badge">View-Only</span>
-      <button id="menuBtn" class="icon-btn" aria-label="મેનુ">⋮</button>
+    <div class="header-right">
+      <span id="authBadge" class="badge">View-Only</span>
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
       <div id="menuDropdown" class="menu-dropdown">
-        <button id="menuLoginBtn">🔐 Gmail થી Login</button>
-        <button id="menuPinBtn">🔑 Admin PIN Unlock</button>
-        <button id="menuLockPinBtn">🔒 PIN Lock (Gmail ચાલુ)</button>
-        <button id="menuLogoutBtn">🚪 Gmail Logout</button>
-        <button id="menuExportBtn">📥 CSV Export</button>
-        <button id="menuShareBtn">📤 Share App</button>
+        <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
+        <button id="openPinBtn" type="button">Admin PIN Unlock</button>
+        <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
+        <button id="logoutBtn" type="button">Logout</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="stats-grid">
+    <section class="stats">
       <div class="stat-card">
-        <div class="stat-label">કુલ સભ્યો (Max 1000)</div>
-        <div id="statMembers" class="stat-value">0</div>
+        <div class="label">કુલ સભ્યો (Max 1000)</div>
+        <div id="statMembers" class="val">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">₹300 ફી ભરેલા</div>
-        <div id="statPaid" class="stat-value">0</div>
+        <div class="label">₹300 ફી ભરેલા</div>
+        <div id="statPaid" class="val">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">અવસાન કેસ (₹100/ઘર)</div>
-        <div id="statCases" class="stat-value">0</div>
+        <div class="label">અવસાન કેસ (₹100/ઘર)</div>
+        <div id="statCases" class="val">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">અંદાજિત કલેક્શન</div>
-        <div id="statAmount" class="stat-value">₹0</div>
+        <div class="label">અંદાજિત કલેક્શન</div>
+        <div id="statCollection" class="val">₹0</div>
       </div>
     </section>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="folders">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
-      <button class="tab-btn" data-tab="fee300">💳 ₹300 ભરેલા</button>
-      <button class="tab-btn" data-tab="fee100">🕯️ ₹100 / બાકી</button>
-      <button class="tab-btn" data-tab="cases">📜 અવસાન રજિસ્ટર</button>
-    </nav>
+    <section class="tabs">
+      <button class="tab-btn active" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
+      <button class="tab-btn" data-tab="paid" type="button">💳 ₹300 ભરેલા</button>
+      <button class="tab-btn" data-tab="pending" type="button">🕯️ ₹100 / બાકી</button>
+      <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
+    </section>
 
-    <div class="toolbar">
-      <input id="searchInput" class="search-input" type="text" placeholder="નામ, ગામ, ઘર નં. અથવા ફોન શોધો..." />
-      <select id="villageFilter" class="select-input">
+    <section class="toolbar">
+      <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, મોબાઈલ શોધો" />
+      <select id="villageFilter">
         <option value="">બધા ગામ</option>
       </select>
-      <button id="addMemberBtn" class="btn-gold">+ નવો સભ્ય</button>
-      <button id="addCaseBtn" class="btn-outline">+ અવસાન કેસ</button>
-    </div>
+      <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ નવો સભ્ય</button>
+    </section>
 
-    <div id="contentArea"></div>
+    <section id="contentArea" class="grid"></section>
   </main>
 
   <!-- Member Modal -->
   <div id="memberModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="memberModalTitle">સભ્ય નોંધ</h3>
-      <input id="mId" type="hidden" />
-      <input id="mName" class="field-input" placeholder="પૂરું નામ *" />
-      <input id="mVillage" class="field-input" placeholder="ગામ (દા.ત. આમોદરા) *" />
-      <input id="mHouse" class="field-input" placeholder="ઘર નં." />
-      <input id="mPhone" class="field-input" placeholder="મોબાઈલ નંબર" />
-      <input id="mAddress" class="field-input" placeholder="સરનામું" />
-      <select id="mFee" class="select-input">
-        <option value="paid">₹300 ભરેલ (Paid)</option>
-        <option value="pending">₹100 / બાકી (Pending)</option>
-      </select>
+      <h3 id="memberModalTitle">નવો સભ્ય ઉમેરો</h3>
+      <input id="mName" class="field-input" type="text" placeholder="સભ્યનું પૂરું નામ" />
+      <input id="mVillage" class="field-input" type="text" placeholder="ગામ" />
+      <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
+      <label class="check-row">
+        <input id="mFeePaid" type="checkbox" />
+        <span>₹300 વાર્ષિક ફી ભરેલી છે</span>
+      </label>
       <div class="modal-footer">
-        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
-        <button id="saveMemberBtn" class="btn-gold">સેવ કરો</button>
+        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button id="saveMemberBtn" class="btn-gold" type="button">સાચવો</button>
       </div>
     </div>
   </div>
@@ -388,14 +297,14 @@
   <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
-      <h3>નવો અવસાન કેસ</h3>
-      <input id="cName" class="field-input" placeholder="સ્વર્ગસ્થનું નામ *" />
-      <input id="cVillage" class="field-input" placeholder="ગામ *" />
+      <h3>અવસાન કેસ નોંધો</h3>
+      <input id="cName" class="field-input" type="text" placeholder="સભ્યનું નામ" />
+      <input id="cVillage" class="field-input" type="text" placeholder="ગામ" />
       <input id="cDate" class="field-input" type="date" />
-      <input id="cNote" class="field-input" placeholder="નોંધ / વિગત" />
+      <input id="cNote" class="field-input" type="text" placeholder="નોંધ / વિગત" />
       <div class="modal-footer">
-        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
-        <button id="saveCaseBtn" class="btn-gold">નોંધો</button>
+        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button id="saveCaseBtn" class="btn-gold" type="button">નોંધો</button>
       </div>
     </div>
   </div>
@@ -404,10 +313,10 @@
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
       <h3>Admin PIN દાખલ કરો</h3>
-      <input id="pinInput" class="field-input" type="password" inputmode="numeric" placeholder="4-અંકનો PIN" />
+      <input id="pinInput" class="field-input" type="password" inputmode="numeric" placeholder="4-digit PIN" />
       <div class="modal-footer">
-        <button class="btn-outline" onclick="closeModals()">રદ કરો</button>
-        <button id="verifyPinBtn" class="btn-gold">Unlock</button>
+        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button id="verifyPinBtn" class="btn-gold" type="button">Unlock</button>
       </div>
     </div>
   </div>
@@ -417,29 +326,43 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCCrfHZL2uyfRYSkTx-xWo_H8qst1GHViE",
+      apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H8qst1GHViE",
       authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
       projectId: "parivar-suraksha-kavach-24c58",
       storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
       messagingSenderId: "458042839763",
-      appId: "1:458042839763:web:c85f4ada29e7fb44b9fa26",
-      measurementId: "G-FOTPTMN6F4"
+      appId: "1:458042839763:web:cf60c549a520fca3b9fa26",
+      measurementId: "G-5CT4EWT7CK"
     };
 
-    const ADMIN_PIN = "1234"; // જરૂર મુજબ બદલો
+    const ADMIN_PIN = "1234";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     const state = {
       tab: "folders",
@@ -451,385 +374,331 @@
       isFirestoreAdmin: false,
       adminRole: "none",
       adminVillage: "",
-      pinUnlocked: false
+      pinUnlocked: false,
+      editingMemberId: null
     };
 
-    const toast = (msg) => {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
-    };
+    const $ = (id) => document.getElementById(id);
 
-    const isSuperAdmin = () =>
-      Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked &&
-        (state.adminRole === "superadmin" || state.adminVillage === "ALL"));
+    function showToast(msg, isError = false) {
+      const t = $("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => { t.className = "toast"; }, 3800);
+    }
 
-    const canEditVillage = (village) => {
-      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) return false;
-      if (isSuperAdmin()) return true;
-      return Boolean(village) && state.adminVillage === village;
-    };
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+    }
+    window.closeModals = closeModals;
 
-    const updateRoleBadge = () => {
-      const badge = document.getElementById("roleBadge");
-      if (state.user && state.isFirestoreAdmin && state.pinUnlocked) {
-        badge.textContent = isSuperAdmin() ? "Super Admin" : `Admin • ${state.adminVillage}`;
-        badge.classList.add("admin");
-      } else if (state.user && state.isFirestoreAdmin) {
-        badge.textContent = "PIN બાકી";
-        badge.classList.remove("admin");
-      } else {
-        badge.textContent = "View-Only";
-        badge.classList.remove("admin");
+    function canWrite() {
+      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
+    }
+
+    function updateAuthUI() {
+      const badge = $("authBadge");
+      if (badge) {
+        if (!state.user) badge.textContent = "View-Only";
+        else if (!state.isFirestoreAdmin) badge.textContent = "Not Admin";
+        else if (!state.pinUnlocked) badge.textContent = "PIN બાકી";
+        else badge.textContent = state.adminRole === "superadmin" ? "Super Admin" : `Admin (${state.adminVillage || "ALL"})`;
       }
-      render();
-    };
+      const addBtn = $("addMemberBtn");
+      if (addBtn) addBtn.disabled = !canWrite();
+    }
 
-    window.addEventListener("popstate", () => {
-      if (state.selectedVillage) {
-        state.selectedVillage = "";
-        render();
-      }
-    });
-
-    const menuDropdown = document.getElementById("menuDropdown");
-    document.getElementById("menuBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      menuDropdown.classList.toggle("open");
-    });
-    document.addEventListener("click", () => menuDropdown.classList.remove("open"));
-
-    document.getElementById("menuLoginBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, provider);
-        toast("Gmail Login સફળ! હવે Admin PIN દાખલ કરો.");
-      } catch (err) {
-        toast("Login ભૂલ: " + (err.code || err.message));
-      }
-    });
-
-    document.getElementById("menuPinBtn").addEventListener("click", () => {
-      if (!state.user) return toast("પહેલા Gmail થી Login કરો.");
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinModal").classList.add("open");
-    });
-
-    document.getElementById("verifyPinBtn").addEventListener("click", () => {
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === ADMIN_PIN && state.isFirestoreAdmin) {
-        state.pinUnlocked = true;
-        updateRoleBadge();
-        closeModals();
-        toast("Admin Mode Active!");
-      } else {
-        toast("ખોટો PIN અથવા Admin અધિકાર નથી.");
-      }
-    });
-
-    document.getElementById("menuLockPinBtn").addEventListener("click", () => {
-      state.pinUnlocked = false;
-      updateRoleBadge();
-      toast("PIN Lock થયો (Gmail ચાલુ).");
-    });
-
-    document.getElementById("menuLogoutBtn").addEventListener("click", async () => {
-      state.pinUnlocked = false;
-      await signOut(auth);
-      updateRoleBadge();
-      toast("Gmail Logout / View-Only Mode.");
-    });
-
-    document.getElementById("menuShareBtn").addEventListener("click", async () => {
-      const shareData = {
-        title: "પરિવાર સુરક્ષા કવચ",
-        text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ PWA",
-        url: window.location.href
-      };
-      if (navigator.share) await navigator.share(shareData);
-      else {
-        await navigator.clipboard.writeText(window.location.href);
-        toast("લિંક કોપી થઈ ગઈ.");
-      }
-    });
-
-    document.getElementById("menuExportBtn").addEventListener("click", () => {
-      const rows = [["Name", "Village", "HouseNo", "Phone", "Address", "Fee"]];
-      state.members.forEach((m) =>
-        rows.push([m.name || "", m.village || "", m.houseNo || "", m.phone || "", m.address || "", m.fee || ""])
-      );
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "parivar-suraksha-members.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("CSV Export પૂર્ણ.");
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      state.user = user;
+    async function loadAdminRole(user) {
       state.isFirestoreAdmin = false;
       state.adminRole = "none";
       state.adminVillage = "";
-      if (user && user.email) {
-        try {
-          const snap = await getDoc(doc(db, "admins", user.email.toLowerCase()));
-          if (snap.exists() && snap.data()?.active === true) {
-            state.isFirestoreAdmin = true;
-            state.adminRole = snap.data()?.role || "superadmin";
-            state.adminVillage = snap.data()?.village || "ALL";
-          }
-        } catch {
-          state.isFirestoreAdmin = false;
-        }
-      } else {
-        state.pinUnlocked = false;
+      if (!user || !user.email) {
+        updateAuthUI();
+        return;
       }
-      updateRoleBadge();
-    });
+      try {
+        const emailKey = user.email.trim().toLowerCase();
+        const snap = await getDoc(doc(db, "admins", emailKey));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.active !== false) {
+            state.isFirestoreAdmin = true;
+            state.adminRole = data.role || "admin";
+            state.adminVillage = data.village || "ALL";
+          }
+        }
+      } catch (err) {
+        console.error("Admin check error:", err);
+      }
+      updateAuthUI();
+    }
 
-    onSnapshot(query(collection(db, "members"), orderBy("name")), (snap) => {
-      state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      syncVillages();
-      updateStats();
-      render();
-    });
+    async function handleGoogleLogin() {
+      $("menuDropdown")?.classList.remove("open");
+      try {
+        const result = await signInWithPopup(auth, provider);
+        showToast(`Login સફળ: ${result.user.email || ""}`);
+      } catch (err) {
+        console.error("Login error:", err);
+        const code = err?.code || "unknown";
+        const msg = (err?.message || "").replace(/\s+/g, "-");
+        showToast(`Login ભૂલ: ${code}.${msg}`, true);
+      }
+    }
 
-    onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (snap) => {
-      state.cases = snap.docs.map((d, idx) => ({ id: d.id, sr: idx + 1, ...d.data() }));
-      updateStats();
-      render();
-    });
+    async function handleLogout() {
+      $("menuDropdown")?.classList.remove("open");
+      try {
+        state.pinUnlocked = false;
+        await signOut(auth);
+        showToast("Logout થઈ ગયું.");
+      } catch (err) {
+        showToast(`Logout ભૂલ: ${err?.code || err?.message}`, true);
+      }
+    }
 
-    function syncVillages() {
-      const sel = document.getElementById("villageFilter");
+    function openPinModal() {
+      $("menuDropdown")?.classList.remove("open");
+      if (!state.user) return showToast("પહેલા Gmail થી Login કરો.", true);
+      $("pinInput").value = "";
+      $("pinModal").classList.add("open");
+    }
+
+    function verifyPin() {
+      if (($("pinInput").value || "").trim() === ADMIN_PIN) {
+        state.pinUnlocked = true;
+        closeModals();
+        updateAuthUI();
+        renderApp();
+        showToast("Admin PIN Unlock થયું.");
+      } else {
+        showToast("ખોટો PIN દાખલ કર્યો છે.", true);
+      }
+    }
+
+    function openMemberModal(member = null) {
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      state.editingMemberId = member ? member.id : null;
+      $("memberModalTitle").textContent = member ? "સભ્યની વિગત સુધારો" : "નવો સભ્ય ઉમેરો";
+      $("mName").value = member?.name || "";
+      $("mVillage").value = member?.village || state.selectedVillage || "";
+      $("mPhone").value = member?.phone || "";
+      $("mFeePaid").checked = Boolean(member?.feePaid);
+      $("memberModal").classList.add("open");
+    }
+
+    function openCaseModal() {
+      $("menuDropdown")?.classList.remove("open");
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      $("cName").value = "";
+      $("cVillage").value = state.selectedVillage || "";
+      $("cDate").value = new Date().toISOString().slice(0, 10);
+      $("cNote").value = "";
+      $("caseModal").classList.add("open");
+    }
+
+    function updateStats() {
+      const paidCount = state.members.filter((m) => m.feePaid).length;
+      const caseTotal = state.cases.reduce((sum, c) => sum + (Number(c.amount) || 100), 0);
+      const total = paidCount * 300 + caseTotal;
+      $("statMembers").textContent = String(state.members.length);
+      $("statPaid").textContent = String(paidCount);
+      $("statCases").textContent = String(state.cases.length);
+      $("statCollection").textContent = `₹${total.toLocaleString("en-IN")}`;
+    }
+
+    function syncVillageDropdown() {
+      const sel = $("villageFilter");
       const current = sel.value;
       const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
       sel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${v}">${v}</option>`).join("");
       sel.value = villages.includes(current) ? current : "";
     }
 
-    function updateStats() {
-      const paidCount = state.members.filter((m) => m.fee === "paid").length;
-      const totalAmt = paidCount * 300 + state.cases.length * 100 * Math.max(state.members.length, 1);
-      document.getElementById("statMembers").textContent = state.members.length;
-      document.getElementById("statPaid").textContent = paidCount;
-      document.getElementById("statCases").textContent = state.cases.length;
-      document.getElementById("statAmount").textContent = "₹" + totalAmt.toLocaleString("en-IN");
+    function renderApp() {
+      updateStats();
+      syncVillageDropdown();
+      const area = $("contentArea");
+      const q = state.search.trim().toLowerCase();
+
+      if (state.tab === "cases") {
+        const list = state.cases.filter((c) => {
+          const vMatch = !state.selectedVillage || c.village === state.selectedVillage;
+          const qMatch = !q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q);
+          return vMatch && qMatch;
+        });
+        area.innerHTML = list.length
+          ? list.map((c) => `
+              <div class="card">
+                <h3>${c.memberName || "-"}</h3>
+                <div class="muted">ગામ: ${c.village || "-"} • તારીખ: ${c.date || "-"}</div>
+                <div class="muted" style="margin-top:4px;">નોંધ: ${c.note || "-"} • રકમ: ₹${c.amount || 100}</div>
+              </div>
+            `).join("")
+          : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`;
+        return;
+      }
+
+      if (state.tab === "folders" && !state.selectedVillage && !q) {
+        const map = new Map();
+        state.members.forEach((m) => {
+          const v = (m.village || "અન્ય").trim();
+          map.set(v, (map.get(v) || 0) + 1);
+        });
+        area.innerHTML = map.size
+          ? [...map.entries()].map(([v, count]) => `
+              <div class="card">
+                <h3>📁 ${v}</h3>
+                <div class="muted">કુલ સભ્યો: ${count}</div>
+                <div class="row-actions">
+                  <button class="btn-outline" type="button" data-open-village="${v}">ખોલો</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="card"><div class="muted">હજુ કોઈ સભ્ય નોંધાયેલો નથી.</div></div>`;
+        area.querySelectorAll("[data-open-village]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedVillage = btn.dataset.openVillage;
+            $("villageFilter").value = state.selectedVillage;
+            renderApp();
+          });
+        });
+        return;
+      }
+
+      const filtered = state.members.filter((m) => {
+        const vMatch = !state.selectedVillage || m.village === state.selectedVillage;
+        const tMatch = state.tab !== "paid" || Boolean(m.feePaid);
+        const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.phone || ""}`.toLowerCase().includes(q);
+        return vMatch && tMatch && qMatch;
+      });
+
+      area.innerHTML = filtered.length
+        ? filtered.map((m) => `
+            <div class="card">
+              <h3>${m.name || "-"}</h3>
+              <div class="muted">ગામ: ${m.village || "-"} • મો.: ${m.phone || "-"}</div>
+              <div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">
+                ${m.feePaid ? "₹300 ફી ભરેલી" : "₹100 / ફી બાકી"}
+              </div>
+              ${canWrite() ? `
+                <div class="row-actions">
+                  <button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>
+                  <button class="btn-outline" type="button" data-del="${m.id}">Delete</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("")
+        : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
+
+      area.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.members.find((x) => x.id === btn.dataset.edit);
+          if (item) openMemberModal(item);
+        });
+      });
+      area.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!canWrite()) return;
+          try {
+            await deleteDoc(doc(db, "members", btn.dataset.del));
+            showToast("સભ્ય ડિલીટ થયો.");
+          } catch (err) {
+            showToast(`Delete ભૂલ: ${err?.code || err?.message}`, true);
+          }
+        });
+      });
     }
+    window.renderApp = renderApp;
+
+    $("menuBtn").addEventListener("click", () => $("menuDropdown").classList.toggle("open"));
+    $("gmailLoginBtn").addEventListener("click", handleGoogleLogin);
+    $("logoutBtn").addEventListener("click", handleLogout);
+    $("openPinBtn").addEventListener("click", openPinModal);
+    $("verifyPinBtn").addEventListener("click", verifyPin);
+    $("openCaseModalBtn").addEventListener("click", openCaseModal);
+    $("addMemberBtn").addEventListener("click", () => openMemberModal(null));
+
+    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });
+    $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.tab = btn.dataset.tab;
-        state.selectedVillage = "";
-        render();
+        if (state.tab === "folders") state.selectedVillage = "";
+        renderApp();
       });
     });
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.search = e.target.value.trim().toLowerCase();
-      render();
-    });
-
-    document.getElementById("villageFilter").addEventListener("change", (e) => {
-      state.selectedVillage = e.target.value;
-      render();
-    });
-
-    window.closeModals = () => {
-      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
-    };
-
-    document.getElementById("addMemberBtn").addEventListener("click", () => {
-      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) {
-        return toast("Gmail Login + Admin PIN જરૂરી છે.");
-      }
-      document.getElementById("memberModalTitle").textContent = "નવો સભ્ય ઉમેરો";
-      ["mId", "mName", "mVillage", "mHouse", "mPhone", "mAddress"].forEach((id) => (document.getElementById(id).value = ""));
-      const villageInput = document.getElementById("mVillage");
-      if (!isSuperAdmin() && state.adminVillage) {
-        villageInput.value = state.adminVillage;
-        villageInput.readOnly = true;
-      } else {
-        villageInput.readOnly = false;
-      }
-      document.getElementById("mFee").value = "paid";
-      document.getElementById("memberModal").classList.add("open");
-    });
-
-    document.getElementById("saveMemberBtn").addEventListener("click", async () => {
-      const id = document.getElementById("mId").value;
+    $("saveMemberBtn").addEventListener("click", async () => {
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
       const payload = {
-        name: document.getElementById("mName").value.trim(),
-        village: document.getElementById("mVillage").value.trim(),
-        houseNo: document.getElementById("mHouse").value.trim(),
-        phone: document.getElementById("mPhone").value.trim(),
-        address: document.getElementById("mAddress").value.trim(),
-        fee: document.getElementById("mFee").value
+        name: ($("mName").value || "").trim(),
+        village: ($("mVillage").value || "").trim(),
+        phone: ($("mPhone").value || "").trim(),
+        feePaid: Boolean($("mFeePaid").checked),
+        updatedAt: serverTimestamp()
       };
-      if (!payload.name || !payload.village) return toast("નામ અને ગામ જરૂરી છે.");
-      if (!canEditVillage(payload.village)) return toast("આ ગામ માટે Edit અધિકાર નથી.");
+      if (!payload.name || !payload.village) return showToast("નામ અને ગામ ફરજિયાત છે.", true);
       try {
-        if (id) await updateDoc(doc(db, "members", id), payload);
-        else await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
+        if (state.editingMemberId) {
+          await updateDoc(doc(db, "members", state.editingMemberId), payload);
+          showToast("સભ્યની વિગત અપડેટ થઈ.");
+        } else {
+          await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
+          showToast("નવો સભ્ય ઉમેરાયો.");
+        }
         closeModals();
-        toast("સભ્ય સેવ થયો.");
       } catch (err) {
-        toast("ભૂલ: " + err.message);
+        showToast(`Save ભૂલ: ${err?.code || err?.message}`, true);
       }
     });
 
-    document.getElementById("addCaseBtn").addEventListener("click", () => {
-      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) {
-        return toast("Gmail Login + Admin PIN જરૂરી છે.");
-      }
-      ["cName", "cVillage", "cDate", "cNote"].forEach((id) => (document.getElementById(id).value = ""));
-      const villageInput = document.getElementById("cVillage");
-      if (!isSuperAdmin() && state.adminVillage) {
-        villageInput.value = state.adminVillage;
-        villageInput.readOnly = true;
-      } else {
-        villageInput.readOnly = false;
-      }
-      document.getElementById("caseModal").classList.add("open");
-    });
-
-    document.getElementById("saveCaseBtn").addEventListener("click", async () => {
-      const name = document.getElementById("cName").value.trim();
-      const village = document.getElementById("cVillage").value.trim();
-      if (!name || !village) return toast("નામ અને ગામ જરૂરી છે.");
-      if (!canEditVillage(village)) return toast("આ ગામ માટે કેસ નોંધવાનો અધિકાર નથી.");
+    $("saveCaseBtn").addEventListener("click", async () => {
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      const payload = {
+        memberName: ($("cName").value || "").trim(),
+        village: ($("cVillage").value || "").trim(),
+        date: ($("cDate").value || "").trim(),
+        note: ($("cNote").value || "").trim(),
+        amount: 100,
+        createdAt: serverTimestamp()
+      };
+      if (!payload.memberName) return showToast("સભ્યનું નામ લખો.", true);
       try {
-        await addDoc(collection(db, "cases"), {
-          name,
-          village,
-          date: document.getElementById("cDate").value || new Date().toISOString().slice(0, 10),
-          note: document.getElementById("cNote").value.trim(),
-          createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "cases"), payload);
+        showToast("અવસાન કેસ નોંધાયો.");
         closeModals();
-        toast("અવસાન કેસ નોંધાયો.");
       } catch (err) {
-        toast("ભૂલ: " + err.message);
+        showToast(`Case ભૂલ: ${err?.code || err?.message}`, true);
       }
     });
 
-    window.editMember = (id) => {
-      const m = state.members.find((x) => x.id === id);
-      if (!m) return;
-      if (!canEditVillage(m.village)) return toast("આ ગામ માટે Edit અધિકાર નથી.");
-      document.getElementById("memberModalTitle").textContent = "સભ્ય સુધારો";
-      document.getElementById("mId").value = m.id;
-      document.getElementById("mName").value = m.name || "";
-      document.getElementById("mVillage").value = m.village || "";
-      document.getElementById("mVillage").readOnly = !isSuperAdmin();
-      document.getElementById("mHouse").value = m.houseNo || "";
-      document.getElementById("mPhone").value = m.phone || "";
-      document.getElementById("mAddress").value = m.address || "";
-      document.getElementById("mFee").value = m.fee || "pending";
-      document.getElementById("memberModal").classList.add("open");
-    };
-
-    window.deleteMember = async (id) => {
-      const m = state.members.find((x) => x.id === id);
-      if (!m || !canEditVillage(m.village)) return toast("આ ગામ માટે Delete અધિકાર નથી.");
-      if (!confirm("આ સભ્ય ડિલીટ કરવો છે?")) return;
-      try {
-        await deleteDoc(doc(db, "members", id));
-        toast("સભ્ય ડિલીટ થયો.");
-      } catch (err) {
-        toast("ભૂલ: " + err.message);
-      }
-    };
-
-    window.openVillageFolder = (village) => {
-      state.selectedVillage = village;
-      history.pushState({ village }, "", "#village");
-      render();
-    };
-
-    function filteredMembers() {
-      return state.members.filter((m) => {
-        const matchVillage = !state.selectedVillage || m.village === state.selectedVillage;
-        const matchSelect = !document.getElementById("villageFilter").value || m.village === document.getElementById("villageFilter").value;
-        const hay = `${m.name || ""} ${m.village || ""} ${m.houseNo || ""} ${m.phone || ""}`.toLowerCase();
-        const matchSearch = !state.search || hay.includes(state.search);
-        const matchTab =
-          state.tab === "fee300" ? m.fee === "paid" :
-          state.tab === "fee100" ? m.fee !== "paid" : true;
-        return matchVillage && matchSelect && matchSearch && matchTab;
+    function startRealtimeListeners() {
+      onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (snap) => {
+        state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderApp();
+      });
+      onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (snap) => {
+        state.cases = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderApp();
       });
     }
 
-    function render() {
-      const area = document.getElementById("contentArea");
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user || null;
+      if (!state.user) state.pinUnlocked = false;
+      await loadAdminRole(state.user);
+      renderApp();
+    });
 
-      if (state.tab === "cases") {
-        area.innerHTML = state.cases.length
-          ? state.cases.map((c) => `
-              <div class="list-card">
-                <div>
-                  <div class="member-title">#${c.sr} • ${c.name}</div>
-                  <div class="member-sub">ગામ: ${c.village} • તારીખ: ${c.date || "-"} • ${c.note || ""}</div>
-                </div>
-                <span class="pill pill-pending">₹100/ઘર</span>
-              </div>
-            `).join("")
-          : `<div class="list-card"><div class="member-sub">કોઈ અવસાન કેસ નોંધાયેલ નથી.</div></div>`;
-        return;
-      }
-
-      if (state.tab === "folders" && !state.selectedVillage && !state.search) {
-        const grouped = {};
-        state.members.forEach((m) => {
-          const v = m.village || "અન્ય";
-          grouped[v] = (grouped[v] || 0) + 1;
-        });
-        const entries = Object.entries(grouped);
-        area.innerHTML = entries.length
-          ? `<div class="folder-grid">${entries.map(([v, count]) => `
-              <div class="folder-3d" onclick="openVillageFolder('${v.replace(/'/g, "\\'")}')">
-                <div class="folder-name">📁 ${v}</div>
-                <div class="folder-meta">${count} સભ્યો • ખોલવા ક્લિક કરો</div>
-              </div>
-            `).join("")}</div>`
-          : `<div class="list-card"><div class="member-sub">હજુ કોઈ સભ્ય ડેટા નથી.</div></div>`;
-        return;
-      }
-
-      const list = filteredMembers();
-      const backBar = state.selectedVillage
-        ? `<div style="margin-bottom:10px;"><button class="btn-outline" onclick="state.selectedVillage='';render();">← બધા ફોલ્ડર્સ</button></div>`
-        : "";
-
-      area.innerHTML = backBar + (list.length
-        ? list.map((m) => {
-            const allowed = canEditVillage(m.village);
-            return `
-              <div class="list-card">
-                <div>
-                  <div class="member-title">
-                    ${m.name}
-                    <span class="pill ${m.fee === "paid" ? "pill-paid" : "pill-pending"}">${m.fee === "paid" ? "₹300 Paid" : "₹100 / Pending"}</span>
-                  </div>
-                  <div class="member-sub">ગામ: ${m.village || "-"} • ઘર: ${m.houseNo || "-"} • ફોન: ${m.phone || "-"}</div>
-                </div>
-                <div class="row-actions">
-                  ${allowed ? `
-                    <button class="btn-outline" onclick="editMember('${m.id}')">Edit</button>
-                    <button class="btn-danger" onclick="deleteMember('${m.id}')">Delete</button>
-                  ` : `<span class="badge">View-Only</span>`}
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="list-card"><div class="member-sub">મેળ ખાતા સભ્યો મળ્યા નથી.</div></div>`);
-    }
+    startRealtimeListeners();
+    updateAuthUI();
+    renderApp();
   </script>
 </body>
 </html>

@@ -16,7 +16,9 @@
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:var(--bg);color:var(--text);padding:14px}
     .wrap{max-width:1100px;margin:0 auto}
-    h1{margin:0 0 4px;font-size:20px;color:var(--accent)}
+    .topbar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+    .back-btn{background:#1e293b;border:1px solid var(--line);color:var(--accent);font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+    h1{margin:0;font-size:20px;color:var(--accent)}
     .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
     .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -44,7 +46,10 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>પરિવાર સુરક્ષા કવચ</h1>
+  <div class="topbar">
+    <button class="back-btn" id="appBackBtn" onclick="smartBack()">← પાછા</button>
+    <h1>પરિવાર સુરક્ષા કવચ</h1>
+  </div>
   <div class="sub">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • લક્ષ્ય: 1000 સભ્યો</div>
   <div class="status" id="dbStatus">Firebase જોડાઈ રહ્યું છે...</div>
 
@@ -63,13 +68,13 @@
   </div>
 
   <div class="tabs">
-    <button class="active" onclick="showTab('folders',this)">ગામ વાઈઝ ફોલ્ડર્સ</button>
-    <button onclick="showTab('paid300',this)">₹300 ભરેલા (ફોલ્ડર્સ)</button>
-    <button onclick="showTab('paid100',this)">₹100 ભરેલા (ફોલ્ડર્સ)</button>
-    <button onclick="showTab('allList',this)">કુલ સભ્યોનું લિસ્ટ</button>
-    <button onclick="showTab('cases',this)">અવસાન કેસ (રજિસ્ટર & ફોલ્ડર્સ)</button>
-    <button onclick="showTab('collect',this)">₹100 કલેક્શન</button>
-    <button onclick="showTab('report',this)">રિપોર્ટ / CSV</button>
+    <button class="active" data-tab="folders" onclick="showTab('folders',this)">ગામ વાઈઝ ફોલ્ડર્સ</button>
+    <button data-tab="paid300" onclick="showTab('paid300',this)">₹300 ભરેલા (ફોલ્ડર્સ)</button>
+    <button data-tab="paid100" onclick="showTab('paid100',this)">₹100 ભરેલા (ફોલ્ડર્સ)</button>
+    <button data-tab="allList" onclick="showTab('allList',this)">કુલ સભ્યોનું લિસ્ટ</button>
+    <button data-tab="cases" onclick="showTab('cases',this)">અવસાન કેસ (રજિસ્ટર & ફોલ્ડર્સ)</button>
+    <button data-tab="collect" onclick="showTab('collect',this)">₹100 કલેક્શન</button>
+    <button data-tab="report" onclick="showTab('report',this)">રિપોર્ટ / CSV</button>
   </div>
 
   <div class="panel active" id="folders">
@@ -168,6 +173,88 @@
 
   let members = [], cases = [], payments = {};
   const openFolders = new Set();
+  const folderStack = [];
+  let currentTab = "folders";
+  let handlingPopState = false;
+
+  function ensureBaseHistory() {
+    if (!history.state || !history.state.pskBase) {
+      history.replaceState({ pskBase: true, tab: "folders" }, "");
+      history.pushState({ pskTrap: true, tab: "folders" }, "");
+    }
+  }
+  ensureBaseHistory();
+
+  function pushNavState() {
+    if (handlingPopState) return;
+    history.pushState({ pskNav: true, tab: currentTab, t: Date.now() }, "");
+  }
+
+  function activateTabUI(id) {
+    currentTab = id;
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+    document.getElementById(id).classList.add("active");
+  }
+
+  window.showTab = (id, btn) => {
+    activateTabUI(id);
+    pushNavState();
+  };
+
+  function closeTopFolder() {
+    while (folderStack.length) {
+      const key = folderStack.pop();
+      if (openFolders.has(key)) {
+        openFolders.delete(key);
+        renderFolders();
+        renderPaid300();
+        renderPaid100();
+        renderCases();
+        return true;
+      }
+    }
+    if (openFolders.size) {
+      const lastKey = [...openFolders].pop();
+      openFolders.delete(lastKey);
+      renderFolders();
+      renderPaid300();
+      renderPaid100();
+      renderCases();
+      return true;
+    }
+    return false;
+  }
+
+  window.smartBack = () => {
+    if (closeTopFolder()) return;
+    if (currentTab !== "folders") {
+      activateTabUI("folders");
+      return;
+    }
+    if (searchBox.value.trim()) {
+      searchBox.value = "";
+      renderAll();
+    }
+  };
+
+  window.addEventListener("popstate", () => {
+    handlingPopState = true;
+    if (closeTopFolder()) {
+      history.pushState({ pskTrap: true, tab: currentTab }, "");
+      handlingPopState = false;
+      return;
+    }
+    if (currentTab !== "folders") {
+      activateTabUI("folders");
+      history.pushState({ pskTrap: true, tab: "folders" }, "");
+      handlingPopState = false;
+      return;
+    }
+    // બધું બંધ અને મુખ્ય ટેબ પર હોય તો હવે ખરેખર પાછા જવા દઈએ
+    handlingPopState = false;
+    history.back();
+  });
 
   onSnapshot(collection(db, "members"), snap => {
     members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -188,18 +275,14 @@
     renderAll();
   });
 
-  window.showTab = (id, btn) => {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-    btn.classList.add("active");
-  };
-
   window.addMember = async () => {
     const village = mVillage.value.trim();
     const name = mName.value.trim();
     if (!village || !name) return alert("ગામનું નામ અને સભ્યનું નામ લખો.");
-    openFolders.add(`all_${village}`);
+    const key = `all_${village}`;
+    openFolders.add(key);
+    folderStack.push(key);
+    pushNavState();
     await addDoc(collection(db, "members"), {
       village,
       houseNo: mHouse.value.trim(),
@@ -225,7 +308,10 @@
     const date = cDate.value;
     if (!name || !village || !date) return alert("નામ, ગામ અને અવસાન તારીખ ભરો.");
     const ym = date.slice(0, 7) || "અન્ય";
-    openFolders.add(`case_${ym}`);
+    const key = `case_${ym}`;
+    openFolders.add(key);
+    folderStack.push(key);
+    pushNavState();
     await addDoc(collection(db, "cases"), {
       name,
       village,
@@ -343,8 +429,13 @@
   };
 
   window.onFolderToggle = (key, isOpen) => {
-    if (isOpen) openFolders.add(key);
-    else openFolders.delete(key);
+    if (isOpen) {
+      openFolders.add(key);
+      folderStack.push(key);
+      pushNavState();
+    } else {
+      openFolders.delete(key);
+    }
   };
 
   function renderAllList() {

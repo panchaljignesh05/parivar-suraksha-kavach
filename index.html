@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>પરિવાર સુરક્ષા કવચ - શ્રી બેતાલીસ પંચાલ સેવા સમિતિ</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#f59e0b; --ok:#22c55e; --warn:#ef4444; --line:#334155; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);padding:14px}
+    .wrap{max-width:980px;margin:0 auto}
+    h1{margin:0 0 4px;font-size:20px;color:var(--accent)}
+    .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+    .kpi .l{font-size:12px;color:var(--muted)} .kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    button{background:#334155;color:#fff;border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-size:13px}
+    button.active,button.primary{background:var(--accent);color:#0f172a;font-weight:700}
+    button.ok{background:var(--ok);color:#052e16;font-weight:700}
+    .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .panel.active{display:block}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px}
+    input,select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0f172a;color:#fff}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+    th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+    .badge{padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700}
+    .paid{background:#14532d;color:#86efac} .pending{background:#450a0a;color:#fca5a5}
+    .status{font-size:12px;color:var(--muted);margin-bottom:8px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>પરિવાર સુરક્ષા કવચ</h1>
+  <div class="sub">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • લક્ષ્ય: 1000 સભ્યો</div>
+  <div class="status" id="dbStatus">Firebase જોડાઈ રહ્યું છે...</div>
+
+  <div class="grid">
+    <div class="kpi"><div class="l">કુલ સભ્યો</div><div class="v" id="kMembers">0</div></div>
+    <div class="kpi"><div class="l">સભ્ય ફી જમા (₹300)</div><div class="v" id="kRegFee">₹0</div></div>
+    <div class="kpi"><div class="l">અવસાન ફંડ જમા (₹100)</div><div class="v" id="kFund">₹0</div></div>
+    <div class="kpi"><div class="l">પરિવાર સહાય (75%)</div><div class="v" id="kFamily">₹0</div></div>
+    <div class="kpi"><div class="l">રિઝર્વ (20%) / ખર્ચ (5%)</div><div class="v" id="kSplit">₹0 / ₹0</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" onclick="showTab('members',this)">સભ્યો (Members)</button>
+    <button onclick="showTab('cases',this)">અવસાન કેસ (Cases)</button>
+    <button onclick="showTab('collect',this)">₹100 કલેક્શન</button>
+    <button onclick="showTab('report',this)">રિપોર્ટ / CSV</button>
+  </div>
+
+  <div id="members" class="panel active">
+    <div class="row">
+      <input id="mName" placeholder="સભ્યનું પૂરું નામ" />
+      <input id="mVillage" placeholder="ગામનું નામ" />
+      <input id="mAddress" placeholder="સરનામું" />
+      <input id="mPhone" placeholder="મોબાઇલ / WhatsApp" />
+      <select id="mFee"><option value="paid">₹300 ફી: જમા</option><option value="pending">₹300 ફી: બાકી</option></select>
+      <button class="primary" onclick="addMember()">+ સભ્ય ઉમેરો</button>
+    </div>
+    <div class="row">
+      <input id="searchBox" placeholder="નામ, ગામ કે મોબાઇલથી શોધો..." oninput="renderMembers()" />
+    </div>
+    <table><thead><tr><th>નામ</th><th>ગામ</th><th>સરનામું</th><th>મોબાઇલ</th><th>₹300 ફી</th><th>ક્રિયા</th></tr></thead><tbody id="memberRows"></tbody></table>
+  </div>
+
+  <div id="cases" class="panel">
+    <div class="row">
+      <input id="cName" placeholder="મરણ પામનારનું નામ" />
+      <input id="cVillage" placeholder="ગામ" />
+      <input id="cDate" type="date" />
+      <button class="primary" onclick="addCase()">+ કેસ ઉમેરો</button>
+    </div>
+    <table><thead><tr><th>નામ</th><th>ગામ</th><th>તારીખ</th><th>7 દિવસ મર્યાદા</th><th>ક્રિયા</th></tr></thead><tbody id="caseRows"></tbody></table>
+  </div>
+
+  <div id="collect" class="panel">
+    <div class="row">
+      <select id="caseSelect" onchange="renderCollect()"></select>
+      <select id="villageFilter" onchange="renderCollect()"><option value="">બધા ગામ</option></select>
+    </div>
+    <table><thead><tr><th>સભ્ય</th><th>ગામ</th><th>સ્થિતિ</th><th>ક્રિયા</th></tr></thead><tbody id="collectRows"></tbody></table>
+  </div>
+
+  <div id="report" class="panel">
+    <p>બધા સભ્યો અને ₹300 ફી નો હિસાબ CSV (Excel) માં ડાઉનલોડ કરો:</p>
+    <button class="ok" onclick="downloadCSV()">CSV રિપોર્ટ ડાઉનલોડ કરો</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, setDoc }
+    from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H0qst1GHViE",
+    authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
+    projectId: "parivar-suraksha-kavach-24c58",
+    storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
+    messagingSenderId: "458042839763",
+    appId: "1:458042839763:web:cf60c549a520fca3b9fa26",
+    measurementId: "G-5CT4EWT7CK"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let members = [], cases = [], payments = {};
+
+  onSnapshot(collection(db, "members"), snap => {
+    members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("dbStatus").textContent = "Firebase લાઈવ જોડાયેલું છે ✓";
+    renderAll();
+  }, err => {
+    document.getElementById("dbStatus").textContent = "Firebase ભૂલ: " + err.message;
+  });
+
+  onSnapshot(collection(db, "cases"), snap => {
+    cases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAll();
+  });
+
+  onSnapshot(collection(db, "payments"), snap => {
+    payments = {};
+    snap.docs.forEach(d => { payments[d.id] = d.data(); });
+    renderAll();
+  });
+
+  window.showTab = (id, btn) => {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+  };
+
+  window.addMember = async () => {
+    const name = mName.value.trim(), village = mVillage.value.trim();
+    if (!name || !village) return alert("નામ અને ગામ લખો.");
+    await addDoc(collection(db, "members"), {
+      name, village, address: mAddress.value.trim(), phone: mPhone.value.trim(), fee: mFee.value
+    });
+    mName.value = mVillage.value = mAddress.value = mPhone.value = "";
+  };
+
+  window.toggleFee = async (id, cur) => {
+    await updateDoc(doc(db, "members", id), { fee: cur === "paid" ? "pending" : "paid" });
+  };
+
+  window.delMember = async (id) => {
+    if (confirm("સભ્ય કાઢવો છે?")) await deleteDoc(doc(db, "members", id));
+  };
+
+  window.addCase = async () => {
+    const name = cName.value.trim(), village = cVillage.value.trim(), date = cDate.value;
+    if (!name || !village || !date) return alert("નામ, ગામ અને તારીખ ભરો.");
+    await addDoc(collection(db, "cases"), { name, village, date });
+    cName.value = cVillage.value = cDate.value = "";
+  };
+
+  window.delCase = async (id) => {
+    if (confirm("કેસ કાઢવો છે?")) await deleteDoc(doc(db, "cases", id));
+  };
+
+  window.togglePay = async (caseId, memberId, member) => {
+    const key = `${caseId}_${memberId}`;
+    const paid = !!payments[key]?.paid;
+    await setDoc(doc(db, "payments", key), { caseId, memberId, paid: !paid });
+    if (!paid && member.phone) {
+      const c = cases.find(x => x.id === caseId);
+      const msg = encodeURIComponent(`નમસ્તે ${member.name}, ${c?.name || ""} (ગામ: ${c?.village || ""}) સહાય ફંડમાં આપના ₹100 જમા થયા છે. આભાર.`);
+      window.open(`https://wa.me/91${member.phone.replace(/\D/g,"").slice(-10)}?text=${msg}`, "_blank");
+    }
+  };
+
+  function renderAll() {
+    renderMembers();
+    renderCases();
+    renderCollect();
+    renderKPIs();
+  }
+
+  window.renderMembers = () => {
+    const q = (searchBox.value || "").toLowerCase();
+    const list = members.filter(m => `${m.name} ${m.village} ${m.phone}`.toLowerCase().includes(q));
+    memberRows.innerHTML = list.map(m => `
+      <tr>
+        <td>${m.name}</td><td>${m.village}</td><td>${m.address || ""}</td><td>${m.phone || ""}</td>
+        <td><button onclick="toggleFee('${m.id}','${m.fee}')">${m.fee === "paid" ? "₹300 જમા" : "બાકી"}</button></td>
+        <td><button onclick="delMember('${m.id}')">Delete</button></td>
+      </tr>`).join("");
+  };
+
+  function renderCases() {
+    caseRows.innerHTML = cases.map(c => {
+      const daysLeft = Math.ceil((new Date(c.date).getTime() + 7*86400000 - Date.now()) / 86400000);
+      return `<tr><td>${c.name}</td><td>${c.village}</td><td>${c.date}</td><td>${daysLeft > 0 ? daysLeft + " દિવસ બાકી" : "7 દિવસ પૂર્ણ"}</td><td><button onclick="delCase('${c.id}')">Delete</button></td></tr>`;
+    }).join("");
+  }
+
+  window.renderCollect = () => {
+    const prevCase = caseSelect.value;
+    caseSelect.innerHTML = cases.map(c => `<option value="${c.id}">${c.name} (${c.village})</option>`).join("");
+    if (prevCase && cases.some(c => c.id === prevCase)) caseSelect.value = prevCase;
+
+    const villages = [...new Set(members.map(m => m.village))].sort();
+    const prevV = villageFilter.value;
+    villageFilter.innerHTML = `<option value="">બધા ગામ</option>` + villages.map(v => `<option value="${v}">${v}</option>`).join("");
+    villageFilter.value = prevV;
+
+    const cid = caseSelect.value;
+    if (!cid) { collectRows.innerHTML = `<tr><td colspan="4">પહેલા અવસાન કેસ ઉમેરો.</td></tr>`; return; }
+    const list = members.filter(m => !prevV || m.village === prevV);
+    collectRows.innerHTML = list.map(m => {
+      const paid = !!payments[`${cid}_${m.id}`]?.paid;
+      return `<tr>
+        <td>${m.name}</td><td>${m.village}</td>
+        <td><span class="badge ${paid ? "paid" : "pending"}">${paid ? "₹100 જમા" : "બાકી"}</span></td>
+        <td><button class="ok" onclick="togglePay('${cid}','${m.id}',${JSON.stringify(m).replace(/"/g,"&quot;")})">${paid ? "રદ કરો" : "₹100 જમા"}</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderKPIs() {
+    kMembers.textContent = members.length;
+    const regPaid = members.filter(m => m.fee === "paid").length * 300;
+    kRegFee.textContent = "₹" + regPaid.toLocaleString("en-IN");
+    const total100 = Object.values(payments).filter(p => p.paid).length * 100;
+    kFund.textContent = "₹" + total100.toLocaleString("en-IN");
+    kFamily.textContent = "₹" + Math.round(total100 * 0.75).toLocaleString("en-IN");
+    kSplit.textContent = `₹${Math.round(total100 * 0.20).toLocaleString("en-IN")} / ₹${Math.round(total100 * 0.05).toLocaleString("en-IN")}`;
+  }
+
+  window.downloadCSV = () => {
+    const rows = [["Name","Village","Address","Phone","Fee_300"], ...members.map(m => [m.name,m.village,m.address||"",m.phone||"",m.fee])];
+    const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "parivar_suraksha_members.csv";
+    a.click();
+  };
+</script>
+</body>
+</html>

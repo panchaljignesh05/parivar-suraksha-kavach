@@ -148,9 +148,10 @@
       color: #0b1736;
       border: 0;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 0.86rem;
     }
     .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-outline {
@@ -158,11 +159,12 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       cursor: pointer;
+      font-size: 0.86rem;
     }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -171,9 +173,9 @@
     }
     .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
     .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
-    .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .pill-ok { color: var(--ok); font-weight: 600; }
-    .pill-warn { color: #f59e0b; font-weight: 600; }
+    .row-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .pill-ok { color: var(--ok); font-weight: 600; font-size: 0.88rem; }
+    .pill-warn { color: #f59e0b; font-weight: 600; font-size: 0.88rem; }
 
     .modal-backdrop {
       display: none;
@@ -188,17 +190,27 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
       display: grid;
       gap: 10px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .modal h3 { margin: 0 0 4px; color: var(--gold); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+    .box-panel {
+      background: rgba(7, 15, 36, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+    }
 
     .toast {
       position: fixed;
@@ -263,7 +275,7 @@
     <section class="tabs">
       <button class="tab-btn active" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
       <button class="tab-btn" data-tab="paid" type="button">💳 ₹300 ભરેલા</button>
-      <button class="tab-btn" data-tab="pending" type="button">🕯️ ₹100 / બાકી</button>
+      <button class="tab-btn" data-tab="pending" type="button">🕯️ બાકી રકમ</button>
       <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
     </section>
 
@@ -287,10 +299,25 @@
       <input id="mCity" class="field-input" type="text" placeholder="શહેર (City - દા.ત. અમદાવાદ, મુંબઈ)" />
       <input id="mAddress" class="field-input" type="text" placeholder="સરનામું (સોસાયટી, ફ્લેટ/મકાન, વિસ્તાર)" />
       <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
-      <label class="check-row">
-        <input id="mFeePaid" type="checkbox" />
-        <span>₹300 વાર્ષિક ફી ભરેલી છે</span>
-      </label>
+
+      <div class="box-panel">
+        <label class="check-row">
+          <input id="mFeePaid" type="checkbox" />
+          <span>₹300 વાર્ષિક ફી ભરેલી છે</span>
+        </label>
+        <label class="check-row">
+          <input id="mDeathPaid" type="checkbox" />
+          <span>₹100 અવસાન ફાળો ભરેલો છે</span>
+        </label>
+        <select id="mDepositAction">
+          <option value="none">બાકી રકમ જમા: કોઈ ફેરફાર નહીં</option>
+          <option value="100">₹100 અવસાન ફાળો જમા કરો</option>
+          <option value="300">₹300 વાર્ષિક ફી જમા કરો</option>
+          <option value="400">બંને (₹300 + ₹100 = ₹400) જમા કરો</option>
+        </select>
+        <div id="mPendingSummary" class="muted">બાકી રકમ: ₹400</div>
+      </div>
+
       <div class="modal-footer">
         <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
         <button id="saveMemberBtn" class="btn-gold" type="button">સાચવો</button>
@@ -409,6 +436,18 @@
     }
     window.closeModals = closeModals;
 
+    function getMemberPendingAmount(m) {
+      const feeDue = m.feePaid ? 0 : 300;
+      const deathDue = m.deathFundPaid ? 0 : 100;
+      return feeDue + deathDue;
+    }
+
+    function syncModalPendingPreview() {
+      const feeDue = $("mFeePaid").checked ? 0 : 300;
+      const deathDue = $("mDeathPaid").checked ? 0 : 100;
+      $("mPendingSummary").textContent = `બાકી રકમ: ₹${feeDue + deathDue} (₹300 ફી: ${feeDue ? "બાકી" : "ભરેલ"}, ₹100 અવસાન: ${deathDue ? "બાકી" : "ભરેલ"})`;
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -426,7 +465,6 @@
         text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ એપ",
         url: APP_URL
       };
-
       if (navigator.share) {
         try {
           await navigator.share(shareData);
@@ -435,7 +473,6 @@
           if (err?.name === "AbortError") return;
         }
       }
-
       try {
         await navigator.clipboard.writeText(APP_URL);
         showToast("લિંક કોપી થઈ ગઈ.");
@@ -446,24 +483,17 @@
 
     async function handleInstallApp() {
       $("menuDropdown")?.classList.remove("open");
-
       if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
         showToast("એપ પહેલેથી જ Install થયેલી છે.");
         return;
       }
-
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice.outcome === "accepted") {
-          showToast("Install શરૂ થઈ ગયું.");
-        } else {
-          showToast("Install રદ કર્યું.");
-        }
+        showToast(choice.outcome === "accepted" ? "Install શરૂ થઈ ગયું." : "Install રદ કર્યું.");
         return;
       }
-
       showToast("Chrome માં ⋮ → Add to Home screen / Install app દબાવો.");
     }
 
@@ -514,10 +544,7 @@
         const result = await signInWithPopup(auth, provider);
         showToast(`Login સફળ: ${result.user.email || ""}`);
       } catch (err) {
-        console.error("Login error:", err);
-        const code = err?.code || "unknown";
-        const msg = (err?.message || "").replace(/\s+/g, "-");
-        showToast(`Login ભૂલ: ${code}.${msg}`, true);
+        showToast(`Login ભૂલ: ${err?.code || err?.message}`, true);
       }
     }
 
@@ -561,6 +588,9 @@
       $("mAddress").value = member?.address || "";
       $("mPhone").value = member?.phone || "";
       $("mFeePaid").checked = Boolean(member?.feePaid);
+      $("mDeathPaid").checked = Boolean(member?.deathFundPaid);
+      $("mDepositAction").value = "none";
+      syncModalPendingPreview();
       $("memberModal").classList.add("open");
     }
 
@@ -576,8 +606,9 @@
 
     function updateStats() {
       const paidCount = state.members.filter((m) => m.feePaid).length;
+      const deathPaidCount = state.members.filter((m) => m.deathFundPaid).length;
       const caseTotal = state.cases.reduce((sum, c) => sum + (Number(c.amount) || 100), 0);
-      const total = paidCount * 300 + caseTotal;
+      const total = paidCount * 300 + deathPaidCount * 100 + caseTotal;
       $("statMembers").textContent = String(state.members.length);
       $("statPaid").textContent = String(paidCount);
       $("statCases").textContent = String(state.cases.length);
@@ -590,6 +621,27 @@
       const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
       sel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       sel.value = villages.includes(current) ? current : "";
+    }
+
+    async function recordPayment(member, type, amount) {
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      const updates = { updatedAt: serverTimestamp() };
+      if (type === "fee" || type === "both") updates.feePaid = true;
+      if (type === "death" || type === "both") updates.deathFundPaid = true;
+      try {
+        await updateDoc(doc(db, "members", member.id), updates);
+        await addDoc(collection(db, "payments"), {
+          memberId: member.id,
+          memberName: member.name || "",
+          village: member.village || "",
+          type,
+          amount,
+          createdAt: serverTimestamp()
+        });
+        showToast(`₹${amount} જમા થઈ ગયા.`);
+      } catch (err) {
+        showToast(`જમા ભૂલ: ${err?.code || err?.message}`, true);
+      }
     }
 
     function renderApp() {
@@ -645,7 +697,10 @@
 
       const filtered = state.members.filter((m) => {
         const vMatch = !state.selectedVillage || m.village === state.selectedVillage;
-        const tMatch = state.tab !== "paid" || Boolean(m.feePaid);
+        const tMatch =
+          state.tab === "paid" ? Boolean(m.feePaid) :
+          state.tab === "pending" ? getMemberPendingAmount(m) > 0 :
+          true;
         const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q);
         return vMatch && tMatch && qMatch;
       });
@@ -655,16 +710,19 @@
             const locParts = [m.village, m.city].map((x) => (x || "").trim()).filter(Boolean);
             const locLine = locParts.length ? locParts.join(" • ") : "-";
             const addrLine = (m.address || "").trim();
+            const pending = getMemberPendingAmount(m);
             return `
               <div class="card">
                 <h3>${escapeHtml(m.name || "-")}</h3>
                 <div class="muted">ગામ/શહેર: ${escapeHtml(locLine)} • મો.: ${escapeHtml(m.phone || "-")}</div>
                 ${addrLine ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(addrLine)}</div>` : ""}
-                <div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">
-                  ${m.feePaid ? "₹300 ફી ભરેલી" : "₹100 / ફી બાકી"}
+                <div style="margin-top:6px;" class="${pending === 0 ? "pill-ok" : "pill-warn"}">
+                  ${pending === 0 ? "₹300 ફી + ₹100 અવસાન ભરેલ" : `બાકી: ₹${pending} (₹300: ${m.feePaid ? "ભરેલ" : "બાકી"}, ₹100: ${m.deathFundPaid ? "ભરેલ" : "બાકી"})`}
                 </div>
                 ${canWrite() ? `
                   <div class="row-actions">
+                    ${!m.feePaid ? `<button class="btn-gold" type="button" data-pay-fee="${m.id}">+₹300 જમા</button>` : ""}
+                    ${!m.deathFundPaid ? `<button class="btn-gold" type="button" data-pay-death="${m.id}">+₹100 જમા</button>` : ""}
                     <button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>
                     <button class="btn-outline" type="button" data-del="${m.id}">Delete</button>
                   </div>
@@ -674,6 +732,18 @@
           }).join("")
         : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
 
+      area.querySelectorAll("[data-pay-fee]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.members.find((x) => x.id === btn.dataset.payFee);
+          if (item) recordPayment(item, "fee", 300);
+        });
+      });
+      area.querySelectorAll("[data-pay-death]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.members.find((x) => x.id === btn.dataset.payDeath);
+          if (item) recordPayment(item, "death", 100);
+        });
+      });
       area.querySelectorAll("[data-edit]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = state.members.find((x) => x.id === btn.dataset.edit);
@@ -704,6 +774,16 @@
     $("installAppBtn").addEventListener("click", handleInstallApp);
     $("addMemberBtn").addEventListener("click", () => openMemberModal(null));
 
+    $("mFeePaid").addEventListener("change", syncModalPendingPreview);
+    $("mDeathPaid").addEventListener("change", syncModalPendingPreview);
+    $("mDepositAction").addEventListener("change", (e) => {
+      const act = e.target.value;
+      if (act === "100") $("mDeathPaid").checked = true;
+      if (act === "300") $("mFeePaid").checked = true;
+      if (act === "400") { $("mFeePaid").checked = true; $("mDeathPaid").checked = true; }
+      syncModalPendingPreview();
+    });
+
     $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });
     $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
 
@@ -719,23 +799,43 @@
 
     $("saveMemberBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      const act = $("mDepositAction").value;
+      const feePaid = Boolean($("mFeePaid").checked) || act === "300" || act === "400";
+      const deathFundPaid = Boolean($("mDeathPaid").checked) || act === "100" || act === "400";
+
       const payload = {
         name: ($("mName").value || "").trim(),
         village: ($("mVillage").value || "").trim(),
         city: ($("mCity").value || "").trim(),
         address: ($("mAddress").value || "").trim(),
         phone: ($("mPhone").value || "").trim(),
-        feePaid: Boolean($("mFeePaid").checked),
+        feePaid,
+        deathFundPaid,
         updatedAt: serverTimestamp()
       };
       if (!payload.name || !payload.village) return showToast("નામ અને ગામ ફરજિયાત છે.", true);
+
       try {
-        if (state.editingMemberId) {
-          await updateDoc(doc(db, "members", state.editingMemberId), payload);
+        let targetId = state.editingMemberId;
+        if (targetId) {
+          await updateDoc(doc(db, "members", targetId), payload);
           showToast("સભ્યની વિગત અપડેટ થઈ.");
         } else {
-          await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
+          const ref = await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
+          targetId = ref.id;
           showToast("નવો સભ્ય ઉમેરાયો.");
+        }
+
+        if (act !== "none") {
+          const amt = Number(act) || 0;
+          await addDoc(collection(db, "payments"), {
+            memberId: targetId,
+            memberName: payload.name,
+            village: payload.village,
+            type: act === "100" ? "death" : act === "300" ? "fee" : "both",
+            amount: amt,
+            createdAt: serverTimestamp()
+          });
         }
         closeModals();
       } catch (err) {

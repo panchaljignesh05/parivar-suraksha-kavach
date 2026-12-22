@@ -6,6 +6,14 @@
   <title>પરિવાર સુરક્ષા કવચ</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1736" />
+
+  <!-- WhatsApp / Social Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="પરિવાર સુરક્ષા કવચ" />
+  <meta property="og:description" content="શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક" />
+  <meta property="og:url" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/" />
+  <meta property="og:image" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" />
+
   <style>
     :root {
       --navy: #0b1736;
@@ -469,6 +477,7 @@
 
     const ADMIN_PIN = "1234";
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
+    const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -519,7 +528,23 @@
     }
     window.closeModals = closeModals;
 
-    function openWhatsAppText(message) {
+    async function shareToWhatsAppWithLogo(message) {
+      if (navigator.share && navigator.canShare) {
+        try {
+          const resp = await fetch(LOGO_URL, { cache: "no-store" });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const file = new File([blob], "parivar-suraksha-kavach-logo.png", { type: blob.type || "image/png" });
+            const sharePayload = { title: "પરિવાર સુરક્ષા કવચ", text: message, files: [file] };
+            if (navigator.canShare(sharePayload)) {
+              await navigator.share(sharePayload);
+              return;
+            }
+          }
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
       window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -558,7 +583,7 @@
         "૪. સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.",
         "",
         "*લક્ષ્ય - ૧૦૦૦ સભ્યો*",
-        `એપ: ${APP_URL}`
+        APP_URL
       ].join("\n");
     }
 
@@ -591,7 +616,7 @@
       });
 
       lines.push("--------------------------------");
-      lines.push(`એપ: ${APP_URL}`);
+      lines.push(APP_URL);
       return lines.join("\n");
     }
 
@@ -692,14 +717,14 @@
 
     function send300ListWhatsApp(list) {
       const villageTxt = state.selectedVillage ? `ગામ: ${state.selectedVillage}` : "બધા ગામ";
-      openWhatsAppText(["*પરિવાર સુરક્ષા કવચ*", `💳 *₹300 એક વખત સભ્ય ફી ભરેલા લિસ્ટ* (${villageTxt})`, `કુલ સભ્યો: ${list.length} | કુલ રકમ: ₹${(list.length * 300).toLocaleString("en-IN")}`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ₹300 ✅`), "--------------------------------", `એપ: ${APP_URL}`].join("\n"));
+      shareToWhatsAppWithLogo(["*પરિવાર સુરક્ષા કવચ*", `💳 *₹300 એક વખત સભ્ય ફી ભરેલા લિસ્ટ* (${villageTxt})`, `કુલ સભ્યો: ${list.length} | કુલ રકમ: ₹${(list.length * 300).toLocaleString("en-IN")}`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ₹300 ✅`), "--------------------------------", APP_URL].join("\n"));
     }
 
     function send100ListWhatsApp(activeCase, list, filterType) {
       const due = getCaseDeadlineInfo(activeCase.date);
       const filterTitle = filterType === "paid" ? "₹100 ભરેલા" : filterType === "unpaid" ? "₹100 બાકી" : "બધા સભ્યો";
       const paidCount = list.filter((m) => hasCase100Paid(activeCase.id, m.id)).length;
-      openWhatsAppText(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${activeCase.date || "-"} • મુદત: ${due.deadline} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", `એપ: ${APP_URL}`].join("\n"));
+      shareToWhatsAppWithLogo(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${activeCase.date || "-"} • મુદત: ${due.deadline} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", APP_URL].join("\n"));
     }
 
     function updateStats() {
@@ -792,7 +817,7 @@
             </div>
           </div>
         `;
-        $("waSchemeBtn")?.addEventListener("click", () => openWhatsAppText(buildSchemeShareText()));
+        $("waSchemeBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildSchemeShareText()));
         return;
       }
 
@@ -826,7 +851,7 @@
             <div class="table-box"><table><thead><tr><th>અવસાન કેસ</th><th>તારીખ</th><th>7-દિવસ મુદત</th><th>₹100 કલેક્શન</th></tr></thead><tbody>${caseRows || `<tr><td colspan="4">કોઈ અવસાન કેસ નથી.</td></tr>`}</tbody></table></div>
           </div>
         `;
-        $("waAnnualInlineBtn")?.addEventListener("click", () => openWhatsAppText(buildAnnualReportText()));
+        $("waAnnualInlineBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildAnnualReportText()));
         return;
       }
 
@@ -905,7 +930,7 @@
     $("openPinBtn").addEventListener("click", openPinModal);
     $("verifyPinBtn").addEventListener("click", verifyPin);
     $("openCaseModalBtn").addEventListener("click", openCaseModal);
-    $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); openWhatsAppText(buildAnnualReportText()); });
+    $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); shareToWhatsAppWithLogo(buildAnnualReportText()); });
     $("shareAppBtn").addEventListener("click", handleShareApp);
     $("installAppBtn").addEventListener("click", handleInstallApp);
     $("addMemberBtn").addEventListener("click", () => openMemberModal(null));

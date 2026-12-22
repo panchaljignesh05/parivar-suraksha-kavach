@@ -19,6 +19,7 @@
       --border: rgba(212, 175, 55, 0.32);
       --danger: #ef4444;
       --ok: #22c55e;
+      --wa: #16a34a;
     }
     * { box-sizing: border-box; }
     body {
@@ -154,6 +155,16 @@
       font-size: 0.86rem;
     }
     .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-wa {
+      background: var(--wa);
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
     .btn-outline {
       background: transparent;
       color: var(--text);
@@ -448,6 +459,11 @@
     }
     window.closeModals = closeModals;
 
+    function openWhatsAppText(message) {
+      const encoded = encodeURIComponent(message);
+      window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener,noreferrer");
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -601,6 +617,46 @@
       );
     }
 
+    function send300ListWhatsApp(list) {
+      const villageTxt = state.selectedVillage ? `ગામ: ${state.selectedVillage}` : "બધા ગામ";
+      const lines = [
+        "*પરિવાર સુરક્ષા કવચ*",
+        "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ",
+        `💳 *₹300 વાર્ષિક ફી ભરેલા લિસ્ટ* (${villageTxt})`,
+        `કુલ સભ્યો: ${list.length} | કુલ રકમ: ₹${(list.length * 300).toLocaleString("en-IN")}`,
+        "--------------------------------"
+      ];
+      list.forEach((m, i) => {
+        lines.push(`${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ₹300 ✅`);
+      });
+      lines.push("--------------------------------");
+      lines.push(`એપ લિંક: ${APP_URL}`);
+      openWhatsAppText(lines.join("\n"));
+    }
+
+    function send100ListWhatsApp(activeCase, list, filterType) {
+      const filterTitle =
+        filterType === "paid" ? "₹100 ભરેલા" :
+        filterType === "unpaid" ? "₹100 બાકી" :
+        "બધા સભ્યો";
+      const paidCount = list.filter((m) => hasCase100Paid(activeCase.id, m.id)).length;
+      const lines = [
+        "*પરિવાર સુરક્ષા કવચ*",
+        `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`,
+        `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`,
+        `તારીખ: ${activeCase.date || "-"}`,
+        `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`,
+        "--------------------------------"
+      ];
+      list.forEach((m, i) => {
+        const isPaid = hasCase100Paid(activeCase.id, m.id);
+        lines.push(`${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${isPaid ? "₹100 ✅" : "બાકી ⏳"}`);
+      });
+      lines.push("--------------------------------");
+      lines.push(`એપ લિંક: ${APP_URL}`);
+      openWhatsAppText(lines.join("\n"));
+    }
+
     function updateStats() {
       const paid300Count = state.members.filter((m) => m.feePaid).length;
       const deathPaidTotal = state.payments
@@ -686,22 +742,33 @@
           const qMatch = !q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q);
           return vMatch && qMatch;
         });
-        area.innerHTML = list.length
-          ? list.map((c, idx) => {
-              const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
-              return `
-                <div class="card">
-                  <h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3>
-                  <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div>
-                  <div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div>
-                  <div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div>
-                  <div class="row-actions">
-                    <button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>
+
+        area.innerHTML = `
+          <div class="case-banner">
+            <div>
+              <strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong>
+              <div class="muted">કુલ કેસ: ${state.cases.length}</div>
+            </div>
+            ${canWrite() ? `<button class="btn-gold" type="button" id="addCaseInlineBtn">+ અવસાન કેસ ઉમેરો</button>` : ""}
+          </div>
+          ${list.length
+            ? list.map((c, idx) => {
+                const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
+                return `
+                  <div class="card">
+                    <h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3>
+                    <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div>
+                    <div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div>
+                    <div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div>
+                    <div class="row-actions">
+                      <button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>
+                    </div>
                   </div>
-                </div>
-              `;
-            }).join("")
-          : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`;
+                `;
+              }).join("")
+            : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
+        `;
+        $("addCaseInlineBtn")?.addEventListener("click", openCaseModal);
         area.querySelectorAll("[data-open-case-list]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.selectedCaseId = btn.dataset.openCaseList;
@@ -716,7 +783,13 @@
       if (state.tab === "death100") {
         const activeCase = state.cases.find((c) => c.id === state.selectedCaseId) || state.cases[0];
         if (!activeCase) {
-          area.innerHTML = `<div class="card"><div class="muted">પહેલા ⋮ મેનૂમાંથી "+ અવસાન કેસ નોંધો" દ્વારા કેસ બનાવો, એટલે તેનું ₹100 લિસ્ટ બનશે.</div></div>`;
+          area.innerHTML = `
+            <div class="card">
+              <div class="muted">હજુ કોઈ અવસાન કેસ નથી. કેસ નોંધો એટલે તેનું ₹100 લિસ્ટ બનશે.</div>
+              ${canWrite() ? `<div class="row-actions"><button class="btn-gold" type="button" id="addCaseEmptyBtn">+ અવસાન કેસ ઉમેરો</button></div>` : ""}
+            </div>
+          `;
+          $("addCaseEmptyBtn")?.addEventListener("click", openCaseModal);
           return;
         }
         const baseMembers = state.members.filter((m) => {
@@ -738,6 +811,7 @@
               <button class="${state.deathSubFilter === "all" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="all">બધા (${baseMembers.length})</button>
               <button class="${state.deathSubFilter === "paid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="paid">100 ભરેલા (${paidList.length})</button>
               <button class="${state.deathSubFilter === "unpaid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="unpaid">બાકી (${unpaidList.length})</button>
+              <button class="btn-wa" type="button" id="waSend100Btn">📲 WhatsApp લિસ્ટ</button>
             </div>
           </div>
           ${shown.length ? shown.map((m) => {
@@ -753,6 +827,7 @@
           }).join("") : `<div class="card"><div class="muted">આ લિસ્ટમાં કોઈ સભ્ય નથી.</div></div>`}
         `;
 
+        $("waSend100Btn")?.addEventListener("click", () => send100ListWhatsApp(activeCase, shown, state.deathSubFilter));
         area.querySelectorAll("[data-dfilter]").forEach((btn) => {
           btn.addEventListener("click", () => { state.deathSubFilter = btn.dataset.dfilter; renderApp(); });
         });
@@ -793,7 +868,17 @@
         return vMatch && tMatch && qMatch;
       });
 
-      area.innerHTML = filtered.length
+      const banner300 = state.tab === "paid300" ? `
+        <div class="case-banner">
+          <div>
+            <strong style="color:var(--gold);">💳 ₹300 વાર્ષિક ફી ભરેલા લિસ્ટ</strong>
+            <div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div>
+          </div>
+          <button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button>
+        </div>
+      ` : "";
+
+      area.innerHTML = banner300 + (filtered.length
         ? filtered.map((m) => {
             const locLine = [m.village, m.city].map((x) => (x || "").trim()).filter(Boolean).join(" • ") || "-";
             const addrLine = (m.address || "").trim();
@@ -813,8 +898,9 @@
               </div>
             `;
           }).join("")
-        : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
+        : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
 
+      $("waSend300Btn")?.addEventListener("click", () => send300ListWhatsApp(filtered));
       area.querySelectorAll("[data-pay300]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const item = state.members.find((x) => x.id === btn.dataset.pay300);

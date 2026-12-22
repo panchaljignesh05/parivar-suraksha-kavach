@@ -69,7 +69,7 @@
       position: absolute;
       right: 0;
       top: 44px;
-      min-width: 215px;
+      min-width: 225px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -201,6 +201,62 @@
       gap: 8px;
     }
 
+    .scheme-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(160deg, #132554, #0b1736);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .scheme-top { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .scheme-top h2 { margin: 4px 0; color: var(--gold); font-size: 1.35rem; }
+    .scheme-highlight {
+      background: var(--gold);
+      color: #0b1736;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+    }
+    .calc-item {
+      background: rgba(7, 15, 36, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .calc-item .k { font-size: 0.8rem; color: var(--muted); }
+    .calc-item .v { font-size: 1.15rem; font-weight: 700; color: var(--gold); margin-top: 3px; }
+    .rules-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.94rem; line-height: 1.5; }
+    .scheme-footer-banner {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 700;
+      color: #dcfce7;
+    }
+
+    .report-wrap { grid-column: 1 / -1; display: grid; gap: 12px; }
+    .table-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+    th { background: var(--navy-2); color: var(--gold); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -260,15 +316,17 @@
   <header>
     <div class="brand">
       <h1>પરિવાર સુરક્ષા કવચ</h1>
-      <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ (₹300 ફી / ₹100 અવસાન)</p>
+      <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
     </div>
     <div class="header-right">
       <span id="authBadge" class="badge">View-Only</span>
       <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
       <div id="menuDropdown" class="menu-dropdown">
+        <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
         <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
         <button id="openPinBtn" type="button">Admin PIN Unlock</button>
         <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
+        <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
         <button id="shareAppBtn" type="button">Share App</button>
         <button id="installAppBtn" type="button">Install App</button>
         <button id="logoutBtn" type="button">Logout</button>
@@ -279,15 +337,15 @@
   <main class="container">
     <section class="stats">
       <div class="stat-card">
-        <div class="label">કુલ સભ્યો (Max 1000)</div>
+        <div class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div>
         <div id="statMembers" class="val">0</div>
       </div>
       <div class="stat-card">
-        <div class="label">₹300 ફી ભરેલા</div>
+        <div class="label">₹300 ફી ભરેલા (1-Time)</div>
         <div id="statPaid" class="val">0</div>
       </div>
       <div class="stat-card">
-        <div class="label">અવસાન કેસ (₹100/ઘર)</div>
+        <div class="label">અવસાન કેસ (₹100/7 દ.)</div>
         <div id="statCases" class="val">0</div>
       </div>
       <div class="stat-card">
@@ -297,13 +355,15 @@
     </section>
 
     <section class="tabs">
-      <button class="tab-btn active" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
+      <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના અને નિયમો</button>
+      <button class="tab-btn" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
       <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300 ભરેલા</button>
       <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100 અવસાન લિસ્ટ</button>
       <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
+      <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
     </section>
 
-    <section class="toolbar">
+    <section id="memberToolbar" class="toolbar" style="display:none;">
       <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
       <select id="villageFilter">
         <option value="">બધા ગામ</option>
@@ -330,11 +390,11 @@
       <div class="box-panel">
         <label class="check-row">
           <input id="mFeePaid" type="checkbox" />
-          <span>₹300 વાર્ષિક ફી ભરેલી છે</span>
+          <span>₹300 સભ્ય ફી ભરેલી છે (ફક્ત એક જ વખત)</span>
         </label>
         <select id="mDepositAction">
           <option value="none">₹300 ફી: કોઈ વધારાની નોંધ નહીં</option>
-          <option value="300">₹300 વાર્ષિક ફી જમા નોંધો</option>
+          <option value="300">₹300 એક વખત ફી જમા નોંધો</option>
         </select>
       </div>
 
@@ -348,7 +408,7 @@
   <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
-      <h3>અવસાન કેસ નોંધો (નવું ₹100 લિસ્ટ બનશે)</h3>
+      <h3>અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)</h3>
       <input id="cName" class="field-input" type="text" placeholder="સ્વ. સભ્યનું નામ" />
       <input id="cVillage" class="field-input" type="text" placeholder="ગામ" />
       <input id="cDate" class="field-input" type="date" />
@@ -419,10 +479,10 @@
     let deferredInstallPrompt = null;
 
     const state = {
-      tab: "folders",
+      tab: "scheme",
       selectedVillage: "",
       selectedCaseId: "",
-      deathSubFilter: "all", // all | paid | unpaid
+      deathSubFilter: "all",
       search: "",
       members: [],
       cases: [],
@@ -460,45 +520,94 @@
     window.closeModals = closeModals;
 
     function openWhatsAppText(message) {
-      const encoded = encodeURIComponent(message);
-      window.open(`https://wa.me/?text=${encoded}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
+    function getCaseDeadlineInfo(dateStr) {
+      if (!dateStr) return { deadline: "-", daysLeftText: "7 દિવસમાં જમા" };
+      const base = new Date(`${dateStr}T00:00:00`);
+      if (Number.isNaN(base.getTime())) return { deadline: dateStr, daysLeftText: "7 દિવસમાં જમા" };
+      const due = new Date(base.getTime() + 7 * 24 * 60 * 60 * 1000);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((due - today) / (24 * 60 * 60 * 1000));
+      const dueStr = due.toISOString().slice(0, 10);
+      if (diffDays > 0) return { deadline: dueStr, daysLeftText: `${diffDays} દિવસ બાકી` };
+      if (diffDays === 0) return { deadline: dueStr, daysLeftText: "આજે છેલ્લો દિવસ" };
+      return { deadline: dueStr, daysLeftText: `${Math.abs(diffDays)} દિવસ વીતી ગયા` };
+    }
 
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      showToast("એપ Install થઈ ગઈ.");
-    });
+    function buildSchemeShareText() {
+      return [
+        "*શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ*",
+        "ના સથવારે *પરિવાર સુરક્ષા કવચ*",
+        "♥ એક માટે સૌ, સૌ માટે એક ♥",
+        "👉 *૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે*",
+        "",
+        "*એક અવસાન વખતે સહાય (૧૦૦૦ સભ્ય હોય તો):*",
+        "• કુલ ભેગું થશે (૧૦૦૦ x ૧૦૦): ₹૧,૦૦,૦૦૦/-",
+        "• રિઝર્વ ફંડ (૨૦% ભવિષ્ય માટે): ₹૨૦,૦૦૦/-",
+        "• ખર્ચ (૫% વહીવટી ખર્ચ): ₹૫,૦૦૦/-",
+        "• પરિવારને સહાય (૭૫%): *₹૭૫,૦૦૦/-*",
+        "👉 પરિવારને પ્રાર્થનાસભાના દિવસે *₹૭૫,૦૦૦/- તાત્કાલિક સહાય* મળશે.",
+        "",
+        "*નિયમો:*",
+        "૧. દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.",
+        "૨. ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.",
+        "૩. દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.",
+        "૪. સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.",
+        "",
+        "*લક્ષ્ય - ૧૦૦૦ સભ્યો*",
+        `એપ: ${APP_URL}`
+      ].join("\n");
+    }
+
+    function buildAnnualReportText() {
+      const villages = [...new Set(state.members.map((m) => (m.village || "અન્ય").trim()))].sort();
+      const totalMembers = state.members.length;
+      const paid300Count = state.members.filter((m) => m.feePaid).length;
+      const fee300Total = paid300Count * 300;
+      const deathPayments = state.payments.filter((p) => p.type === "death");
+      const death100Total = deathPayments.reduce((s, p) => s + (Number(p.amount) || 100), 0);
+
+      const lines = [
+        "*પરિવાર સુરક્ષા કવચ - વાર્ષિક હિસાબ*",
+        "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ",
+        "નિયમ: ₹300 એક વખત ફી • ₹100 અવસાન (7 દિવસમાં)",
+        "--------------------------------",
+        `કુલ સભ્યો: ${totalMembers} (લક્ષ્ય 1000)`,
+        `₹300 ફી ભરેલા: ${paid300Count} (₹${fee300Total.toLocaleString("en-IN")})`,
+        `અવસાન કેસ: ${state.cases.length} | ₹100 કલેક્શન: ₹${death100Total.toLocaleString("en-IN")}`,
+        `કુલ અંદાજિત જમા: ₹${(fee300Total + death100Total).toLocaleString("en-IN")}`,
+        "",
+        "*ગામ વાઈઝ હિસાબ:*"
+      ];
+
+      villages.forEach((v, i) => {
+        const vMembers = state.members.filter((m) => (m.village || "અન્ય").trim() === v);
+        const v300 = vMembers.filter((m) => m.feePaid).length * 300;
+        const v100 = deathPayments.filter((p) => (p.village || "અન્ય").trim() === v).reduce((s, p) => s + (Number(p.amount) || 100), 0);
+        lines.push(`${i + 1}. ${v}: ${vMembers.length} ઘર | ₹300: ₹${v300} | ₹100: ₹${v100}`);
+      });
+
+      lines.push("--------------------------------");
+      lines.push(`એપ: ${APP_URL}`);
+      return lines.join("\n");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; showToast("એપ Install થઈ ગઈ."); });
 
     async function handleShareApp() {
       $("menuDropdown")?.classList.remove("open");
-      const shareData = {
-        title: "પરિવાર સુરક્ષા કવચ",
-        text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ એપ",
-        url: APP_URL
-      };
-      if (navigator.share) {
-        try { await navigator.share(shareData); return; }
-        catch (err) { if (err?.name === "AbortError") return; }
-      }
-      try {
-        await navigator.clipboard.writeText(APP_URL);
-        showToast("લિંક કોપી થઈ ગઈ.");
-      } catch {
-        showToast(APP_URL);
-      }
+      const shareData = { title: "પરિવાર સુરક્ષા કવચ", text: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ એપ", url: APP_URL };
+      if (navigator.share) { try { await navigator.share(shareData); return; } catch (err) { if (err?.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(APP_URL); showToast("લિંક કોપી થઈ ગઈ."); } catch { showToast(APP_URL); }
     }
 
     async function handleInstallApp() {
       $("menuDropdown")?.classList.remove("open");
-      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
-        showToast("એપ પહેલેથી જ Install થયેલી છે.");
-        return;
-      }
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) { showToast("એપ પહેલેથી જ Install થયેલી છે."); return; }
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
@@ -509,9 +618,7 @@
       showToast("Chrome માં ⋮ → Add to Home screen / Install app દબાવો.");
     }
 
-    function canWrite() {
-      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
-    }
+    function canWrite() { return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked); }
 
     function updateAuthUI() {
       const badge = $("authBadge");
@@ -526,208 +633,126 @@
     }
 
     async function loadAdminRole(user) {
-      state.isFirestoreAdmin = false;
-      state.adminRole = "none";
-      state.adminVillage = "";
+      state.isFirestoreAdmin = false; state.adminRole = "none"; state.adminVillage = "";
       if (!user || !user.email) { updateAuthUI(); return; }
       try {
-        const emailKey = user.email.trim().toLowerCase();
-        const snap = await getDoc(doc(db, "admins", emailKey));
+        const snap = await getDoc(doc(db, "admins", user.email.trim().toLowerCase()));
         if (snap.exists()) {
           const data = snap.data();
-          if (data.active !== false) {
-            state.isFirestoreAdmin = true;
-            state.adminRole = data.role || "admin";
-            state.adminVillage = data.village || "ALL";
-          }
+          if (data.active !== false) { state.isFirestoreAdmin = true; state.adminRole = data.role || "admin"; state.adminVillage = data.village || "ALL"; }
         }
-      } catch (err) {
-        console.error("Admin check error:", err);
-      }
+      } catch (err) { console.error("Admin check error:", err); }
       updateAuthUI();
     }
 
     async function handleGoogleLogin() {
       $("menuDropdown")?.classList.remove("open");
-      try {
-        const result = await signInWithPopup(auth, provider);
-        showToast(`Login સફળ: ${result.user.email || ""}`);
-      } catch (err) {
-        showToast(`Login ભૂલ: ${err?.code || err?.message}`, true);
-      }
+      try { const r = await signInWithPopup(auth, provider); showToast(`Login સફળ: ${r.user.email || ""}`); }
+      catch (err) { showToast(`Login ભૂલ: ${err?.code || err?.message}`, true); }
     }
 
     async function handleLogout() {
       $("menuDropdown")?.classList.remove("open");
-      try {
-        state.pinUnlocked = false;
-        await signOut(auth);
-        showToast("Logout થઈ ગયું.");
-      } catch (err) {
-        showToast(`Logout ભૂલ: ${err?.code || err?.message}`, true);
-      }
+      try { state.pinUnlocked = false; await signOut(auth); showToast("Logout થઈ ગયું."); }
+      catch (err) { showToast(`Logout ભૂલ: ${err?.code || err?.message}`, true); }
     }
 
     function openPinModal() {
       $("menuDropdown")?.classList.remove("open");
       if (!state.user) return showToast("પહેલા Gmail થી Login કરો.", true);
-      $("pinInput").value = "";
-      $("pinModal").classList.add("open");
+      $("pinInput").value = ""; $("pinModal").classList.add("open");
     }
 
     function verifyPin() {
-      if (($("pinInput").value || "").trim() === ADMIN_PIN) {
-        state.pinUnlocked = true;
-        closeModals();
-        updateAuthUI();
-        renderApp();
-        showToast("Admin PIN Unlock થયું.");
-      } else {
-        showToast("ખોટો PIN દાખલ કર્યો છે.", true);
-      }
+      if (($("pinInput").value || "").trim() === ADMIN_PIN) { state.pinUnlocked = true; closeModals(); updateAuthUI(); renderApp(); showToast("Admin PIN Unlock થયું."); }
+      else { showToast("ખોટો PIN દાખલ કર્યો છે.", true); }
     }
 
     function openMemberModal(member = null) {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
       state.editingMemberId = member ? member.id : null;
       $("memberModalTitle").textContent = member ? "સભ્યની વિગત સુધારો" : "નવો સભ્ય ઉમેરો";
-      $("mName").value = member?.name || "";
-      $("mVillage").value = member?.village || state.selectedVillage || "";
-      $("mCity").value = member?.city || "";
-      $("mAddress").value = member?.address || "";
-      $("mPhone").value = member?.phone || "";
-      $("mFeePaid").checked = Boolean(member?.feePaid);
-      $("mDepositAction").value = "none";
-      $("memberModal").classList.add("open");
+      $("mName").value = member?.name || ""; $("mVillage").value = member?.village || state.selectedVillage || "";
+      $("mCity").value = member?.city || ""; $("mAddress").value = member?.address || "";
+      $("mPhone").value = member?.phone || ""; $("mFeePaid").checked = Boolean(member?.feePaid);
+      $("mDepositAction").value = "none"; $("memberModal").classList.add("open");
     }
 
     function openCaseModal() {
       $("menuDropdown")?.classList.remove("open");
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      $("cName").value = "";
-      $("cVillage").value = state.selectedVillage || "";
-      $("cDate").value = new Date().toISOString().slice(0, 10);
-      $("cNote").value = "";
+      $("cName").value = ""; $("cVillage").value = state.selectedVillage || "";
+      $("cDate").value = new Date().toISOString().slice(0, 10); $("cNote").value = "";
       $("caseModal").classList.add("open");
     }
 
     function hasCase100Paid(caseId, memberId) {
-      return state.payments.some(
-        (p) => p.type === "death" && p.caseId === caseId && p.memberId === memberId
-      );
+      return state.payments.some((p) => p.type === "death" && p.caseId === caseId && p.memberId === memberId);
     }
 
     function send300ListWhatsApp(list) {
       const villageTxt = state.selectedVillage ? `ગામ: ${state.selectedVillage}` : "બધા ગામ";
-      const lines = [
-        "*પરિવાર સુરક્ષા કવચ*",
-        "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ • પરદેશી ગ્રુપ",
-        `💳 *₹300 વાર્ષિક ફી ભરેલા લિસ્ટ* (${villageTxt})`,
-        `કુલ સભ્યો: ${list.length} | કુલ રકમ: ₹${(list.length * 300).toLocaleString("en-IN")}`,
-        "--------------------------------"
-      ];
-      list.forEach((m, i) => {
-        lines.push(`${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ₹300 ✅`);
-      });
-      lines.push("--------------------------------");
-      lines.push(`એપ લિંક: ${APP_URL}`);
-      openWhatsAppText(lines.join("\n"));
+      openWhatsAppText(["*પરિવાર સુરક્ષા કવચ*", `💳 *₹300 એક વખત સભ્ય ફી ભરેલા લિસ્ટ* (${villageTxt})`, `કુલ સભ્યો: ${list.length} | કુલ રકમ: ₹${(list.length * 300).toLocaleString("en-IN")}`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ₹300 ✅`), "--------------------------------", `એપ: ${APP_URL}`].join("\n"));
     }
 
     function send100ListWhatsApp(activeCase, list, filterType) {
-      const filterTitle =
-        filterType === "paid" ? "₹100 ભરેલા" :
-        filterType === "unpaid" ? "₹100 બાકી" :
-        "બધા સભ્યો";
+      const due = getCaseDeadlineInfo(activeCase.date);
+      const filterTitle = filterType === "paid" ? "₹100 ભરેલા" : filterType === "unpaid" ? "₹100 બાકી" : "બધા સભ્યો";
       const paidCount = list.filter((m) => hasCase100Paid(activeCase.id, m.id)).length;
-      const lines = [
-        "*પરિવાર સુરક્ષા કવચ*",
-        `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`,
-        `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`,
-        `તારીખ: ${activeCase.date || "-"}`,
-        `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`,
-        "--------------------------------"
-      ];
-      list.forEach((m, i) => {
-        const isPaid = hasCase100Paid(activeCase.id, m.id);
-        lines.push(`${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${isPaid ? "₹100 ✅" : "બાકી ⏳"}`);
-      });
-      lines.push("--------------------------------");
-      lines.push(`એપ લિંક: ${APP_URL}`);
-      openWhatsAppText(lines.join("\n"));
+      openWhatsAppText(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${activeCase.date || "-"} • મુદત: ${due.deadline} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", `એપ: ${APP_URL}`].join("\n"));
     }
 
     function updateStats() {
       const paid300Count = state.members.filter((m) => m.feePaid).length;
-      const deathPaidTotal = state.payments
-        .filter((p) => p.type === "death")
-        .reduce((sum, p) => sum + (Number(p.amount) || 100), 0);
-      const total = paid300Count * 300 + deathPaidTotal;
-
+      const death100Total = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
       $("statMembers").textContent = String(state.members.length);
       $("statPaid").textContent = String(paid300Count);
       $("statCases").textContent = String(state.cases.length);
-      $("statCollection").textContent = `₹${total.toLocaleString("en-IN")}`;
+      $("statCollection").textContent = `₹${(paid300Count * 300 + death100Total).toLocaleString("en-IN")}`;
     }
 
     function syncDropdowns() {
-      const vSel = $("villageFilter");
-      const vCur = vSel.value;
+      const vSel = $("villageFilter"); const vCur = vSel.value;
       const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
       vSel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       vSel.value = villages.includes(vCur) ? vCur : "";
-
       const cSel = $("caseFilter");
       if (state.tab === "death100") {
         cSel.style.display = "";
-        if (!state.selectedCaseId && state.cases.length) {
-          state.selectedCaseId = state.cases[0].id;
-        }
-        cSel.innerHTML = state.cases.length
-          ? state.cases.map((c, i) => `<option value="${c.id}">કેસ #${i + 1}: ${escapeHtml(c.memberName || "-")}</option>`).join("")
-          : `<option value="">કોઈ કેસ નથી</option>`;
+        if (!state.selectedCaseId && state.cases.length) state.selectedCaseId = state.cases[0].id;
+        cSel.innerHTML = state.cases.length ? state.cases.map((c, i) => `<option value="${c.id}">કેસ #${i + 1}: ${escapeHtml(c.memberName || "-")}</option>`).join("") : `<option value="">કોઈ કેસ નથી</option>`;
         cSel.value = state.selectedCaseId;
-      } else {
-        cSel.style.display = "none";
-      }
+      } else { cSel.style.display = "none"; }
     }
 
     async function recordFee300(member) {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      try {
-        await updateDoc(doc(db, "members", member.id), { feePaid: true, updatedAt: serverTimestamp() });
-        await addDoc(collection(db, "payments"), {
-          memberId: member.id,
-          memberName: member.name || "",
-          village: member.village || "",
-          type: "fee300",
-          amount: 300,
-          createdAt: serverTimestamp()
-        });
-        showToast(`${member.name} ની ₹300 ફી જમા થઈ.`);
-      } catch (err) {
-        showToast(`ભૂલ: ${err?.code || err?.message}`, true);
-      }
+      try { await updateDoc(doc(db, "members", member.id), { feePaid: true, updatedAt: serverTimestamp() }); await addDoc(collection(db, "payments"), { memberId: member.id, memberName: member.name || "", village: member.village || "", type: "fee300", amount: 300, createdAt: serverTimestamp() }); showToast(`${member.name} ની ₹300 એક વખત ફી જમા થઈ.`); }
+      catch (err) { showToast(`ભૂલ: ${err?.code || err?.message}`, true); }
     }
 
     async function recordDeath100(caseObj, member) {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      if (!caseObj) return showToast("પહેલા અવસાન કેસ પસંદ કરો.", true);
+      try { await addDoc(collection(db, "payments"), { caseId: caseObj.id, caseName: caseObj.memberName || "", memberId: member.id, memberName: member.name || "", village: member.village || "", type: "death", amount: 100, createdAt: serverTimestamp() }); showToast(`કેસ "${caseObj.memberName}" માટે ₹100 જમા.`); }
+      catch (err) { showToast(`ભૂલ: ${err?.code || err?.message}`, true); }
+    }
+
+    async function recordVillageBulk100(caseObj, villageMembers) {
+      if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+      const unpaid = villageMembers.filter((m) => !hasCase100Paid(caseObj.id, m.id));
+      if (!unpaid.length) return showToast("આ ગામના બધા સભ્યોના ₹100 પહેલેથી જમા છે.");
       try {
-        await addDoc(collection(db, "payments"), {
-          caseId: caseObj.id,
-          caseName: caseObj.memberName || "",
-          memberId: member.id,
-          memberName: member.name || "",
-          village: member.village || "",
-          type: "death",
-          amount: 100,
-          createdAt: serverTimestamp()
-        });
-        showToast(`કેસ "${caseObj.memberName}" માટે ₹100 જમા.`);
-      } catch (err) {
-        showToast(`ભૂલ: ${err?.code || err?.message}`, true);
-      }
+        for (const m of unpaid) { await addDoc(collection(db, "payments"), { caseId: caseObj.id, caseName: caseObj.memberName || "", memberId: m.id, memberName: m.name || "", village: m.village || "", type: "death", amount: 100, createdAt: serverTimestamp() }); }
+        showToast(`${unpaid.length} સભ્યોના ₹100 પ્રતિનિધિ તરફથી જમા થયા.`);
+      } catch (err) { showToast(`બલ્ક જમા ભૂલ: ${err?.code || err?.message}`, true); }
+    }
+
+    function switchTab(tabName) {
+      state.tab = tabName;
+      if (tabName === "folders") state.selectedVillage = "";
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      $("memberToolbar").style.display = (tabName === "scheme" || tabName === "report") ? "none" : "flex";
+      renderApp();
     }
 
     function renderApp() {
@@ -736,303 +761,189 @@
       const area = $("contentArea");
       const q = state.search.trim().toLowerCase();
 
-      if (state.tab === "cases") {
-        const list = state.cases.filter((c) => {
-          const vMatch = !state.selectedVillage || c.village === state.selectedVillage;
-          const qMatch = !q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q);
-          return vMatch && qMatch;
-        });
+      if (state.tab === "scheme") {
+        area.innerHTML = `
+          <div class="scheme-card">
+            <div class="scheme-top">
+              <div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ ના સથવારે</div>
+              <h2>પરિવાર સુરક્ષા કવચ</h2>
+              <div class="pill-ok">♥ એક માટે સૌ, સૌ માટે એક ♥</div>
+            </div>
+            <div class="scheme-highlight">૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે</div>
+            <div class="calc-grid">
+              <div class="calc-item"><div class="k">કુલ ભેગું થશે (૧૦૦૦ × ૧૦૦)</div><div class="v">₹૧,૦૦,૦૦૦/-</div></div>
+              <div class="calc-item"><div class="k">રિઝર્વ ફંડ (૨૦% ભવિષ્ય માટે)</div><div class="v">₹૨૦,૦૦૦/-</div></div>
+              <div class="calc-item"><div class="k">ખર્ચ (૫% વહીવટી ખર્ચ)</div><div class="v">₹૫,૦૦૦/-</div></div>
+              <div class="calc-item"><div class="k">પરિવારને સહાય (૭૫%)</div><div class="v">₹૭૫,૦૦૦/-</div></div>
+            </div>
+            <div class="scheme-footer-banner">પરિવારને પ્રાર્થનાસભાના દિવસે ₹૭૫,૦૦૦/- તાત્કાલિક સહાય મળશે</div>
+            <div class="box-panel">
+              <strong style="color:var(--gold);">📋 નિયમો:</strong>
+              <ol class="rules-list">
+                <li>દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.</li>
+                <li>ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.</li>
+                <li>દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.</li>
+                <li>સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.</li>
+              </ol>
+            </div>
+            <div class="row-actions" style="justify-content:space-between;">
+              <div class="pill-ok">એકતા સેવા સંકલ્પ • લક્ષ્ય - ૧૦૦૦ સભ્યો</div>
+              <button class="btn-wa" type="button" id="waSchemeBtn">📲 યોજના WhatsApp મોકલો</button>
+            </div>
+          </div>
+        `;
+        $("waSchemeBtn")?.addEventListener("click", () => openWhatsAppText(buildSchemeShareText()));
+        return;
+      }
+
+      if (state.tab === "report") {
+        const villages = [...new Set(state.members.map((m) => (m.village || "અન્ય").trim()))].sort();
+        const deathPayments = state.payments.filter((p) => p.type === "death");
+        const paid300Count = state.members.filter((m) => m.feePaid).length;
+        const fee300Total = paid300Count * 300;
+        const death100Total = deathPayments.reduce((s, p) => s + (Number(p.amount) || 100), 0);
+
+        const villageRows = villages.map((v) => {
+          const vm = state.members.filter((m) => (m.village || "અન્ય").trim() === v);
+          const v300 = vm.filter((m) => m.feePaid).length * 300;
+          const v100 = deathPayments.filter((p) => (p.village || "અન્ય").trim() === v).reduce((s, p) => s + (Number(p.amount) || 100), 0);
+          return `<tr><td>${escapeHtml(v)}</td><td>${vm.length}</td><td>₹${v300.toLocaleString("en-IN")}</td><td>₹${v100.toLocaleString("en-IN")}</td><td><strong>₹${(v300 + v100).toLocaleString("en-IN")}</strong></td></tr>`;
+        }).join("");
+
+        const caseRows = state.cases.map((c, i) => {
+          const due = getCaseDeadlineInfo(c.date);
+          const paidCnt = deathPayments.filter((p) => p.caseId === c.id).length;
+          return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td><td>${escapeHtml(c.date || "-")}</td><td>${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)})</td><td>${paidCnt} ઘર (₹${paidCnt * 100})</td></tr>`;
+        }).join("");
 
         area.innerHTML = `
-          <div class="case-banner">
-            <div>
-              <strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong>
-              <div class="muted">કુલ કેસ: ${state.cases.length}</div>
+          <div class="report-wrap">
+            <div class="case-banner">
+              <div><strong style="color:var(--gold);">📊 જાહેર હિસાબ / વાર્ષિક રિપોર્ટ</strong><div class="muted">કુલ જમા: ₹${(fee300Total + death100Total).toLocaleString("en-IN")}</div></div>
+              <button class="btn-wa" type="button" id="waAnnualInlineBtn">📲 WhatsApp વાર્ષિક હિસાબ</button>
             </div>
+            <div class="table-box"><table><thead><tr><th>ગામ</th><th>કુલ ઘર</th><th>₹300 (1-Time)</th><th>₹100 અવસાન</th><th>કુલ જમા</th></tr></thead><tbody>${villageRows || `<tr><td colspan="5">કોઈ ડેટા નથી.</td></tr>`}</tbody></table></div>
+            <div class="table-box"><table><thead><tr><th>અવસાન કેસ</th><th>તારીખ</th><th>7-દિવસ મુદત</th><th>₹100 કલેક્શન</th></tr></thead><tbody>${caseRows || `<tr><td colspan="4">કોઈ અવસાન કેસ નથી.</td></tr>`}</tbody></table></div>
+          </div>
+        `;
+        $("waAnnualInlineBtn")?.addEventListener("click", () => openWhatsAppText(buildAnnualReportText()));
+        return;
+      }
+
+      if (state.tab === "cases") {
+        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q)));
+        area.innerHTML = `
+          <div class="case-banner">
+            <div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong><div class="muted">દરેક કેસમાં 7 દિવસમાં ₹100 જમા • કુલ કેસ: ${state.cases.length}</div></div>
             ${canWrite() ? `<button class="btn-gold" type="button" id="addCaseInlineBtn">+ અવસાન કેસ ઉમેરો</button>` : ""}
           </div>
-          ${list.length
-            ? list.map((c, idx) => {
-                const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
-                return `
-                  <div class="card">
-                    <h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3>
-                    <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div>
-                    <div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div>
-                    <div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div>
-                    <div class="row-actions">
-                      <button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")
-            : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
+          ${list.length ? list.map((c, idx) => {
+            const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
+            const due = getCaseDeadlineInfo(c.date);
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)})</div><div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
+          }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
         $("addCaseInlineBtn")?.addEventListener("click", openCaseModal);
-        area.querySelectorAll("[data-open-case-list]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.selectedCaseId = btn.dataset.openCaseList;
-            state.tab = "death100";
-            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === "death100"));
-            renderApp();
-          });
-        });
+        area.querySelectorAll("[data-open-case-list]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.openCaseList; switchTab("death100"); }));
         return;
       }
 
       if (state.tab === "death100") {
         const activeCase = state.cases.find((c) => c.id === state.selectedCaseId) || state.cases[0];
-        if (!activeCase) {
-          area.innerHTML = `
-            <div class="card">
-              <div class="muted">હજુ કોઈ અવસાન કેસ નથી. કેસ નોંધો એટલે તેનું ₹100 લિસ્ટ બનશે.</div>
-              ${canWrite() ? `<div class="row-actions"><button class="btn-gold" type="button" id="addCaseEmptyBtn">+ અવસાન કેસ ઉમેરો</button></div>` : ""}
-            </div>
-          `;
-          $("addCaseEmptyBtn")?.addEventListener("click", openCaseModal);
-          return;
-        }
-        const baseMembers = state.members.filter((m) => {
-          const vMatch = !state.selectedVillage || m.village === state.selectedVillage;
-          const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q);
-          return vMatch && qMatch;
-        });
+        if (!activeCase) { area.innerHTML = `<div class="card"><div class="muted">હજુ કોઈ અવસાન કેસ નથી.</div></div>`; return; }
+        const due = getCaseDeadlineInfo(activeCase.date);
+        const baseMembers = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (!q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
         const paidList = baseMembers.filter((m) => hasCase100Paid(activeCase.id, m.id));
         const unpaidList = baseMembers.filter((m) => !hasCase100Paid(activeCase.id, m.id));
         const shown = state.deathSubFilter === "paid" ? paidList : state.deathSubFilter === "unpaid" ? unpaidList : baseMembers;
 
         area.innerHTML = `
           <div class="case-banner">
-            <div>
-              <strong style="color:var(--gold);">₹100 લિસ્ટ: ${escapeHtml(activeCase.memberName || "-")}</strong>
-              <div class="muted">ભરેલા: ${paidList.length} (₹${paidList.length * 100}) • બાકી: ${unpaidList.length}</div>
-            </div>
+            <div><strong style="color:var(--gold);">₹100 લિસ્ટ: ${escapeHtml(activeCase.memberName || "-")}</strong><div class="muted">મુદત: ${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)}) • ભરેલા: ${paidList.length} • બાકી: ${unpaidList.length}</div></div>
             <div class="row-actions" style="margin:0;">
               <button class="${state.deathSubFilter === "all" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="all">બધા (${baseMembers.length})</button>
               <button class="${state.deathSubFilter === "paid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="paid">100 ભરેલા (${paidList.length})</button>
               <button class="${state.deathSubFilter === "unpaid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="unpaid">બાકી (${unpaidList.length})</button>
+              ${canWrite() && state.selectedVillage && unpaidList.length ? `<button class="btn-gold" type="button" id="bulkPayVillageBtn">ગામ બલ્ક ₹100 જમા (${unpaidList.length})</button>` : ""}
               <button class="btn-wa" type="button" id="waSend100Btn">📲 WhatsApp લિસ્ટ</button>
             </div>
           </div>
           ${shown.length ? shown.map((m) => {
             const isPaid = hasCase100Paid(activeCase.id, m.id);
-            return `
-              <div class="card">
-                <h3>${escapeHtml(m.name || "-")}</h3>
-                <div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div>
-                <div style="margin-top:6px;" class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : "₹100 બાકી"}</div>
-                ${canWrite() && !isPaid ? `<div class="row-actions"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}
-              </div>
-            `;
+            return `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div><div style="margin-top:6px;" class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : `₹100 બાકી (${escapeHtml(due.daysLeftText)})`}</div>${canWrite() && !isPaid ? `<div class="row-actions"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}</div>`;
           }).join("") : `<div class="card"><div class="muted">આ લિસ્ટમાં કોઈ સભ્ય નથી.</div></div>`}
         `;
-
+        $("bulkPayVillageBtn")?.addEventListener("click", () => recordVillageBulk100(activeCase, baseMembers));
         $("waSend100Btn")?.addEventListener("click", () => send100ListWhatsApp(activeCase, shown, state.deathSubFilter));
-        area.querySelectorAll("[data-dfilter]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.deathSubFilter = btn.dataset.dfilter; renderApp(); });
-        });
-        area.querySelectorAll("[data-pay100]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const item = state.members.find((x) => x.id === btn.dataset.pay100);
-            if (item) recordDeath100(activeCase, item);
-          });
-        });
+        area.querySelectorAll("[data-dfilter]").forEach((btn) => btn.addEventListener("click", () => { state.deathSubFilter = btn.dataset.dfilter; renderApp(); }));
+        area.querySelectorAll("[data-pay100]").forEach((btn) => btn.addEventListener("click", () => { const item = state.members.find((x) => x.id === btn.dataset.pay100); if (item) recordDeath100(activeCase, item); }));
         return;
       }
 
       if (state.tab === "folders" && !state.selectedVillage && !q) {
         const map = new Map();
-        state.members.forEach((m) => {
-          const v = (m.village || "અન્ય").trim();
-          map.set(v, (map.get(v) || 0) + 1);
-        });
-        area.innerHTML = map.size
-          ? [...map.entries()].map(([v, count]) => `
-              <div class="card">
-                <h3>📁 ${escapeHtml(v)}</h3>
-                <div class="muted">કુલ સભ્યો: ${count}</div>
-                <div class="row-actions"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div>
-              </div>
-            `).join("")
-          : `<div class="card"><div class="muted">હજુ કોઈ સભ્ય નોંધાયેલો નથી.</div></div>`;
-        area.querySelectorAll("[data-open-village]").forEach((btn) => {
-          btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openVillage; $("villageFilter").value = state.selectedVillage; renderApp(); });
-        });
+        state.members.forEach((m) => { const v = (m.village || "અન્ય").trim(); map.set(v, (map.get(v) || 0) + 1); });
+        area.innerHTML = map.size ? [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="muted">કુલ સભ્યો: ${count}</div><div class="row-actions"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("") : `<div class="card"><div class="muted">હજુ કોઈ સભ્ય નોંધાયેલો નથી.</div></div>`;
+        area.querySelectorAll("[data-open-village]").forEach((btn) => btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openVillage; $("villageFilter").value = state.selectedVillage; renderApp(); }));
         return;
       }
 
-      const filtered = state.members.filter((m) => {
-        const vMatch = !state.selectedVillage || m.village === state.selectedVillage;
-        const tMatch = state.tab !== "paid300" || Boolean(m.feePaid);
-        const qMatch = !q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q);
-        return vMatch && tMatch && qMatch;
-      });
-
-      const banner300 = state.tab === "paid300" ? `
-        <div class="case-banner">
-          <div>
-            <strong style="color:var(--gold);">💳 ₹300 વાર્ષિક ફી ભરેલા લિસ્ટ</strong>
-            <div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div>
-          </div>
-          <button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button>
-        </div>
-      ` : "";
-
-      area.innerHTML = banner300 + (filtered.length
-        ? filtered.map((m) => {
-            const locLine = [m.village, m.city].map((x) => (x || "").trim()).filter(Boolean).join(" • ") || "-";
-            const addrLine = (m.address || "").trim();
-            return `
-              <div class="card">
-                <h3>${escapeHtml(m.name || "-")}</h3>
-                <div class="muted">ગામ/શહેર: ${escapeHtml(locLine)} • મો.: ${escapeHtml(m.phone || "-")}</div>
-                ${addrLine ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(addrLine)}</div>` : ""}
-                <div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ફી ભરેલી" : "₹300 ફી બાકી"}</div>
-                ${canWrite() ? `
-                  <div class="row-actions">
-                    ${!m.feePaid ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300 જમા</button>` : ""}
-                    <button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>
-                    <button class="btn-outline" type="button" data-del="${m.id}">Delete</button>
-                  </div>
-                ` : ""}
-              </div>
-            `;
-          }).join("")
-        : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
-
+      const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
+      const banner300 = state.tab === "paid300" ? `<div class="case-banner"><div><strong style="color:var(--gold);">💳 ₹300 એક વખત ફી ભરેલા લિસ્ટ</strong><div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div></div><button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button></div>` : "";
+      area.innerHTML = banner300 + (filtered.length ? filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div>${(m.address || "").trim() ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(m.address.trim())}</div>` : ""}<div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ફી ભરેલ (1-Time)" : "₹300 ફી બાકી (1-Time)"}</div>${canWrite() ? `<div class="row-actions">${!m.feePaid ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300 જમા</button>` : ""}<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button><button class="btn-outline" type="button" data-del="${m.id}">Delete</button></div>` : ""}</div>`).join("") : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
       $("waSend300Btn")?.addEventListener("click", () => send300ListWhatsApp(filtered));
-      area.querySelectorAll("[data-pay300]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = state.members.find((x) => x.id === btn.dataset.pay300);
-          if (item) recordFee300(item);
-        });
-      });
-      area.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = state.members.find((x) => x.id === btn.dataset.edit);
-          if (item) openMemberModal(item);
-        });
-      });
-      area.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!canWrite()) return;
-          try { await deleteDoc(doc(db, "members", btn.dataset.del)); showToast("સભ્ય ડિલીટ થયો."); }
-          catch (err) { showToast(`Delete ભૂલ: ${err?.code || err?.message}`, true); }
-        });
-      });
+      area.querySelectorAll("[data-pay300]").forEach((btn) => btn.addEventListener("click", () => { const item = state.members.find((x) => x.id === btn.dataset.pay300); if (item) recordFee300(item); }));
+      area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => { const item = state.members.find((x) => x.id === btn.dataset.edit); if (item) openMemberModal(item); }));
+      area.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => { if (!canWrite()) return; try { await deleteDoc(doc(db, "members", btn.dataset.del)); showToast("સભ્ય ડિલીટ થયો."); } catch (err) { showToast(`Delete ભૂલ: ${err?.code || err?.message}`, true); } }));
     }
     window.renderApp = renderApp;
 
     $("menuBtn").addEventListener("click", () => $("menuDropdown").classList.toggle("open"));
+    $("openRulesBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); switchTab("scheme"); });
     $("gmailLoginBtn").addEventListener("click", handleGoogleLogin);
     $("logoutBtn").addEventListener("click", handleLogout);
     $("openPinBtn").addEventListener("click", openPinModal);
     $("verifyPinBtn").addEventListener("click", verifyPin);
     $("openCaseModalBtn").addEventListener("click", openCaseModal);
+    $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); openWhatsAppText(buildAnnualReportText()); });
     $("shareAppBtn").addEventListener("click", handleShareApp);
     $("installAppBtn").addEventListener("click", handleInstallApp);
     $("addMemberBtn").addEventListener("click", () => openMemberModal(null));
-
     $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });
     $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
     $("caseFilter").addEventListener("change", (e) => { state.selectedCaseId = e.target.value; renderApp(); });
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.tab = btn.dataset.tab;
-        if (state.tab === "folders") state.selectedVillage = "";
-        renderApp();
-      });
-    });
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     $("saveMemberBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
       const act = $("mDepositAction").value;
-      const feePaid = Boolean($("mFeePaid").checked) || act === "300";
-      const payload = {
-        name: ($("mName").value || "").trim(),
-        village: ($("mVillage").value || "").trim(),
-        city: ($("mCity").value || "").trim(),
-        address: ($("mAddress").value || "").trim(),
-        phone: ($("mPhone").value || "").trim(),
-        feePaid,
-        updatedAt: serverTimestamp()
-      };
+      const payload = { name: ($("mName").value || "").trim(), village: ($("mVillage").value || "").trim(), city: ($("mCity").value || "").trim(), address: ($("mAddress").value || "").trim(), phone: ($("mPhone").value || "").trim(), feePaid: Boolean($("mFeePaid").checked) || act === "300", updatedAt: serverTimestamp() };
       if (!payload.name || !payload.village) return showToast("નામ અને ગામ ફરજિયાત છે.", true);
       try {
         let targetId = state.editingMemberId;
-        if (targetId) {
-          await updateDoc(doc(db, "members", targetId), payload);
-          showToast("સભ્યની વિગત અપડેટ થઈ.");
-        } else {
-          const ref = await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() });
-          targetId = ref.id;
-          showToast("નવો સભ્ય ઉમેરાયો.");
-        }
-        if (act === "300") {
-          await addDoc(collection(db, "payments"), {
-            memberId: targetId,
-            memberName: payload.name,
-            village: payload.village,
-            type: "fee300",
-            amount: 300,
-            createdAt: serverTimestamp()
-          });
-        }
+        if (targetId) { await updateDoc(doc(db, "members", targetId), payload); showToast("સભ્યની વિગત અપડેટ થઈ."); }
+        else { const ref = await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() }); targetId = ref.id; showToast("નવો સભ્ય ઉમેરાયો."); }
+        if (act === "300") await addDoc(collection(db, "payments"), { memberId: targetId, memberName: payload.name, village: payload.village, type: "fee300", amount: 300, createdAt: serverTimestamp() });
         closeModals();
-      } catch (err) {
-        showToast(`Save ભૂલ: ${err?.code || err?.message}`, true);
-      }
+      } catch (err) { showToast(`Save ભૂલ: ${err?.code || err?.message}`, true); }
     });
 
     $("saveCaseBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      const payload = {
-        memberName: ($("cName").value || "").trim(),
-        village: ($("cVillage").value || "").trim(),
-        date: ($("cDate").value || "").trim(),
-        note: ($("cNote").value || "").trim(),
-        amount: 100,
-        createdAt: serverTimestamp()
-      };
+      const payload = { memberName: ($("cName").value || "").trim(), village: ($("cVillage").value || "").trim(), date: ($("cDate").value || "").trim(), note: ($("cNote").value || "").trim(), amount: 100, createdAt: serverTimestamp() };
       if (!payload.memberName) return showToast("સ્વ. સભ્યનું નામ લખો.", true);
-      try {
-        const ref = await addDoc(collection(db, "cases"), payload);
-        state.selectedCaseId = ref.id;
-        showToast("અવસાન કેસ નોંધાયો અને નવું ₹100 લિસ્ટ બન્યું.");
-        closeModals();
-      } catch (err) {
-        showToast(`Case ભૂલ: ${err?.code || err?.message}`, true);
-      }
+      try { const ref = await addDoc(collection(db, "cases"), payload); state.selectedCaseId = ref.id; showToast("અવસાન કેસ નોંધાયો."); closeModals(); }
+      catch (err) { showToast(`Case ભૂલ: ${err?.code || err?.message}`, true); }
     });
 
     function startRealtimeListeners() {
-      onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (snap) => {
-        state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderApp();
-      });
-      onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (snap) => {
-        state.cases = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderApp();
-      });
-      onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (snap) => {
-        state.payments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderApp();
-      });
+      onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (snap) => { state.members = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+      onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (snap) => { state.cases = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+      onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (snap) => { state.payments = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      state.user = user || null;
-      if (!state.user) state.pinUnlocked = false;
-      await loadAdminRole(state.user);
-      renderApp();
-    });
-
-    startRealtimeListeners();
-    updateAuthUI();
-    renderApp();
+    onAuthStateChanged(auth, async (user) => { state.user = user || null; if (!state.user) state.pinUnlocked = false; await loadAdminRole(state.user); renderApp(); });
+    startRealtimeListeners(); updateAuthUI(); renderApp();
   </script>
 </body>
 </html>

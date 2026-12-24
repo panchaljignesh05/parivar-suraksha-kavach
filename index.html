@@ -333,7 +333,7 @@
         <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
         <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
         <button id="openPinBtn" type="button">Admin PIN Unlock</button>
-        <button id="openChangePinBtn" type="button">🔑 Change Admin PIN</button>
+        <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
         <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
         <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
         <button id="shareAppBtn" type="button">Share App</button>
@@ -445,7 +445,7 @@
   <div id="changePinModal" class="modal-backdrop">
     <div class="modal">
       <h3>Admin PIN બદલો</h3>
-      <div class="muted">માત્ર હાલનો સાચો PIN જાણનાર Admin જ નવો PIN સેટ કરી શકશે.</div>
+      <div class="muted">માત્ર Super Admin અને હાલનો સાચો PIN જાણનાર જ નવો PIN સેટ કરી શકશે.</div>
       <input id="oldPinInput" class="field-input" type="password" inputmode="numeric" placeholder="હાલનો Admin PIN" />
       <input id="newPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN (4 થી 8 અંક)" />
       <input id="confirmPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN ફરી લખો" />
@@ -493,6 +493,7 @@
     };
 
     const DEFAULT_ADMIN_PIN = "1234";
+    const PIN_SESSION_KEY = "psk_pin_unlocked_v1";
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
     const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
@@ -523,6 +524,26 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function setPinSession(email, unlocked) {
+      if (unlocked && email) {
+        sessionStorage.setItem(PIN_SESSION_KEY, JSON.stringify({ email: email.trim().toLowerCase() }));
+      } else {
+        sessionStorage.removeItem(PIN_SESSION_KEY);
+      }
+    }
+
+    function hasValidPinSession(email) {
+      if (!email) return false;
+      try {
+        const raw = sessionStorage.getItem(PIN_SESSION_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        return data?.email === email.trim().toLowerCase();
+      } catch {
+        return false;
+      }
+    }
 
     function escapeHtml(v) {
       return String(v || "")
@@ -686,6 +707,10 @@
       }
       const addBtn = $("addMemberBtn");
       if (addBtn) addBtn.disabled = !canWrite();
+      const changePinBtn = $("openChangePinBtn");
+      if (changePinBtn) {
+        changePinBtn.style.display = (state.user && state.isFirestoreAdmin && state.adminRole === "superadmin") ? "" : "none";
+      }
     }
 
     async function loadAdminRole(user) {
@@ -709,8 +734,14 @@
 
     async function handleLogout() {
       $("menuDropdown")?.classList.remove("open");
-      try { state.pinUnlocked = false; await signOut(auth); showToast("Logout થઈ ગયું."); }
-      catch (err) { showToast(`Logout ભૂલ: ${err?.code || err?.message}`, true); }
+      try {
+        state.pinUnlocked = false;
+        setPinSession(null, false);
+        await signOut(auth);
+        showToast("Logout થઈ ગયું.");
+      } catch (err) {
+        showToast(`Logout ભૂલ: ${err?.code || err?.message}`, true);
+      }
     }
 
     function openPinModal() {
@@ -722,7 +753,12 @@
     async function verifyPin() {
       await loadAdminPin();
       if (($("pinInput").value || "").trim() === state.adminPin) {
-        state.pinUnlocked = true; closeModals(); updateAuthUI(); renderApp(); showToast("Admin PIN Unlock થયું.");
+        state.pinUnlocked = true;
+        setPinSession(state.user?.email, true);
+        closeModals();
+        updateAuthUI();
+        renderApp();
+        showToast("Admin PIN Unlock થયું.");
       } else {
         showToast("ખોટો PIN દાખલ કર્યો છે.", true);
       }
@@ -730,7 +766,9 @@
 
     function openChangePinModal() {
       $("menuDropdown")?.classList.remove("open");
-      if (!state.user || !state.isFirestoreAdmin) return showToast("માત્ર Admin જ PIN બદલી શકે.", true);
+      if (!state.user || !state.isFirestoreAdmin || state.adminRole !== "superadmin") {
+        return showToast("માત્ર Super Admin જ PIN બદલી શકે.", true);
+      }
       $("oldPinInput").value = "";
       $("newPinInput").value = "";
       $("confirmPinInput").value = "";
@@ -738,7 +776,9 @@
     }
 
     async function handleChangePin() {
-      if (!state.user || !state.isFirestoreAdmin) return showToast("માત્ર Admin જ PIN બદલી શકે.", true);
+      if (!state.user || !state.isFirestoreAdmin || state.adminRole !== "superadmin") {
+        return showToast("માત્ર Super Admin જ PIN બદલી શકે.", true);
+      }
       await loadAdminPin();
       const oldPin = ($("oldPinInput").value || "").trim();
       const newPin = ($("newPinInput").value || "").trim();
@@ -762,7 +802,9 @@
         });
         state.adminPin = newPin;
         state.pinUnlocked = true;
+        setPinSession(state.user?.email, true);
         closeModals();
+        updateAuthUI();
         showToast("નવો Admin PIN સફળતાપૂર્વક સેટ થઈ ગયો.");
       } catch (err) {
         showToast(`PIN Save ભૂલ: ${err?.code || err?.message}`, true);
@@ -1047,9 +1089,16 @@
 
     onAuthStateChanged(auth, async (user) => {
       state.user = user || null;
-      if (!state.user) state.pinUnlocked = false;
-      await loadAdminPin();
-      await loadAdminRole(state.user);
+      if (!state.user) {
+        state.pinUnlocked = false;
+        setPinSession(null, false);
+        await loadAdminRole(null);
+      } else {
+        await loadAdminPin();
+        await loadAdminRole(state.user);
+        state.pinUnlocked = state.isFirestoreAdmin && hasValidPinSession(state.user.email);
+      }
+      updateAuthUI();
       renderApp();
     });
 

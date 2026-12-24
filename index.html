@@ -77,7 +77,7 @@
       position: absolute;
       right: 0;
       top: 44px;
-      min-width: 225px;
+      min-width: 235px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -333,6 +333,7 @@
         <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
         <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
         <button id="openPinBtn" type="button">Admin PIN Unlock</button>
+        <button id="openChangePinBtn" type="button">🔑 Change Admin PIN</button>
         <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
         <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
         <button id="shareAppBtn" type="button">Share App</button>
@@ -440,6 +441,21 @@
     </div>
   </div>
 
+  <!-- Change PIN Modal -->
+  <div id="changePinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Admin PIN બદલો</h3>
+      <div class="muted">માત્ર હાલનો સાચો PIN જાણનાર Admin જ નવો PIN સેટ કરી શકશે.</div>
+      <input id="oldPinInput" class="field-input" type="password" inputmode="numeric" placeholder="હાલનો Admin PIN" />
+      <input id="newPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN (4 થી 8 અંક)" />
+      <input id="confirmPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN ફરી લખો" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button id="saveNewPinBtn" class="btn-gold" type="button">PIN બદલો</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script type="module">
@@ -456,6 +472,7 @@
       collection,
       doc,
       getDoc,
+      setDoc,
       addDoc,
       updateDoc,
       deleteDoc,
@@ -475,7 +492,7 @@
       measurementId: "G-5CT4EWT7CK"
     };
 
-    const ADMIN_PIN = "1234";
+    const DEFAULT_ADMIN_PIN = "1234";
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
     const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
@@ -500,6 +517,7 @@
       isFirestoreAdmin: false,
       adminRole: "none",
       adminVillage: "",
+      adminPin: DEFAULT_ADMIN_PIN,
       pinUnlocked: false,
       editingMemberId: null
     };
@@ -527,6 +545,19 @@
       document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
     }
     window.closeModals = closeModals;
+
+    async function loadAdminPin() {
+      try {
+        const snap = await getDoc(doc(db, "config", "adminPin"));
+        if (snap.exists() && snap.data()?.pin) {
+          state.adminPin = String(snap.data().pin).trim();
+        } else {
+          state.adminPin = DEFAULT_ADMIN_PIN;
+        }
+      } catch {
+        state.adminPin = DEFAULT_ADMIN_PIN;
+      }
+    }
 
     async function shareToWhatsAppWithLogo(message) {
       if (navigator.share && navigator.canShare) {
@@ -688,9 +719,54 @@
       $("pinInput").value = ""; $("pinModal").classList.add("open");
     }
 
-    function verifyPin() {
-      if (($("pinInput").value || "").trim() === ADMIN_PIN) { state.pinUnlocked = true; closeModals(); updateAuthUI(); renderApp(); showToast("Admin PIN Unlock થયું."); }
-      else { showToast("ખોટો PIN દાખલ કર્યો છે.", true); }
+    async function verifyPin() {
+      await loadAdminPin();
+      if (($("pinInput").value || "").trim() === state.adminPin) {
+        state.pinUnlocked = true; closeModals(); updateAuthUI(); renderApp(); showToast("Admin PIN Unlock થયું.");
+      } else {
+        showToast("ખોટો PIN દાખલ કર્યો છે.", true);
+      }
+    }
+
+    function openChangePinModal() {
+      $("menuDropdown")?.classList.remove("open");
+      if (!state.user || !state.isFirestoreAdmin) return showToast("માત્ર Admin જ PIN બદલી શકે.", true);
+      $("oldPinInput").value = "";
+      $("newPinInput").value = "";
+      $("confirmPinInput").value = "";
+      $("changePinModal").classList.add("open");
+    }
+
+    async function handleChangePin() {
+      if (!state.user || !state.isFirestoreAdmin) return showToast("માત્ર Admin જ PIN બદલી શકે.", true);
+      await loadAdminPin();
+      const oldPin = ($("oldPinInput").value || "").trim();
+      const newPin = ($("newPinInput").value || "").trim();
+      const confirmPin = ($("confirmPinInput").value || "").trim();
+
+      if (oldPin !== state.adminPin) {
+        return showToast("હાલનો PIN ખોટો છે — PIN બદલી શકાય નહીં.", true);
+      }
+      if (!/^\d{4,8}$/.test(newPin)) {
+        return showToast("નવો PIN 4 થી 8 આંકડાનો હોવો જોઈએ.", true);
+      }
+      if (newPin !== confirmPin) {
+        return showToast("નવો PIN અને Confirm PIN સરખા નથી.", true);
+      }
+
+      try {
+        await setDoc(doc(db, "config", "adminPin"), {
+          pin: newPin,
+          updatedBy: state.user.email || "",
+          updatedAt: serverTimestamp()
+        });
+        state.adminPin = newPin;
+        state.pinUnlocked = true;
+        closeModals();
+        showToast("નવો Admin PIN સફળતાપૂર્વક સેટ થઈ ગયો.");
+      } catch (err) {
+        showToast(`PIN Save ભૂલ: ${err?.code || err?.message}`, true);
+      }
     }
 
     function openMemberModal(member = null) {
@@ -738,7 +814,7 @@
 
     function syncDropdowns() {
       const vSel = $("villageFilter"); const vCur = vSel.value;
-      const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
+      const villages = [...new Set(state.members.map((m) => (m.village || "અન્ય").trim()).filter(Boolean))].sort();
       vSel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
       vSel.value = villages.includes(vCur) ? vCur : "";
       const cSel = $("caseFilter");
@@ -929,6 +1005,8 @@
     $("logoutBtn").addEventListener("click", handleLogout);
     $("openPinBtn").addEventListener("click", openPinModal);
     $("verifyPinBtn").addEventListener("click", verifyPin);
+    $("openChangePinBtn").addEventListener("click", openChangePinModal);
+    $("saveNewPinBtn").addEventListener("click", handleChangePin);
     $("openCaseModalBtn").addEventListener("click", openCaseModal);
     $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); shareToWhatsAppWithLogo(buildAnnualReportText()); });
     $("shareAppBtn").addEventListener("click", handleShareApp);
@@ -967,8 +1045,18 @@
       onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (snap) => { state.payments = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     }
 
-    onAuthStateChanged(auth, async (user) => { state.user = user || null; if (!state.user) state.pinUnlocked = false; await loadAdminRole(state.user); renderApp(); });
-    startRealtimeListeners(); updateAuthUI(); renderApp();
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user || null;
+      if (!state.user) state.pinUnlocked = false;
+      await loadAdminPin();
+      await loadAdminRole(state.user);
+      renderApp();
+    });
+
+    loadAdminPin();
+    startRealtimeListeners();
+    updateAuthUI();
+    renderApp();
   </script>
 </body>
 </html>

@@ -552,7 +552,8 @@
       adminVillage: "",
       adminPin: DEFAULT_ADMIN_PIN,
       pinUnlocked: false,
-      editingMemberId: null
+      editingMemberId: null,
+      editingCaseId: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -673,8 +674,8 @@
     }
 
     function buildBesnaLine(c) {
-      const parts = [];
-      if (c.besnaDate) parts.push(`તા. ${formatDateDMY(c.besnaDate)}`);
+      if (!c.besnaDate) return "";
+      const parts = [`તા. ${formatDateDMY(c.besnaDate)}`];
       if (c.besnaTime) parts.push(`સમય: ${c.besnaTime}`);
       if (c.besnaAddress) parts.push(`સ્થળ: ${c.besnaAddress}`);
       return parts.join(" • ");
@@ -924,13 +925,20 @@
       $("mDepositAction").value = "none"; $("memberModal").classList.add("open");
     }
 
-    function openCaseModal() {
+    function openCaseModal(caseObj = null) {
       $("menuDropdown")?.classList.remove("open");
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      $("cName").value = ""; $("cVillage").value = state.selectedVillage || "";
-      $("cDate").value = new Date().toISOString().slice(0, 10);
-      $("cBesnaDate").value = ""; $("cBesnaTime").value = ""; $("cBesnaAddress").value = "";
-      $("cNote").value = "";
+      state.editingCaseId = caseObj ? caseObj.id : null;
+      $("caseModal").querySelector("h3").textContent = caseObj
+        ? "શોકસભા / બેસણાની વિગત સુધારો"
+        : "અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)";
+      $("cName").value = caseObj?.memberName || "";
+      $("cVillage").value = caseObj?.village || state.selectedVillage || "";
+      $("cDate").value = caseObj?.date || new Date().toISOString().slice(0, 10);
+      $("cBesnaDate").value = caseObj?.besnaDate || "";
+      $("cBesnaTime").value = caseObj?.besnaTime || "";
+      $("cBesnaAddress").value = caseObj?.besnaAddress || "";
+      $("cNote").value = caseObj?.note || "";
       $("caseModal").classList.add("open");
     }
 
@@ -1102,11 +1110,17 @@
             const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
             const due = getCaseDeadlineInfo(c.date);
             const besnaTxt = buildBesnaLine(c);
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>${canWrite() ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}</div></div>`;
           }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
-        $("addCaseInlineBtn")?.addEventListener("click", openCaseModal);
+        $("addCaseInlineBtn")?.addEventListener("click", () => openCaseModal(null));
         area.querySelectorAll("[data-open-case-list]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.openCaseList; switchTab("death100"); }));
+        area.querySelectorAll("[data-edit-case]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = state.cases.find((x) => x.id === btn.dataset.editCase);
+            if (item) openCaseModal(item);
+          });
+        });
         return;
       }
 
@@ -1168,7 +1182,7 @@
     $("verifyPinBtn").addEventListener("click", verifyPin);
     $("openChangePinBtn").addEventListener("click", openChangePinModal);
     $("saveNewPinBtn").addEventListener("click", handleChangePin);
-    $("openCaseModalBtn").addEventListener("click", openCaseModal);
+    $("openCaseModalBtn").addEventListener("click", () => openCaseModal(null));
     $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); shareToWhatsAppWithLogo(buildAnnualReportText()); });
     $("shareAppBtn").addEventListener("click", handleShareApp);
     $("installAppBtn").addEventListener("click", handleInstallApp);
@@ -1201,13 +1215,31 @@
         besnaDate: ($("cBesnaDate").value || "").trim(),
         besnaTime: ($("cBesnaTime").value || "").trim(),
         besnaAddress: ($("cBesnaAddress").value || "").trim(),
-        note: ($("cNote").value || "").trim(),
-        amount: 100,
-        createdAt: serverTimestamp()
+        note: ($("cNote").value || "").trim()
       };
       if (!payload.memberName) return showToast("સ્વ. સભ્યનું નામ લખો.", true);
-      try { const ref = await addDoc(collection(db, "cases"), payload); state.selectedCaseId = ref.id; showToast("અવસાન કેસ નોંધાયો."); closeModals(); }
-      catch (err) { showToast(`Case ભૂલ: ${err?.code || err?.message}`, true); }
+      try {
+        if (state.editingCaseId) {
+          await updateDoc(doc(db, "cases", state.editingCaseId), {
+            ...payload,
+            updatedAt: serverTimestamp()
+          });
+          state.selectedCaseId = state.editingCaseId;
+          showToast("અવસાન / બેસણાની વિગત અપડેટ થઈ.");
+        } else {
+          const ref = await addDoc(collection(db, "cases"), {
+            ...payload,
+            amount: 100,
+            createdAt: serverTimestamp()
+          });
+          state.selectedCaseId = ref.id;
+          showToast("અવસાન કેસ નોંધાયો.");
+        }
+        state.editingCaseId = null;
+        closeModals();
+      } catch (err) {
+        showToast(`Case ભૂલ: ${err?.code || err?.message}`, true);
+      }
     });
 
     function startRealtimeListeners() {

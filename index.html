@@ -553,6 +553,15 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatDateDMY(dateStr) {
+      if (!dateStr) return "-";
+      const parts = String(dateStr).trim().split("-");
+      if (parts.length === 3 && parts[0].length === 4) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateStr;
+    }
+
     function showToast(msg, isError = false) {
       const t = $("toast");
       if (!t) return;
@@ -601,17 +610,21 @@
     }
 
     function getCaseDeadlineInfo(dateStr) {
-      if (!dateStr) return { deadline: "-", daysLeftText: "7 દિવસમાં જમા" };
+      if (!dateStr) return { deadline: "-", deadlineDisplay: "-", daysLeftText: "7 દિવસમાં જમા" };
       const base = new Date(`${dateStr}T00:00:00`);
-      if (Number.isNaN(base.getTime())) return { deadline: dateStr, daysLeftText: "7 દિવસમાં જમા" };
+      if (Number.isNaN(base.getTime())) {
+        const d = formatDateDMY(dateStr);
+        return { deadline: dateStr, deadlineDisplay: d, daysLeftText: "7 દિવસમાં જમા" };
+      }
       const due = new Date(base.getTime() + 7 * 24 * 60 * 60 * 1000);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const diffDays = Math.ceil((due - today) / (24 * 60 * 60 * 1000));
       const dueStr = due.toISOString().slice(0, 10);
-      if (diffDays > 0) return { deadline: dueStr, daysLeftText: `${diffDays} દિવસ બાકી` };
-      if (diffDays === 0) return { deadline: dueStr, daysLeftText: "આજે છેલ્લો દિવસ" };
-      return { deadline: dueStr, daysLeftText: `${Math.abs(diffDays)} દિવસ વીતી ગયા` };
+      const dueDisplay = formatDateDMY(dueStr);
+      if (diffDays > 0) return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: `${diffDays} દિવસ બાકી` };
+      if (diffDays === 0) return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: "આજે છેલ્લો દિવસ" };
+      return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: `${Math.abs(diffDays)} દિવસ વીતી ગયા` };
     }
 
     function buildSchemeShareText() {
@@ -842,7 +855,7 @@
       const due = getCaseDeadlineInfo(activeCase.date);
       const filterTitle = filterType === "paid" ? "₹100 ભરેલા" : filterType === "unpaid" ? "₹100 બાકી" : "બધા સભ્યો";
       const paidCount = list.filter((m) => hasCase100Paid(activeCase.id, m.id)).length;
-      shareToWhatsAppWithLogo(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${activeCase.date || "-"} • મુદત: ${due.deadline} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", APP_URL].join("\n"));
+      shareToWhatsAppWithLogo(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${formatDateDMY(activeCase.date)} • મુદત: ${due.deadlineDisplay} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", APP_URL].join("\n"));
     }
 
     function updateStats() {
@@ -956,7 +969,7 @@
         const caseRows = state.cases.map((c, i) => {
           const due = getCaseDeadlineInfo(c.date);
           const paidCnt = deathPayments.filter((p) => p.caseId === c.id).length;
-          return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td><td>${escapeHtml(c.date || "-")}</td><td>${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)})</td><td>${paidCnt} ઘર (₹${paidCnt * 100})</td></tr>`;
+          return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td><td>${escapeHtml(formatDateDMY(c.date))}</td><td>${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</td><td>${paidCnt} ઘર (₹${paidCnt * 100})</td></tr>`;
         }).join("");
 
         area.innerHTML = `
@@ -983,7 +996,7 @@
           ${list.length ? list.map((c, idx) => {
             const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
             const due = getCaseDeadlineInfo(c.date);
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(c.date || "-")}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)})</div><div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div><div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
           }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
         $("addCaseInlineBtn")?.addEventListener("click", openCaseModal);
@@ -1002,7 +1015,7 @@
 
         area.innerHTML = `
           <div class="case-banner">
-            <div><strong style="color:var(--gold);">₹100 લિસ્ટ: ${escapeHtml(activeCase.memberName || "-")}</strong><div class="muted">મુદત: ${escapeHtml(due.deadline)} (${escapeHtml(due.daysLeftText)}) • ભરેલા: ${paidList.length} • બાકી: ${unpaidList.length}</div></div>
+            <div><strong style="color:var(--gold);">₹100 લિસ્ટ: ${escapeHtml(activeCase.memberName || "-")}</strong><div class="muted">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)}) • ભરેલા: ${paidList.length} • બાકી: ${unpaidList.length}</div></div>
             <div class="row-actions" style="margin:0;">
               <button class="${state.deathSubFilter === "all" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="all">બધા (${baseMembers.length})</button>
               <button class="${state.deathSubFilter === "paid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="paid">100 ભરેલા (${paidList.length})</button>

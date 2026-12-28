@@ -134,6 +134,27 @@
       border-color: var(--gold);
     }
 
+    .death-main-banner {
+      background: linear-gradient(135deg, #1b1730, #132554);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .death-main-item {
+      background: rgba(7, 15, 36, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -299,6 +320,7 @@
       display: grid;
       gap: 8px;
     }
+    .field-label { font-size: 0.8rem; color: var(--muted); margin-bottom: -6px; }
 
     .toast {
       position: fixed;
@@ -372,6 +394,9 @@
       <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
     </section>
 
+    <!-- 0 to 10 Days Active Death Banner -->
+    <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
+
     <section id="memberToolbar" class="toolbar" style="display:none;">
       <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
       <select id="villageFilter">
@@ -420,7 +445,14 @@
       <h3>અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)</h3>
       <input id="cName" class="field-input" type="text" placeholder="સ્વ. સભ્યનું નામ" />
       <input id="cVillage" class="field-input" type="text" placeholder="ગામ" />
+      <div class="field-label">અવસાનની તારીખ</div>
       <input id="cDate" class="field-input" type="date" />
+      <div class="box-panel">
+        <strong style="color:var(--gold); font-size:0.9rem;">🕯️ બેસણા / પ્રાર્થનાસભાની વિગત (વૈકલ્પિક)</strong>
+        <input id="cBesnaDate" class="field-input" type="date" />
+        <input id="cBesnaTime" class="field-input" type="text" placeholder="સમય (દા.ત. સાંજે 4:00 થી 6:00)" />
+        <input id="cBesnaAddress" class="field-input" type="text" placeholder="બેસણાનું સરનામું / સ્થળ" />
+      </div>
       <input id="cNote" class="field-input" type="text" placeholder="નોંધ / વિગત" />
       <div class="modal-footer">
         <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
@@ -625,6 +657,64 @@
       if (diffDays > 0) return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: `${diffDays} દિવસ બાકી` };
       if (diffDays === 0) return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: "આજે છેલ્લો દિવસ" };
       return { deadline: dueStr, deadlineDisplay: dueDisplay, daysLeftText: `${Math.abs(diffDays)} દિવસ વીતી ગયા` };
+    }
+
+    function getActiveBannerCases(daysFrom = 0, daysTo = 10) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return state.cases.filter((c) => {
+        if (!c.date) return false;
+        const base = new Date(`${c.date}T00:00:00`);
+        if (Number.isNaN(base.getTime())) return false;
+        const start = new Date(base.getTime() + daysFrom * 24 * 60 * 60 * 1000);
+        const end = new Date(base.getTime() + daysTo * 24 * 60 * 60 * 1000);
+        return today >= start && today <= end;
+      });
+    }
+
+    function buildBesnaLine(c) {
+      const parts = [];
+      if (c.besnaDate) parts.push(`તા. ${formatDateDMY(c.besnaDate)}`);
+      if (c.besnaTime) parts.push(`સમય: ${c.besnaTime}`);
+      if (c.besnaAddress) parts.push(`સ્થળ: ${c.besnaAddress}`);
+      return parts.join(" • ");
+    }
+
+    function renderActiveDeathBanner() {
+      const banner = $("activeDeathBanner");
+      if (!banner) return;
+      const activeCases = getActiveBannerCases(0, 10);
+      if (!activeCases.length) {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+        return;
+      }
+      banner.style.display = "grid";
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong style="color:var(--gold);">🕯️ અવસાન શ્રદ્ધાંજલિ નોંધ (10 દિવસ સુધી)</strong>
+          <span class="muted">11મા દિવસે આપમેળે હટશે; રજિસ્ટરમાં કાયમ રહેશે</span>
+        </div>
+        ${activeCases.map((c) => {
+          const besnaTxt = buildBesnaLine(c);
+          return `
+            <div class="death-main-item">
+              <div>
+                <div style="font-weight:700; color:var(--text);">સ્વ. ${escapeHtml(c.memberName || "-")}</div>
+                <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • અવસાન તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div>
+                ${besnaTxt ? `<div class="pill-warn" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}
+              </div>
+              <button class="btn-gold" type="button" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
+            </div>
+          `;
+        }).join("")}
+      `;
+      banner.querySelectorAll("[data-banner-case]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedCaseId = btn.dataset.bannerCase;
+          switchTab("death100");
+        });
+      });
     }
 
     function buildSchemeShareText() {
@@ -838,7 +928,9 @@
       $("menuDropdown")?.classList.remove("open");
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
       $("cName").value = ""; $("cVillage").value = state.selectedVillage || "";
-      $("cDate").value = new Date().toISOString().slice(0, 10); $("cNote").value = "";
+      $("cDate").value = new Date().toISOString().slice(0, 10);
+      $("cBesnaDate").value = ""; $("cBesnaTime").value = ""; $("cBesnaAddress").value = "";
+      $("cNote").value = "";
       $("caseModal").classList.add("open");
     }
 
@@ -855,7 +947,19 @@
       const due = getCaseDeadlineInfo(activeCase.date);
       const filterTitle = filterType === "paid" ? "₹100 ભરેલા" : filterType === "unpaid" ? "₹100 બાકી" : "બધા સભ્યો";
       const paidCount = list.filter((m) => hasCase100Paid(activeCase.id, m.id)).length;
-      shareToWhatsAppWithLogo(["*પરિવાર સુરક્ષા કવચ*", `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`, `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`, `તારીખ: ${formatDateDMY(activeCase.date)} • મુદત: ${due.deadlineDisplay} (${due.daysLeftText})`, `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`, "--------------------------------", ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`), "--------------------------------", APP_URL].join("\n"));
+      const besnaTxt = buildBesnaLine(activeCase);
+      shareToWhatsAppWithLogo([
+        "*પરિવાર સુરક્ષા કવચ*",
+        `🕯️ *₹100 અવસાન ફાળો લિસ્ટ (${filterTitle})*`,
+        `કેસ: સ્વ. ${activeCase.memberName || "-"} (${activeCase.village || "-"})`,
+        `તારીખ: ${formatDateDMY(activeCase.date)} • મુદત: ${due.deadlineDisplay} (${due.daysLeftText})`,
+        ...(besnaTxt ? [`બેસણું: ${besnaTxt}`] : []),
+        `કુલ: ${list.length} | ભરેલા: ${paidCount} (₹${paidCount * 100})`,
+        "--------------------------------",
+        ...list.map((m, i) => `${i + 1}. ${m.name || "-"} (${m.village || "-"}) - ${hasCase100Paid(activeCase.id, m.id) ? "₹100 ✅" : "બાકી ⏳"}`),
+        "--------------------------------",
+        APP_URL
+      ].join("\n"));
     }
 
     function updateStats() {
@@ -914,6 +1018,7 @@
     function renderApp() {
       updateStats();
       syncDropdowns();
+      renderActiveDeathBanner();
       const area = $("contentArea");
       const q = state.search.trim().toLowerCase();
 
@@ -987,7 +1092,7 @@
       }
 
       if (state.tab === "cases") {
-        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q)));
+        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""} ${c.besnaAddress || ""}`.toLowerCase().includes(q)));
         area.innerHTML = `
           <div class="case-banner">
             <div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong><div class="muted">દરેક કેસમાં 7 દિવસમાં ₹100 જમા • કુલ કેસ: ${state.cases.length}</div></div>
@@ -996,7 +1101,8 @@
           ${list.length ? list.map((c, idx) => {
             const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
             const due = getCaseDeadlineInfo(c.date);
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div><div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
+            const besnaTxt = buildBesnaLine(c);
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button></div></div>`;
           }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
         $("addCaseInlineBtn")?.addEventListener("click", openCaseModal);
@@ -1088,7 +1194,17 @@
 
     $("saveCaseBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
-      const payload = { memberName: ($("cName").value || "").trim(), village: ($("cVillage").value || "").trim(), date: ($("cDate").value || "").trim(), note: ($("cNote").value || "").trim(), amount: 100, createdAt: serverTimestamp() };
+      const payload = {
+        memberName: ($("cName").value || "").trim(),
+        village: ($("cVillage").value || "").trim(),
+        date: ($("cDate").value || "").trim(),
+        besnaDate: ($("cBesnaDate").value || "").trim(),
+        besnaTime: ($("cBesnaTime").value || "").trim(),
+        besnaAddress: ($("cBesnaAddress").value || "").trim(),
+        note: ($("cNote").value || "").trim(),
+        amount: 100,
+        createdAt: serverTimestamp()
+      };
       if (!payload.memberName) return showToast("સ્વ. સભ્યનું નામ લખો.", true);
       try { const ref = await addDoc(collection(db, "cases"), payload); state.selectedCaseId = ref.id; showToast("અવસાન કેસ નોંધાયો."); closeModals(); }
       catch (err) { showToast(`Case ભૂલ: ${err?.code || err?.message}`, true); }

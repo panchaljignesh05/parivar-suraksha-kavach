@@ -407,7 +407,7 @@
 <body>
   <!-- Splash Logo on App Open -->
   <div id="splashScreen">
-    <img src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" crossorigin="anonymous" alt="પરિવાર સુરક્ષા કવચ" />
+    <img src="./icon-512.png" alt="પરિવાર સુરક્ષા કવચ" />
     <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
     <div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ</div>
   </div>
@@ -415,7 +415,7 @@
   <div id="fullCaptureBox">
     <header>
       <div class="brand-wrap">
-        <img class="brand-logo" src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" crossorigin="anonymous" alt="લોગો" />
+        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" alt="લોગો" />
         <div class="brand">
           <h1>પરિવાર સુરક્ષા કવચ</h1>
           <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
@@ -736,14 +736,34 @@
       }
       try {
         showToast("હેડર સાથે ફોટો તૈયાર થઈ રહ્યો છે...");
+
+        const logoEl = $("headerBrandLogo");
+        if (logoEl && logoEl.src && !logoEl.src.startsWith("data:")) {
+          try {
+            const resp = await fetch("./icon-512.png");
+            if (resp.ok) {
+              const b = await resp.blob();
+              const dataUrl = await new Promise((res) => {
+                const reader = new FileReader();
+                reader.onloadend = () => res(reader.result);
+                reader.readAsDataURL(b);
+              });
+              logoEl.src = dataUrl;
+            }
+          } catch (_) {}
+        }
+
         const canvas = await html2canvas(target, {
           backgroundColor: "#070f24",
           scale: 2,
           useCORS: true,
-          allowTaint: false
+          logging: false
         });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-        if (!blob) return;
+        if (!blob) {
+          showToast("ફોટો ફાઈલ બની શકી નહીં.", true);
+          return;
+        }
 
         const fileName = `parivar-suraksha-${state.tab}-${label}.png`;
         const file = new File([blob], fileName, { type: "image/png" });
@@ -761,12 +781,15 @@
         const a = document.createElement("a");
         a.href = url;
         a.download = fileName;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         URL.revokeObjectURL(url);
         showToast("ફોટો ડાઉનલોડ થઈ ગયો.");
       } catch (err) {
         if (err?.name !== "AbortError") {
-          showToast("ફોટો બનાવવામાં ભૂલ આવી.", true);
+          console.error("Photo capture error:", err);
+          showToast("ફોટો ભૂલ: " + (err?.message || "ફરી પ્રયાસ કરો"), true);
         }
       }
     }

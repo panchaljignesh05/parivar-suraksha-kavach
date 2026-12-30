@@ -491,6 +491,7 @@
           <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100 અવસાન લિસ્ટ</button>
           <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
           <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
+          <button class="tab-btn" data-tab="sandesh" type="button">🕊️ સંદેશ</button>
         </section>
 
         <!-- 0 to 10 Days Active Death Banner -->
@@ -807,7 +808,6 @@
         showToast("હેડર સાથે ફોટો તૈયાર થઈ રહ્યો છે...");
         const logoDataUrl = await getLogoDataUrl();
 
-        // Offscreen clean clone (sticky header ક્યારેય વચ્ચે ન આવે)
         stage = document.createElement("div");
         stage.id = "photoExportStage";
         stage.style.cssText = [
@@ -1292,7 +1292,7 @@
       state.tab = tabName;
       if (tabName === "folders") state.selectedVillage = "";
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-      $("memberToolbar").style.display = (tabName === "scheme" || tabName === "report") ? "none" : "flex";
+      $("memberToolbar").style.display = (tabName === "scheme" || tabName === "report" || tabName === "sandesh") ? "none" : "flex";
       renderApp();
     }
 
@@ -1302,6 +1302,85 @@
       renderActiveDeathBanner();
       const area = $("contentArea");
       const q = state.search.trim().toLowerCase();
+
+      if (state.tab === "sandesh") {
+        const timeline = [
+          ["20 વર્ષ", "હજી અભ્યાસ ચાલુ છે."],
+          ["25 વર્ષ", "નોકરીની શોધમાં છું."],
+          ["30 વર્ષ", "લગ્ન કરવાના છે."],
+          ["35 વર્ષ", "બાળકો નાના છે."],
+          ["40 વર્ષ", "થોડું \"સેટલ\" થવા દો."],
+          ["45 વર્ષ", "સમય જ નથી મળતો."],
+          ["50 વર્ષ", "પુત્ર/પુત્રી 10મામાં છે."],
+          ["55 વર્ષ", "તબિયત ઠીક નથી રહેતી."],
+          ["60 વર્ષ", "બાળકોના લગ્ન કરાવવાના છે."],
+          ["65–95 વર્ષ", "ઈચ્છા તો ઘણી છે, પણ ઘૂંટણનો દુખાવો વધી ગયો છે."],
+          ["80 વર્ષ", "મૃત્યુ... (15 દિવસની વાત સાથે આ નોંધ મૂળ પોસ્ટરમાં હતી)"]
+        ];
+        const rowsHtml = timeline
+          .map(
+            ([age, txt]) =>
+              `<div style="display:flex; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(212,175,55,0.18); align-items:baseline;">
+                 <strong style="color:var(--gold); min-width:86px; flex-shrink:0;">${escapeHtml(age)}</strong>
+                 <span style="font-size:0.92rem;">${escapeHtml(txt)}</span>
+               </div>`
+          )
+          .join("");
+
+        area.innerHTML = `
+          <div class="scheme-card">
+            <div class="scheme-top">
+              <div class="muted">પરિવાર સુરક્ષા કવચ • જાગૃતિ સંદેશ</div>
+              <h2>સમાજને સમય ક્યારે આપશો...?</h2>
+            </div>
+
+            <div class="box-panel" style="padding:0; overflow:hidden;">
+              ${rowsHtml}
+            </div>
+
+            <div class="calc-grid">
+              <div class="calc-item">
+                <div class="k">એક શીખ: સાવરણી</div>
+                <div class="muted" style="margin-top:4px;">સાવરણી જ્યાં સુધી બંધાયેલી રહે છે ત્યાં સુધી કચરો સાફ કરે છે; વિખેરાઈ જાય તો ખુદ કચરો બની જાય છે.</div>
+              </div>
+              <div class="calc-item">
+                <div class="k">15 દિવસની વાસ્તવિકતા</div>
+                <div class="muted" style="margin-top:4px;">સમાજ અને પરિવારથી અલગ થઈ જઈએ તો કિંમત અડધીથી ઓછી થઈ જાય છે.</div>
+              </div>
+            </div>
+
+            <div class="box-panel">
+              <strong style="color:var(--gold);">તેથી...</strong>
+              <ul class="rules-list">
+                <li>સમાજમાં એકજૂટ રહો.</li>
+                <li>એક-બીજાને પ્રેમ કરો અને સન્માન કરો.</li>
+                <li>એક-બીજાની મદદ કરો.</li>
+                <li>ભલે કેટલાય મતભેદ હોય, કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.</li>
+              </ul>
+            </div>
+
+            <div class="scheme-footer-banner">અને સમાજને સમય આપો.</div>
+
+            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+              <button class="btn-photo" type="button" id="photoSandeshViewBtn">📷 ફોટો શેર</button>
+              <button class="btn-wa" type="button" id="waSandeshTextBtn">📲 WhatsApp ટેક્સ્ટ</button>
+            </div>
+          </div>
+        `;
+        $("photoSandeshViewBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("sandesh"));
+        $("waSandeshTextBtn")?.addEventListener("click", () => {
+          const msg = [
+            "*સમાજને સમય ક્યારે આપશો...?*",
+            ...timeline.map(([a, t]) => `• ${a} — ${t}`),
+            "",
+            "*શીખ:* સાવરણી બંધાયેલી રહે ત્યાં સુધી સાફ કરે છે; કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.",
+            "*અને સમાજને સમય આપો.*",
+            APP_URL
+          ].join("\n");
+          shareToWhatsAppWithLogo(msg);
+        });
+        return;
+      }
 
       if (state.tab === "scheme") {
         area.innerHTML = `

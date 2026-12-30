@@ -68,32 +68,43 @@
       background: var(--navy-2);
     }
 
+    #fullCaptureBox {
+      background: linear-gradient(180deg, var(--bg), #0d1a3a);
+    }
+
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 23, 54, 0.95);
+      background: rgba(11, 23, 54, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--gold);
       background: var(--navy-2);
       flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-    .header-right { display: flex; align-items: center; gap: 8px; position: relative; }
+    .brand { min-width: 0; }
+    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); line-height: 1.2; }
+    .brand p { margin: 3px 0 0; font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+    @media (max-width: 480px) {
+      .brand-logo { width: 52px; height: 52px; }
+      .brand h1 { font-size: 1.04rem; }
+      .brand p { font-size: 0.7rem; }
+    }
+
+    .header-right { display: flex; align-items: center; gap: 8px; position: relative; flex-shrink: 0; }
     .badge {
       padding: 5px 10px;
       border-radius: 999px;
@@ -108,16 +119,16 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 1rem;
+      padding: 8px 12px;
+      font-size: 1.05rem;
       cursor: pointer;
     }
     .menu-dropdown {
       display: none;
       position: absolute;
       right: 0;
-      top: 44px;
-      min-width: 245px;
+      top: 46px;
+      min-width: 248px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -141,10 +152,7 @@
     .menu-dropdown button:hover { background: var(--gold-soft); }
 
     .container { max-width: 960px; margin: 0 auto; padding: 14px; }
-    #captureArea {
-      border-radius: 18px;
-      padding: 4px;
-    }
+    #captureArea { border-radius: 18px; padding: 4px; }
     .stats {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -399,84 +407,86 @@
 <body>
   <!-- Splash Logo on App Open -->
   <div id="splashScreen">
-    <img src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" alt="પરિવાર સુરક્ષા કવચ" />
+    <img src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" crossorigin="anonymous" alt="પરિવાર સુરક્ષા કવચ" />
     <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
     <div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ</div>
   </div>
 
-  <header>
-    <div class="brand-wrap">
-      <img class="brand-logo" src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" alt="લોગો" />
-      <div class="brand">
-        <h1>પરિવાર સુરક્ષા કવચ</h1>
-        <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+  <div id="fullCaptureBox">
+    <header>
+      <div class="brand-wrap">
+        <img class="brand-logo" src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" crossorigin="anonymous" alt="લોગો" />
+        <div class="brand">
+          <h1>પરિવાર સુરક્ષા કવચ</h1>
+          <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+        </div>
       </div>
-    </div>
-    <div class="header-right">
-      <span id="authBadge" class="badge">View-Only</span>
-      <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
-      <div id="menuDropdown" class="menu-dropdown">
-        <button id="shareViewPhotoBtn" type="button">📷 આ વ્યૂનો ફોટો શેર / ડાઉનલોડ</button>
-        <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
-        <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
-        <button id="openPinBtn" type="button">Admin PIN Unlock</button>
-        <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
-        <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
-        <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
-        <button id="shareAppBtn" type="button">Share App</button>
-        <button id="installAppBtn" type="button">Install App</button>
-        <button id="logoutBtn" type="button">Logout</button>
+      <div class="header-right" data-html2canvas-ignore="true">
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
+        <div id="menuDropdown" class="menu-dropdown">
+          <div id="authBadge" class="badge" style="margin:10px 14px 6px; display:inline-block;">View-Only</div>
+          <button id="shareViewPhotoBtn" type="button">📷 આ વ્યૂનો ફોટો શેર / ડાઉનલોડ</button>
+          <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
+          <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
+          <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
+          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
+          <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
+          <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
+          <button id="shareAppBtn" type="button">Share App</button>
+          <button id="installAppBtn" type="button">Install App</button>
+          <button id="logoutBtn" type="button">Logout</button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="container">
-    <div id="captureArea">
-      <section class="stats">
-        <div class="stat-card">
-          <div class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div>
-          <div id="statMembers" class="val">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="label">₹300 ફી ભરેલા (1-Time)</div>
-          <div id="statPaid" class="val">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="label">અવસાન કેસ (₹100/7 દ.)</div>
-          <div id="statCases" class="val">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="label">અંદાજિત કલેક્શન</div>
-          <div id="statCollection" class="val">₹0</div>
-        </div>
-      </section>
+    <main class="container">
+      <div id="captureArea">
+        <section class="stats">
+          <div class="stat-card">
+            <div class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div>
+            <div id="statMembers" class="val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">₹300 ફી ભરેલા (1-Time)</div>
+            <div id="statPaid" class="val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">અવસાન કેસ (₹100/7 દ.)</div>
+            <div id="statCases" class="val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">અંદાજિત કલેક્શન</div>
+            <div id="statCollection" class="val">₹0</div>
+          </div>
+        </section>
 
-      <section class="tabs">
-        <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના અને નિયમો</button>
-        <button class="tab-btn" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
-        <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300 ભરેલા</button>
-        <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100 અવસાન લિસ્ટ</button>
-        <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
-        <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
-      </section>
+        <section class="tabs" data-html2canvas-ignore="true">
+          <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના અને નિયમો</button>
+          <button class="tab-btn" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
+          <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300 ભરેલા</button>
+          <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100 અવસાન લિસ્ટ</button>
+          <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
+          <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
+        </section>
 
-      <!-- 0 to 10 Days Active Death Banner -->
-      <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
+        <!-- 0 to 10 Days Active Death Banner -->
+        <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
 
-      <section id="memberToolbar" class="toolbar" style="display:none;">
-        <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
-        <select id="villageFilter">
-          <option value="">બધા ગામ</option>
-        </select>
-        <select id="caseFilter" style="display:none;">
-          <option value="">અવસાન કેસ પસંદ કરો</option>
-        </select>
-        <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ નવો સભ્ય</button>
-      </section>
+        <section id="memberToolbar" class="toolbar" data-html2canvas-ignore="true" style="display:none;">
+          <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
+          <select id="villageFilter">
+            <option value="">બધા ગામ</option>
+          </select>
+          <select id="caseFilter" style="display:none;">
+            <option value="">અવસાન કેસ પસંદ કરો</option>
+          </select>
+          <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ નવો સભ્ય</button>
+        </section>
 
-      <section id="contentArea" class="grid"></section>
-    </div>
-  </main>
+        <section id="contentArea" class="grid"></section>
+      </div>
+    </main>
+  </div>
 
   <!-- Member Modal -->
   <div id="memberModal" class="modal-backdrop">
@@ -593,7 +603,7 @@
 
     const DEFAULT_ADMIN_PIN = "1234";
     const PIN_SESSION_KEY = "psk_pin_unlocked_v1";
-    const AUTO_LOCK_MS = 2 * 60 * 1000; // 2 મિનિટ (1 મિનિટ માટે 1 * 60 * 1000)
+    const AUTO_LOCK_MS = 2 * 60 * 1000;
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
     const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
@@ -719,17 +729,18 @@
 
     async function shareCurrentViewAsPhoto(label = "view") {
       $("menuDropdown")?.classList.remove("open");
-      const target = $("captureArea");
+      const target = $("fullCaptureBox") || $("captureArea");
       if (!target || typeof html2canvas !== "function") {
         showToast("ફોટો જનરેટર લોડ થયું નથી.", true);
         return;
       }
       try {
-        showToast("એપ વ્યૂનો ફોટો તૈયાર થઈ રહ્યો છે...");
+        showToast("હેડર સાથે ફોટો તૈયાર થઈ રહ્યો છે...");
         const canvas = await html2canvas(target, {
           backgroundColor: "#070f24",
           scale: 2,
-          useCORS: true
+          useCORS: true,
+          allowTaint: false
         });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
         if (!blob) return;
@@ -843,7 +854,7 @@
                 <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • અવસાન તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div>
                 ${besnaTxt ? `<div class="pill-warn" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}
               </div>
-              <button class="btn-gold" type="button" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
+              <button class="btn-gold" type="button" data-html2canvas-ignore="true" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
             </div>
           `;
         }).join("")}
@@ -1196,7 +1207,7 @@
             </div>
             <div class="row-actions" style="justify-content:space-between;">
               <div class="pill-ok">એકતા સેવા સંકલ્પ • લક્ષ્ય - ૧૦૦૦ સભ્યો</div>
-              <div class="row-actions" style="margin:0;">
+              <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
                 <button class="btn-photo" type="button" id="photoSchemeBtn">📷 ફોટો શેર</button>
                 <button class="btn-wa" type="button" id="waSchemeBtn">📲 WhatsApp મોકલો</button>
               </div>
@@ -1232,7 +1243,7 @@
           <div class="report-wrap">
             <div class="case-banner">
               <div><strong style="color:var(--gold);">📊 જાહેર હિસાબ / વાર્ષિક રિપોર્ટ</strong><div class="muted">કુલ જમા: ₹${(fee300Total + death100Total).toLocaleString("en-IN")}</div></div>
-              <div class="row-actions" style="margin:0;">
+              <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
                 <button class="btn-photo" type="button" id="photoReportBtn">📷 ફોટો શેર</button>
                 <button class="btn-wa" type="button" id="waAnnualInlineBtn">📲 WhatsApp વાર્ષિક હિસાબ</button>
               </div>
@@ -1251,7 +1262,7 @@
         area.innerHTML = `
           <div class="case-banner">
             <div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong><div class="muted">દરેક કેસમાં 7 દિવસમાં ₹100 જમા • કુલ કેસ: ${state.cases.length}</div></div>
-            <div class="row-actions" style="margin:0;">
+            <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
               <button class="btn-photo" type="button" id="photoCasesBtn">📷 ફોટો શેર</button>
               ${canWrite() ? `<button class="btn-gold" type="button" id="addCaseInlineBtn">+ અવસાન કેસ ઉમેરો</button>` : ""}
             </div>
@@ -1260,7 +1271,7 @@
             const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
             const due = getCaseDeadlineInfo(c.date);
             const besnaTxt = buildBesnaLine(c);
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>${canWrite() ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}</div></div>`;
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>${canWrite() ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}</div></div>`;
           }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
         $("photoCasesBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("cases"));
@@ -1287,7 +1298,7 @@
         area.innerHTML = `
           <div class="case-banner">
             <div><strong style="color:var(--gold);">₹100 લિસ્ટ: ${escapeHtml(activeCase.memberName || "-")}</strong><div class="muted">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)}) • ભરેલા: ${paidList.length} • બાકી: ${unpaidList.length}</div></div>
-            <div class="row-actions" style="margin:0;">
+            <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
               <button class="${state.deathSubFilter === "all" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="all">બધા (${baseMembers.length})</button>
               <button class="${state.deathSubFilter === "paid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="paid">100 ભરેલા (${paidList.length})</button>
               <button class="${state.deathSubFilter === "unpaid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="unpaid">બાકી (${unpaidList.length})</button>
@@ -1298,7 +1309,7 @@
           </div>
           ${shown.length ? shown.map((m) => {
             const isPaid = hasCase100Paid(activeCase.id, m.id);
-            return `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div><div style="margin-top:6px;" class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : `₹100 બાકી (${escapeHtml(due.daysLeftText)})`}</div>${canWrite() && !isPaid ? `<div class="row-actions"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}</div>`;
+            return `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div><div style="margin-top:6px;" class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : `₹100 બાકી (${escapeHtml(due.daysLeftText)})`}</div>${canWrite() && !isPaid ? `<div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}</div>`;
           }).join("") : `<div class="card"><div class="muted">આ લિસ્ટમાં કોઈ સભ્ય નથી.</div></div>`}
         `;
         $("bulkPayVillageBtn")?.addEventListener("click", () => recordVillageBulk100(activeCase, baseMembers));
@@ -1312,8 +1323,8 @@
       if (state.tab === "folders" && !state.selectedVillage && !q) {
         const map = new Map();
         state.members.forEach((m) => { const v = (m.village || "અન્ય").trim(); map.set(v, (map.get(v) || 0) + 1); });
-        const folderBanner = `<div class="case-banner"><div><strong style="color:var(--gold);">📁 ગામ વાઈઝ ફોલ્ડર્સ</strong><div class="muted">કુલ ગામ: ${map.size}</div></div><button class="btn-photo" type="button" id="photoFoldersBtn">📷 ફોટો શેર</button></div>`;
-        area.innerHTML = folderBanner + (map.size ? [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="muted">કુલ સભ્યો: ${count}</div><div class="row-actions"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("") : `<div class="card"><div class="muted">હજુ કોઈ સભ્ય નોંધાયેલો નથી.</div></div>`);
+        const folderBanner = `<div class="case-banner"><div><strong style="color:var(--gold);">📁 ગામ વાઈઝ ફોલ્ડર્સ</strong><div class="muted">કુલ ગામ: ${map.size}</div></div><button class="btn-photo" data-html2canvas-ignore="true" type="button" id="photoFoldersBtn">📷 ફોટો શેર</button></div>`;
+        area.innerHTML = folderBanner + (map.size ? [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="muted">કુલ સભ્યો: ${count}</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("") : `<div class="card"><div class="muted">હજુ કોઈ સભ્ય નોંધાયેલો નથી.</div></div>`);
         $("photoFoldersBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("folders"));
         area.querySelectorAll("[data-open-village]").forEach((btn) => btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openVillage; $("villageFilter").value = state.selectedVillage; renderApp(); }));
         return;
@@ -1321,9 +1332,9 @@
 
       const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
       const banner300 = state.tab === "paid300"
-        ? `<div class="case-banner"><div><strong style="color:var(--gold);">💳 ₹300 એક વખત ફી ભરેલા લિસ્ટ</strong><div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div></div><div class="row-actions" style="margin:0;"><button class="btn-photo" type="button" id="photoSend300Btn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button></div></div>`
+        ? `<div class="case-banner"><div><strong style="color:var(--gold);">💳 ₹300 એક વખત ફી ભરેલા લિસ્ટ</strong><div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div></div><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="btn-photo" type="button" id="photoSend300Btn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button></div></div>`
         : "";
-      area.innerHTML = banner300 + (filtered.length ? filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div>${(m.address || "").trim() ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(m.address.trim())}</div>` : ""}<div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ફી ભરેલ (1-Time)" : "₹300 ફી બાકી (1-Time)"}</div>${canWrite() ? `<div class="row-actions">${!m.feePaid ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300 જમા</button>` : ""}<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button><button class="btn-outline" type="button" data-del="${m.id}">Delete</button></div>` : ""}</div>`).join("") : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
+      area.innerHTML = banner300 + (filtered.length ? filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div>${(m.address || "").trim() ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(m.address.trim())}</div>` : ""}<div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ફી ભરેલ (1-Time)" : "₹300 ફી બાકી (1-Time)"}</div>${canWrite() ? `<div class="row-actions" data-html2canvas-ignore="true">${!m.feePaid ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300 જમા</button>` : ""}<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button><button class="btn-outline" type="button" data-del="${m.id}">Delete</button></div>` : ""}</div>`).join("") : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
       $("photoSend300Btn")?.addEventListener("click", () => shareCurrentViewAsPhoto("paid300"));
       $("waSend300Btn")?.addEventListener("click", () => send300ListWhatsApp(filtered));
       area.querySelectorAll("[data-pay300]").forEach((btn) => btn.addEventListener("click", () => { const item = state.members.find((x) => x.id === btn.dataset.pay300); if (item) recordFee300(item); }));
@@ -1332,7 +1343,15 @@
     }
     window.renderApp = renderApp;
 
-    $("menuBtn").addEventListener("click", () => $("menuDropdown").classList.toggle("open"));
+    $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
+    document.addEventListener("click", (e) => {
+      const drop = $("menuDropdown");
+      const btn = $("menuBtn");
+      if (!drop || !btn) return;
+      if (!drop.contains(e.target) && !btn.contains(e.target)) {
+        drop.classList.remove("open");
+      }
+    });
     $("shareViewPhotoBtn").addEventListener("click", () => shareCurrentViewAsPhoto("menu"));
     $("openRulesBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); switchTab("scheme"); });
     $("gmailLoginBtn").addEventListener("click", handleGoogleLogin);

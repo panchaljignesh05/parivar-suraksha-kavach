@@ -41,6 +41,33 @@
       min-height: 100vh;
       padding-bottom: 84px;
     }
+
+    /* Splash Screen Logo */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top, #132554, #070f24 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 0.35s ease;
+    }
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    #splashScreen img {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      background: var(--navy-2);
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -53,6 +80,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: var(--navy-2);
+      flex-shrink: 0;
     }
     .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
     .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
@@ -360,10 +397,20 @@
   </style>
 </head>
 <body>
+  <!-- Splash Logo on App Open -->
+  <div id="splashScreen">
+    <img src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" alt="પરિવાર સુરક્ષા કવચ" />
+    <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
+    <div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ</div>
+  </div>
+
   <header>
-    <div class="brand">
-      <h1>પરિવાર સુરક્ષા કવચ</h1>
-      <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+    <div class="brand-wrap">
+      <img class="brand-logo" src="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" alt="લોગો" />
+      <div class="brand">
+        <h1>પરિવાર સુરક્ષા કવચ</h1>
+        <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+      </div>
     </div>
     <div class="header-right">
       <span id="authBadge" class="badge">View-Only</span>
@@ -1377,6 +1424,15 @@
       }
       updateAuthUI();
       renderApp();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const splash = $("splashScreen");
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 400);
+      }, 1300);
     });
 
     loadAdminPin();

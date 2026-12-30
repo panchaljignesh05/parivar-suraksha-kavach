@@ -86,11 +86,6 @@
       align-items: center;
       gap: 14px;
     }
-    header.capturing {
-      position: static;
-      backdrop-filter: none;
-      background: #0b1736;
-    }
     .brand-wrap { display: flex; align-items: center; gap: 15px; min-width: 0; flex: 1; }
     .brand-logo {
       width: 74px;
@@ -644,6 +639,7 @@
 
     let deferredInstallPrompt = null;
     let pinAutoLockTimer = null;
+    let cachedLogoDataUrl = "";
 
     const state = {
       tab: "scheme",
@@ -756,12 +752,11 @@
       }
     }
 
-    async function inlineLogoToDataUrl() {
-      const logoEl = $("headerBrandLogo");
-      if (!logoEl || !logoEl.src || logoEl.src.startsWith("data:")) return;
+    async function getLogoDataUrl() {
+      if (cachedLogoDataUrl) return cachedLogoDataUrl;
       try {
         const resp = await fetch("./icon-512.png", { cache: "no-store" });
-        if (!resp.ok) return;
+        if (!resp.ok) return "";
         const blob = await resp.blob();
         const dataUrl = await new Promise((res) => {
           const reader = new FileReader();
@@ -769,9 +764,11 @@
           reader.readAsDataURL(blob);
         });
         if (typeof dataUrl === "string" && dataUrl.startsWith("data:")) {
-          logoEl.src = dataUrl;
+          cachedLogoDataUrl = dataUrl;
+          return dataUrl;
         }
       } catch (_) {}
+      return "";
     }
 
     function canvasToPngBlob(canvas) {
@@ -799,43 +796,66 @@
     async function shareCurrentViewAsPhoto(label = "view") {
       $("menuDropdown")?.classList.remove("open");
       const header = $("mainHeader");
-      const fullBox = $("fullCaptureBox");
-      const fallbackArea = $("captureArea");
-      const target = fullBox || fallbackArea;
-      if (!target || typeof html2canvas !== "function") {
+      const captureArea = $("captureArea");
+      if (!header || !captureArea || typeof html2canvas !== "function") {
         showToast("ફોટો જનરેટર લોડ થયું નથી.", true);
         return;
       }
+
+      let stage = null;
       try {
         showToast("હેડર સાથે ફોટો તૈયાર થઈ રહ્યો છે...");
-        await inlineLogoToDataUrl();
-        header?.classList.add("capturing");
+        const logoDataUrl = await getLogoDataUrl();
 
-        const scale = window.innerWidth > 900 ? 1.5 : 1;
-        let canvas = null;
-        try {
-          canvas = await html2canvas(target, {
-            backgroundColor: "#070f24",
-            scale,
-            useCORS: true,
-            allowTaint: true,
-            logging: false
-          });
-        } catch (_) {
-          if (fallbackArea && fallbackArea !== target) {
-            canvas = await html2canvas(fallbackArea, {
-              backgroundColor: "#070f24",
-              scale: 1,
-              useCORS: true,
-              allowTaint: true,
-              logging: false
-            });
-          }
-        }
-        if (!canvas) {
-          showToast("કેનવાસ બની શક્યું નહીં.", true);
-          return;
-        }
+        // Offscreen clean clone (sticky header ક્યારેય વચ્ચે ન આવે)
+        stage = document.createElement("div");
+        stage.id = "photoExportStage";
+        stage.style.cssText = [
+          "position:fixed",
+          "left:-99999px",
+          "top:0",
+          `width:${Math.min(document.documentElement.clientWidth || 390, 960)}px`,
+          "background:linear-gradient(180deg,#070f24,#0d1a3a)",
+          "color:#f8fafc",
+          "z-index:-1",
+          "pointer-events:none"
+        ].join(";");
+
+        const headerClone = header.cloneNode(true);
+        headerClone.style.cssText = [
+          "position:static",
+          "backdrop-filter:none",
+          "background:#0b1736",
+          "border-bottom:1px solid rgba(212,175,55,0.32)",
+          "padding:16px 18px",
+          "display:flex",
+          "align-items:center",
+          "gap:14px"
+        ].join(";");
+        headerClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+        const logoClone = headerClone.querySelector("img");
+        if (logoClone && logoDataUrl) logoClone.src = logoDataUrl;
+
+        const mainClone = document.createElement("div");
+        mainClone.style.cssText = "padding:12px 14px;";
+        const areaClone = captureArea.cloneNode(true);
+        areaClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+        mainClone.appendChild(areaClone);
+
+        stage.appendChild(headerClone);
+        stage.appendChild(mainClone);
+        document.body.appendChild(stage);
+
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const scale = window.innerWidth > 900 ? 1.5 : 1.25;
+        const canvas = await html2canvas(stage, {
+          backgroundColor: "#070f24",
+          scale,
+          useCORS: true,
+          allowTaint: true,
+          logging: false
+        });
 
         const blob = await canvasToPngBlob(canvas);
         if (!blob) {
@@ -870,7 +890,7 @@
           showToast("ફોટો ભૂલ: " + (err?.name || "") + " " + (err?.message || "ફરી પ્રયાસ કરો"), true);
         }
       } finally {
-        header?.classList.remove("capturing");
+        stage?.remove();
       }
     }
 

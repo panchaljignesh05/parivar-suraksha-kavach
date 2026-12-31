@@ -249,6 +249,26 @@
     .toolbar .field-input { flex: 1 1 200px; }
     .toolbar select { flex: 0 1 190px; }
 
+    .date-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .date-row .field-input {
+      flex: 1;
+    }
+    .date-picker-mini {
+      width: 46px;
+      height: 42px;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
     .btn-gold {
       background: var(--gold);
       color: #0b1736;
@@ -406,7 +426,7 @@
       display: grid;
       gap: 8px;
     }
-    .field-label { font-size: 0.8rem; color: var(--muted); margin-bottom: -6px; }
+    .field-label { font-size: 0.8rem; color: var(--muted); margin-bottom: -4px; }
 
     .toast {
       position: fixed;
@@ -547,14 +567,24 @@
       <h3>અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)</h3>
       <input id="cName" class="field-input" type="text" placeholder="સ્વ. સભ્યનું નામ" />
       <input id="cVillage" class="field-input" type="text" placeholder="ગામ" />
-      <div class="field-label">અવસાનની તારીખ</div>
-      <input id="cDate" class="field-input" type="date" />
+
+      <div class="field-label">અવસાનની તારીખ (DD-MM-YYYY)</div>
+      <div class="date-row">
+        <input id="cDateText" class="field-input" type="text" inputmode="numeric" placeholder="DD-MM-YYYY (દા.ત. 28-12-2026)" />
+        <input id="cDate" class="date-picker-mini" type="date" aria-label="અવસાન કેલેન્ડર" />
+      </div>
+
       <div class="box-panel">
         <strong style="color:var(--gold); font-size:0.9rem;">🕯️ બેસણા / પ્રાર્થનાસભાની વિગત (વૈકલ્પિક)</strong>
-        <input id="cBesnaDate" class="field-input" type="date" />
+        <div class="field-label">બેસણાની તારીખ (DD-MM-YYYY)</div>
+        <div class="date-row">
+          <input id="cBesnaDateText" class="field-input" type="text" inputmode="numeric" placeholder="DD-MM-YYYY (દા.ત. 05-01-2027)" />
+          <input id="cBesnaDate" class="date-picker-mini" type="date" aria-label="બેસણા કેલેન્ડર" />
+        </div>
         <input id="cBesnaTime" class="field-input" type="text" placeholder="સમય (દા.ત. સાંજે 4:00 થી 6:00)" />
         <input id="cBesnaAddress" class="field-input" type="text" placeholder="બેસણાનું સરનામું / સ્થળ" />
       </div>
+
       <input id="cNote" class="field-input" type="text" placeholder="નોંધ / વિગત" />
       <div class="modal-footer">
         <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
@@ -662,6 +692,52 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function isoToDmy(iso) {
+      if (!iso) return "";
+      const m = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(iso).trim();
+      return `${m[3]}-${m[2]}-${m[1]}`;
+    }
+
+    function dmyToIso(dmy) {
+      const s = String(dmy || "").trim();
+      if (!s) return "";
+      const m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (!m) return null;
+      const dd = m[1].padStart(2, "0");
+      const mm = m[2].padStart(2, "0");
+      const yyyy = m[3];
+      const iso = `${yyyy}-${mm}-${dd}`;
+      const dt = new Date(`${iso}T00:00:00`);
+      if (Number.isNaN(dt.getTime())) return null;
+      const check = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      return check === iso ? iso : null;
+    }
+
+    function bindDatePair(textId, pickerId) {
+      const txt = $(textId);
+      const pic = $(pickerId);
+      if (!txt || !pic) return;
+      pic.addEventListener("change", () => {
+        txt.value = isoToDmy(pic.value);
+      });
+      txt.addEventListener("blur", () => {
+        const raw = txt.value.trim();
+        if (!raw) {
+          pic.value = "";
+          return;
+        }
+        const iso = dmyToIso(raw);
+        if (iso) {
+          pic.value = iso;
+          txt.value = isoToDmy(iso);
+        }
+      });
+    }
+
+    bindDatePair("cDateText", "cDate");
+    bindDatePair("cBesnaDateText", "cBesnaDate");
 
     function setPinSession(email, unlocked) {
       if (unlocked && email) {
@@ -1207,8 +1283,15 @@
         : "અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)";
       $("cName").value = caseObj?.memberName || "";
       $("cVillage").value = caseObj?.village || state.selectedVillage || "";
-      $("cDate").value = caseObj?.date || new Date().toISOString().slice(0, 10);
-      $("cBesnaDate").value = caseObj?.besnaDate || "";
+
+      const caseIso = caseObj?.date || new Date().toISOString().slice(0, 10);
+      $("cDate").value = caseIso;
+      $("cDateText").value = isoToDmy(caseIso);
+
+      const besnaIso = caseObj?.besnaDate || "";
+      $("cBesnaDate").value = besnaIso;
+      $("cBesnaDateText").value = isoToDmy(besnaIso);
+
       $("cBesnaTime").value = caseObj?.besnaTime || "";
       $("cBesnaAddress").value = caseObj?.besnaAddress || "";
       $("cNote").value = caseObj?.note || "";
@@ -1588,11 +1671,24 @@
 
     $("saveCaseBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+
+      const dateTextRaw = ($("cDateText").value || "").trim();
+      const dateIso = dateTextRaw ? dmyToIso(dateTextRaw) : ($("cDate").value || "").trim();
+      if (dateIso === null || !dateIso) {
+        return showToast("અવસાનની તારીખ DD-MM-YYYY માં સાચી લખો.", true);
+      }
+
+      const besnaTextRaw = ($("cBesnaDateText").value || "").trim();
+      const besnaIso = besnaTextRaw ? dmyToIso(besnaTextRaw) : ($("cBesnaDate").value || "").trim();
+      if (besnaIso === null) {
+        return showToast("બેસણાની તારીખ DD-MM-YYYY માં સાચી લખો.", true);
+      }
+
       const payload = {
         memberName: ($("cName").value || "").trim(),
         village: ($("cVillage").value || "").trim(),
-        date: ($("cDate").value || "").trim(),
-        besnaDate: ($("cBesnaDate").value || "").trim(),
+        date: dateIso,
+        besnaDate: besnaIso || "",
         besnaTime: ($("cBesnaTime").value || "").trim(),
         besnaAddress: ($("cBesnaAddress").value || "").trim(),
         note: ($("cNote").value || "").trim()

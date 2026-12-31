@@ -131,7 +131,7 @@
       position: absolute;
       right: 0;
       top: 52px;
-      min-width: 248px;
+      min-width: 256px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -309,15 +309,6 @@
       cursor: pointer;
       font-size: 0.86rem;
     }
-    .btn-danger {
-      background: transparent;
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.65);
-      border-radius: 10px;
-      padding: 7px 11px;
-      cursor: pointer;
-      font-size: 0.82rem;
-    }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
     .card {
@@ -483,6 +474,7 @@
           <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
           <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
           <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
+          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 ટકા સેટિંગ</button>
           <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
           <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
           <button id="shareAppBtn" type="button">Share App</button>
@@ -619,6 +611,24 @@
     </div>
   </div>
 
+  <!-- Split Percentage Modal -->
+  <div id="splitModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>રકમ વિભાજન ટકા સેટિંગ</h3>
+      <div class="muted">હાલનો નિયમ 20% / 5% / 75% છે. કુલ સરવાળો 100% રહેવો જોઈએ.</div>
+      <div class="field-label">રિઝર્વ ફંડ %</div>
+      <input id="sReservePct" class="field-input" type="number" min="0" max="100" placeholder="20" />
+      <div class="field-label">વહીવટી ખર્ચ %</div>
+      <input id="sExpensePct" class="field-input" type="number" min="0" max="100" placeholder="5" />
+      <div class="field-label">પરિવારને સહાય %</div>
+      <input id="sFamilyPct" class="field-input" type="number" min="0" max="100" placeholder="75" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button id="saveSplitBtn" class="btn-gold" type="button">સાચવો</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
@@ -715,6 +725,7 @@
       adminRole: "none",
       adminVillage: "",
       adminPin: DEFAULT_ADMIN_PIN,
+      fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
       pinUnlocked: false,
       editingMemberId: null,
       editingCaseId: null
@@ -839,6 +850,30 @@
       } catch {
         state.adminPin = DEFAULT_ADMIN_PIN;
       }
+    }
+
+    async function loadFundSplit() {
+      try {
+        const snap = await getDoc(doc(db, "config", "fundSplit"));
+        if (snap.exists()) {
+          const d = snap.data();
+          const r = Number(d.reservePct ?? 20);
+          const e = Number(d.expensePct ?? 5);
+          const f = Number(d.familyPct ?? 75);
+          if ([r, e, f].every((n) => !Number.isNaN(n) && n >= 0 && n <= 100) && r + e + f === 100) {
+            state.fundSplit = { reservePct: r, expensePct: e, familyPct: f };
+          }
+        }
+      } catch (_) {}
+    }
+
+    function calcCaseSplit(totalAmount) {
+      const total = Number(totalAmount) || 0;
+      const { reservePct, expensePct, familyPct } = state.fundSplit;
+      const reserve = Math.round(total * (reservePct / 100));
+      const expense = Math.round(total * (expensePct / 100));
+      const family = Math.max(0, total - reserve - expense);
+      return { total, reserve, expense, family, reservePct, expensePct, familyPct };
     }
 
     async function getLogoDataUrl() {
@@ -1087,6 +1122,8 @@
     }
 
     function buildSchemeShareText() {
+      const { reservePct, expensePct, familyPct } = state.fundSplit;
+      const sample = calcCaseSplit(100000);
       return [
         "*શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ*",
         "ના સથવારે *પરિવાર સુરક્ષા કવચ*",
@@ -1095,10 +1132,10 @@
         "",
         "*એક અવસાન વખતે સહાય (૧૦૦૦ સભ્ય હોય તો):*",
         "• કુલ ભેગું થશે (૧૦૦૦ x ૧૦૦): ₹૧,૦૦,૦૦૦/-",
-        "• રિઝર્વ ફંડ (૨૦% ભવિષ્ય માટે): ₹૨૦,૦૦૦/-",
-        "• ખર્ચ (૫% વહીવટી ખર્ચ): ₹૫,૦૦૦/-",
-        "• પરિવારને સહાય (૭૫%): *₹૭૫,૦૦૦/-*",
-        "👉 પરિવારને પ્રાર્થનાસભાના દિવસે *₹૭૫,૦૦૦/- તાત્કાલિક સહાય* મળશે.",
+        `• રિઝર્વ ફંડ (${reservePct}% ભવિષ્ય માટે): ₹${sample.reserve.toLocaleString("en-IN")}/-`,
+        `• ખર્ચ (${expensePct}% વહીવટી ખર્ચ): ₹${sample.expense.toLocaleString("en-IN")}/-`,
+        `• પરિવારને સહાય (${familyPct}%): *₹${sample.family.toLocaleString("en-IN")}/-*`,
+        `👉 પરિવારને પ્રાર્થનાસભાના દિવસે *₹${sample.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય* મળશે.`,
         "",
         "*નિયમો:*",
         "૧. દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.",
@@ -1179,10 +1216,11 @@
       }
       const addBtn = $("addMemberBtn");
       if (addBtn) addBtn.disabled = !canWrite();
+      const isSuper = Boolean(state.user && state.isFirestoreAdmin && state.adminRole === "superadmin");
       const changePinBtn = $("openChangePinBtn");
-      if (changePinBtn) {
-        changePinBtn.style.display = (state.user && state.isFirestoreAdmin && state.adminRole === "superadmin") ? "" : "none";
-      }
+      if (changePinBtn) changePinBtn.style.display = isSuper ? "" : "none";
+      const splitBtn = $("openSplitModalBtn");
+      if (splitBtn) splitBtn.style.display = isSuper ? "" : "none";
     }
 
     async function loadAdminRole(user) {
@@ -1287,6 +1325,17 @@
       } catch (err) {
         showToast(`PIN Save ભૂલ: ${err?.code || err?.message}`, true);
       }
+    }
+
+    function openSplitModal() {
+      $("menuDropdown")?.classList.remove("open");
+      if (!state.user || !state.isFirestoreAdmin || state.adminRole !== "superadmin") {
+        return showToast("માત્ર Super Admin જ ટકા બદલી શકે.", true);
+      }
+      $("sReservePct").value = String(state.fundSplit.reservePct);
+      $("sExpensePct").value = String(state.fundSplit.expensePct);
+      $("sFamilyPct").value = String(state.fundSplit.familyPct);
+      $("splitModal").classList.add("open");
     }
 
     function openMemberModal(member = null) {
@@ -1505,6 +1554,7 @@
       }
 
       if (state.tab === "scheme") {
+        const s = calcCaseSplit(100000);
         area.innerHTML = `
           <div class="scheme-card">
             <div class="scheme-top">
@@ -1515,11 +1565,11 @@
             <div class="scheme-highlight">૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે</div>
             <div class="calc-grid">
               <div class="calc-item"><div class="k">કુલ ભેગું થશે (૧૦૦૦ × ૧૦૦)</div><div class="v">₹૧,૦૦,૦૦૦/-</div></div>
-              <div class="calc-item"><div class="k">રિઝર્વ ફંડ (૨૦% ભવિષ્ય માટે)</div><div class="v">₹૨૦,૦૦૦/-</div></div>
-              <div class="calc-item"><div class="k">ખર્ચ (૫% વહીવટી ખર્ચ)</div><div class="v">₹૫,૦૦૦/-</div></div>
-              <div class="calc-item"><div class="k">પરિવારને સહાય (૭૫%)</div><div class="v">₹૭૫,૦૦૦/-</div></div>
+              <div class="calc-item"><div class="k">રિઝર્વ ફંડ (${s.reservePct}% ભવિષ્ય માટે)</div><div class="v">₹${s.reserve.toLocaleString("en-IN")}/-</div></div>
+              <div class="calc-item"><div class="k">ખર્ચ (${s.expensePct}% વહીવટી ખર્ચ)</div><div class="v">₹${s.expense.toLocaleString("en-IN")}/-</div></div>
+              <div class="calc-item"><div class="k">પરિવારને સહાય (${s.familyPct}%)</div><div class="v">₹${s.family.toLocaleString("en-IN")}/-</div></div>
             </div>
-            <div class="scheme-footer-banner">પરિવારને પ્રાર્થનાસભાના દિવસે ₹૭૫,૦૦૦/- તાત્કાલિક સહાય મળશે</div>
+            <div class="scheme-footer-banner">પરિવારને પ્રાર્થનાસભાના દિવસે ₹${s.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય મળશે</div>
             <div class="box-panel">
               <strong style="color:var(--gold);">📋 નિયમો:</strong>
               <ol class="rules-list">
@@ -1559,16 +1609,23 @@
 
         const caseRows = state.cases.map((c, i) => {
           const due = getCaseDeadlineInfo(c.date);
-          const paidCnt = deathPayments.filter((p) => p.caseId === c.id).length;
-          return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td><td>${escapeHtml(formatDateDMY(c.date))}</td><td>${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</td><td>${paidCnt} ઘર (₹${paidCnt * 100})</td></tr>`;
+          const cPays = deathPayments.filter((p) => p.caseId === c.id);
+          const cTotal = cPays.reduce((s, p) => s + (Number(p.amount) || 100), 0);
+          const sp = calcCaseSplit(cTotal);
+          return `<tr>
+            <td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td>
+            <td>${escapeHtml(formatDateDMY(c.date))}</td>
+            <td>${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</td>
+            <td>${cPays.length} (₹${cTotal}) • ${sp.reservePct}%: ₹${sp.reserve} | ${sp.expensePct}%: ₹${sp.expense} | ${sp.familyPct}%: <strong>₹${sp.family}</strong></td>
+          </tr>`;
         }).join("");
 
         const paymentRows = state.payments.map((p, i) => {
           const pType = p.type === "fee300" ? "₹300 ફી" : (p.isGuest ? "₹100 બિન-સભ્ય" : "₹100 અવસાન");
           return `<tr>
-            <td>#${i + 1} ${escapeHtml(p.memberName || "-")} (${escapeHtml(p.village || "-")}) • ${escapeHtml(pType)}</td>
+            <td>#${i + 1} ${escapeHtml(p.memberName || "-")} (${escapeHtml(p.village || "-")}) • ${pType}</td>
             <td>₹${Number(p.amount) || 0}</td>
-            <td>${canWrite() ? `<button class="btn-danger" type="button" data-del-pay="${p.id}">Delete</button>` : "PIN લોક"}</td>
+            <td>${canWrite() ? `<button class="btn-outline" type="button" data-del-pay="${p.id}" style="color:#ef4444; border-color:#ef4444;">Delete</button>` : "PIN લોક"}</td>
           </tr>`;
         }).join("");
 
@@ -1582,7 +1639,7 @@
               </div>
             </div>
             <div class="table-box"><table><thead><tr><th>ગામ</th><th>કુલ ઘર</th><th>₹300 (1-Time)</th><th>₹100 અવસાન</th><th>કુલ જમા</th></tr></thead><tbody>${villageRows || `<tr><td colspan="5">કોઈ ડેટા નથી.</td></tr>`}</tbody></table></div>
-            <div class="table-box"><table><thead><tr><th>અવસાન કેસ</th><th>તારીખ</th><th>7-દિવસ મુદત</th><th>₹100 કલેક્શન</th></tr></thead><tbody>${caseRows || `<tr><td colspan="4">કોઈ અવસાન કેસ નથી.</td></tr>`}</tbody></table></div>
+            <div class="table-box"><table><thead><tr><th>અવસાન કેસ</th><th>તારીખ</th><th>7-દિવસ મુદત</th><th>₹100 કલેક્શન & ${state.fundSplit.reservePct}/${state.fundSplit.expensePct}/${state.fundSplit.familyPct}%</th></tr></thead><tbody>${caseRows || `<tr><td colspan="4">કોઈ અવસાન કેસ નથી.</td></tr>`}</tbody></table></div>
             <div class="table-box"><table><thead><tr><th>પેમેન્ટ એન્ટ્રી</th><th>રકમ</th><th>ક્રિયા</th></tr></thead><tbody>${paymentRows || `<tr><td colspan="3">કોઈ પેમેન્ટ નથી.</td></tr>`}</tbody></table></div>
           </div>
         `;
@@ -1606,17 +1663,52 @@
         const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""} ${c.besnaAddress || ""}`.toLowerCase().includes(q)));
         area.innerHTML = `
           <div class="case-banner">
-            <div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર</strong><div class="muted">દરેક કેસમાં 7 દિવસમાં ₹100 જમા • કુલ કેસ: ${state.cases.length}</div></div>
+            <div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર (કાયમી રેકોર્ડ)</strong><div class="muted">નિયમ: ${state.fundSplit.reservePct}% રિઝર્વ • ${state.fundSplit.expensePct}% ખર્ચ • ${state.fundSplit.familyPct}% સહાય • કુલ કેસ: ${state.cases.length}</div></div>
             <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
               <button class="btn-photo" type="button" id="photoCasesBtn">📷 ફોટો શેર</button>
               ${canWrite() ? `<button class="btn-gold" type="button" id="addCaseInlineBtn">+ અવસાન કેસ ઉમેરો</button>` : ""}
             </div>
           </div>
           ${list.length ? list.map((c, idx) => {
-            const paidCount = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
+            const cPays = state.payments.filter((p) => p.type === "death" && p.caseId === c.id);
+            const paidCount = cPays.length;
+            const guestCount = cPays.filter((p) => p.isGuest).length;
+            const memberCount = paidCount - guestCount;
+            const totalCollected = cPays.reduce((s, p) => s + (Number(p.amount) || 100), 0);
+            const sp = calcCaseSplit(totalCollected);
             const due = getCaseDeadlineInfo(c.date);
             const besnaTxt = buildBesnaLine(c);
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div><div class="pill-ok" style="margin-top:6px;">₹100 ભરેલા ઘર: ${paidCount} (₹${paidCount * 100})</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>${canWrite() ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}</div></div>`;
+            const donorNamesHtml = cPays.length
+              ? cPays.map((p, i) => `${i + 1}. ${escapeHtml(p.memberName || "-")}${p.isGuest ? " (બિન-સભ્ય)" : ""}`).join("<br>")
+              : "હજુ કોઈ ₹100 નોંધાયેલા નથી.";
+
+            return `
+              <div class="card">
+                <h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3>
+                <div class="muted">ગામ: ${escapeHtml(c.village || "-")} • તારીખ: ${escapeHtml(formatDateDMY(c.date))}</div>
+                <div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>
+                ${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}
+                <div class="muted" style="margin-top:4px;">નોંધ: ${escapeHtml(c.note || "-")}</div>
+                <div class="box-panel" style="margin-top:8px;">
+                  <div style="font-size:0.86rem; color:var(--gold); font-weight:700;">
+                    કુલ જમા: ₹${sp.total.toLocaleString("en-IN")} (${memberCount} સભ્ય + ${guestCount} બિન-સભ્ય)
+                  </div>
+                  <div class="muted" style="font-size:0.84rem;">
+                    • રિઝર્વ (${sp.reservePct}%): <strong>₹${sp.reserve.toLocaleString("en-IN")}</strong><br>
+                    • ખર્ચ (${sp.expensePct}%): <strong>₹${sp.expense.toLocaleString("en-IN")}</strong><br>
+                    • પરિવારને સહાય (${sp.familyPct}%): <strong style="color:var(--ok);">₹${sp.family.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <details style="margin-top:2px;">
+                    <summary class="muted" style="cursor:pointer; color:var(--gold);">કાયમી ફાળા લિસ્ટ જુઓ (${paidCount})</summary>
+                    <div class="muted" style="margin-top:6px; font-size:0.83rem;">${donorNamesHtml}</div>
+                  </details>
+                </div>
+                <div class="row-actions" data-html2canvas-ignore="true">
+                  <button class="btn-gold" type="button" data-open-case-list="${c.id}">₹100 લિસ્ટ ખોલો</button>
+                  ${canWrite() ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}
+                </div>
+              </div>
+            `;
           }).join("") : `<div class="card"><div class="muted">કોઈ અવસાન કેસ નોંધાયેલો નથી.</div></div>`}
         `;
         $("photoCasesBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("cases"));
@@ -1680,7 +1772,7 @@
 
       const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
       const banner300 = state.tab === "paid300"
-        ? `<div class="case-banner"><div><strong style="color:var(--gold);">💳 ₹300 એક વખત ફી ભરેલા લિસ્ટ</strong><div class="muted">કુલ: ${filtered.length} સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div></div><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="btn-photo" type="button" id="photoSend300Btn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button></div></div>`
+        ? `<div class="case-banner"><div><strong style="color:var(--gold);">💳 ₹300 એક વખત ફી ભરેલા લિસ્ટ</strong><div class="muted">કુલ: ${filtered.length} / 1000 સભ્યો • કુલ રકમ: ₹${(filtered.length * 300).toLocaleString("en-IN")}</div></div><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="btn-photo" type="button" id="photoSend300Btn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waSend300Btn">📲 WhatsApp લિસ્ટ</button></div></div>`
         : "";
       area.innerHTML = banner300 + (filtered.length ? filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ/શહેર: ${escapeHtml([m.village, m.city].filter(Boolean).join(" • ") || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div>${(m.address || "").trim() ? `<div class="muted" style="margin-top:4px;">સરનામું: ${escapeHtml(m.address.trim())}</div>` : ""}<div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ફી ભરેલ (1-Time)" : "₹300 ફી બાકી (1-Time)"}</div>${canWrite() ? `<div class="row-actions" data-html2canvas-ignore="true">${!m.feePaid ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300 જમા</button>` : ""}<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button><button class="btn-outline" type="button" data-del="${m.id}">Delete</button></div>` : ""}</div>`).join("") : `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`);
       $("photoSend300Btn")?.addEventListener("click", () => shareCurrentViewAsPhoto("paid300"));
@@ -1708,6 +1800,7 @@
     $("verifyPinBtn").addEventListener("click", verifyPin);
     $("openChangePinBtn").addEventListener("click", openChangePinModal);
     $("saveNewPinBtn").addEventListener("click", handleChangePin);
+    $("openSplitModalBtn").addEventListener("click", openSplitModal);
     $("openCaseModalBtn").addEventListener("click", () => openCaseModal(null));
     $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); shareToWhatsAppWithLogo(buildAnnualReportText()); });
     $("shareAppBtn").addEventListener("click", handleShareApp);
@@ -1717,6 +1810,36 @@
     $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
     $("caseFilter").addEventListener("change", (e) => { state.selectedCaseId = e.target.value; renderApp(); });
     document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    $("saveSplitBtn").addEventListener("click", async () => {
+      if (!state.user || !state.isFirestoreAdmin || state.adminRole !== "superadmin") {
+        return showToast("માત્ર Super Admin જ ટકા બદલી શકે.", true);
+      }
+      const r = Number($("sReservePct").value);
+      const e = Number($("sExpensePct").value);
+      const f = Number($("sFamilyPct").value);
+      if ([r, e, f].some((n) => Number.isNaN(n) || n < 0 || n > 100)) {
+        return showToast("0 થી 100 વચ્ચે સાચા આંકડા લખો.", true);
+      }
+      if (r + e + f !== 100) {
+        return showToast("રિઝર્વ + ખર્ચ + સહાય નો સરવાળો 100% હોવો જોઈએ.", true);
+      }
+      try {
+        await setDoc(doc(db, "config", "fundSplit"), {
+          reservePct: r,
+          expensePct: e,
+          familyPct: f,
+          updatedBy: state.user.email || "",
+          updatedAt: serverTimestamp()
+        });
+        state.fundSplit = { reservePct: r, expensePct: e, familyPct: f };
+        closeModals();
+        renderApp();
+        showToast(`નવા ટકા સાચવાયા: ${r}% / ${e}% / ${f}%`);
+      } catch (err) {
+        showToast(`Split Save ભૂલ: ${err?.code || err?.message}`, true);
+      }
+    });
 
     $("saveMemberBtn").addEventListener("click", async () => {
       if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
@@ -1867,8 +1990,7 @@
         setPinSession(null, false);
         await loadAdminRole(null);
       } else {
-        await loadAdminPin();
-        await loadAdminRole(state.user);
+        await Promise.all([loadAdminPin(), loadFundSplit(), loadAdminRole(state.user)]);
         state.pinUnlocked = Boolean(state.isFirestoreAdmin && hasValidPinSession(state.user.email));
         if (state.pinUnlocked) {
           resetPinAutoLockTimer();
@@ -1887,7 +2009,7 @@
       }, 1300);
     });
 
-    loadAdminPin();
+    Promise.all([loadAdminPin(), loadFundSplit()]);
     startRealtimeListeners();
     updateAuthUI();
     renderApp();

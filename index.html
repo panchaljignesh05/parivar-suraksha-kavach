@@ -461,6 +461,7 @@
       <input id="mCity" class="field-input" type="text" placeholder="શહેર" />
       <input id="mAddress" class="field-input" type="text" placeholder="સરનામું" />
       <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
+      <input id="mEmail" class="field-input" type="email" placeholder="Gmail ID (વૈકલ્પિક - દા.ત. name@gmail.com)" />
       <div class="box-panel">
         <label class="check-row"><input id="mFeePaid" type="checkbox" /><span>₹300 સભ્ય ફી ભરેલી છે (ફક્ત એક જ વખત)</span></label>
         <select id="mDepositAction">
@@ -536,25 +537,20 @@
     </div>
   </div>
 
-  <!-- Manage Admins & 1-Click Permissions Modal (Super Admin Only) -->
+  <!-- Manage Admins & 1-Click Permissions Modal (Super Admin Only, Gmail Only) -->
   <div id="manageAdminsModal" class="modal-backdrop">
     <div class="modal">
       <h3>👥 એડમિન અને પરમિશન મેનેજ કરો</h3>
-      <div class="muted">Gmail ID અથવા 10-અંકનો મોબાઈલ નંબર નાખીને ગામ એડમિન બનાવો. નીચે 1-click ON/OFF સ્વિચથી પરમિશન નિયંત્રિત કરો.</div>
-
-      <select id="admAuthMode" class="field-input">
-        <option value="email">Gmail ID થી પરમિશન</option>
-        <option value="phone">મોબાઈલ નંબરથી પરમિશન (સભ્ય લિસ્ટમાંથી)</option>
-      </select>
+      <div class="muted">Gmail ID નાખીને ગામ એડમિન બનાવો (સભ્યના રેકોર્ડમાં Gmail સેવ હોય તો "સભ્ય લો" થી ભરી શકાય). નીચે 1-click ON/OFF સ્વિચથી પરમિશન નિયંત્રિત કરો.</div>
 
       <input id="admVillage" class="field-input" type="text" list="villageDatalist" placeholder="ગામ (દા.ત. સાપાવાડા અથવા ALL)" />
       <datalist id="villageDatalist"></datalist>
 
       <div class="date-row">
-        <input id="admIdentifier" class="field-input" type="email" list="memberPhoneDatalist" placeholder="Gmail ID (દા.ત. abhay@gmail.com)" />
-        <button id="fillFromMemberBtn" class="btn-outline" type="button" style="display:none;">સભ્ય લો</button>
+        <input id="admIdentifier" class="field-input" type="email" list="memberEmailDatalist" placeholder="Gmail ID (દા.ત. abhay@gmail.com)" />
+        <button id="fillFromMemberBtn" class="btn-outline" type="button">સભ્ય લો</button>
       </div>
-      <datalist id="memberPhoneDatalist"></datalist>
+      <datalist id="memberEmailDatalist"></datalist>
 
       <input id="admName" class="field-input" type="text" placeholder="પ્રતિનિધિનું નામ" />
 
@@ -671,7 +667,6 @@
       cases: [],
       payments: [],
       adminsList: [],
-      phoneAdminsList: [],
       user: null,
       isFirestoreAdmin: false,
       adminRole: "none",
@@ -689,7 +684,9 @@
     function cleanRole(v) {
       return String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
     }
-    function normPhone10(v) { return String(v || "").replace(/\D/g, "").slice(-10); }
+    function normEmail(v) {
+      return String(v || "").trim().toLowerCase();
+    }
     function normVillage(v) { return String(v || "").trim().toLowerCase(); }
     function escapeHtml(v) {
       return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -814,27 +811,6 @@
       } catch (_) {}
     }
 
-    async function claimPendingPhoneAdminIfAny(user) {
-      if (!user?.email || !user?.phoneNumber) return;
-      const p10 = normPhone10(user.phoneNumber);
-      if (p10.length !== 10) return;
-      const pSnap = await getDoc(doc(db, "phone_admins", p10));
-      if (!pSnap.exists() || pSnap.data().active === false) return;
-      const pData = pSnap.data();
-      const emailKey = user.email.trim().toLowerCase();
-      await setDoc(doc(db, "admins", emailKey), {
-        email: emailKey,
-        phone: p10,
-        name: pData.name || user.displayName || "",
-        village: pData.village || "ALL",
-        role: cleanRole(pData.role) || "village_collector",
-        active: true,
-        perms: pData.perms || { collect100: true },
-        linkedFromPhone: true,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-
     async function loadAdminRole(user) {
       state.isFirestoreAdmin = false;
       state.adminRole = "none";
@@ -842,8 +818,7 @@
       state.adminPerms = { collect100: false, addMember: false, collect300: false, addCase: false, deleteRecords: false, viewReports: false };
       if (!user?.email) { updateAuthUI(); return; }
       try {
-        await claimPendingPhoneAdminIfAny(user);
-        const snap = await getDoc(doc(db, "admins", user.email.trim().toLowerCase()));
+        const snap = await getDoc(doc(db, "admins", normEmail(user.email)));
         if (snap.exists()) {
           const data = snap.data();
           if (data.active !== false) {
@@ -1028,32 +1003,29 @@
       ].join("\n");
     }
 
-    /* Manage Admins & 1-Click Switches */
+    /* Manage Admins & 1-Click Switches (Gmail Only) */
     function syncAdminMemberSuggestions() {
       const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
       $("villageDatalist").innerHTML = `<option value="ALL"></option>` + villages.map((v) => `<option value="${escapeHtml(v)}"></option>`).join("");
       const selV = normVillage($("admVillage")?.value);
-      const list = state.members.filter((m) => !selV || selV === "all" || normVillage(m.village) === selV);
-      $("memberPhoneDatalist").innerHTML = list.filter((m) => normPhone10(m.phone).length === 10)
-        .map((m) => `<option value="${escapeHtml(normPhone10(m.phone))}">${escapeHtml(m.name || "")} (${escapeHtml(m.village || "")})</option>`).join("");
+      const list = state.members.filter((m) => (!selV || selV === "all" || normVillage(m.village) === selV) && normEmail(m.email).includes("@"));
+      $("memberEmailDatalist").innerHTML = list
+        .map((m) => `<option value="${escapeHtml(normEmail(m.email))}">${escapeHtml(m.name || "")} (${escapeHtml(m.village || "")})</option>`).join("");
     }
 
     function renderAdminsListInModal() {
       const box = $("adminsListBox");
       if (!box) return;
-      const rows = [
-        ...state.adminsList.map((a) => ({ kind: "email", ...a })),
-        ...state.phoneAdminsList.map((p) => ({ kind: "phone", ...p }))
-      ];
+      const rows = state.adminsList;
       if (!rows.length) { box.innerHTML = `<div class="muted">હજુ કોઈ એડમિન નથી.</div>`; return; }
 
       box.innerHTML = rows.map((a) => {
-        const isSelf = a.kind === "email" && a.id === (state.user?.email || "").toLowerCase();
+        const isSelf = a.id === normEmail(state.user?.email);
         const roleClean = cleanRole(a.role);
         const perms = a.perms || {};
         const switchesHtml = PERM_DEFS.map(([key, label]) => {
           const isOn = roleClean === "superadmin" ? true : Boolean(perms[key]);
-          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qkind="${a.kind}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
+          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
         }).join("");
 
         return `
@@ -1061,14 +1033,13 @@
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div>
                 <strong style="color:var(--gold);">${escapeHtml(a.name || a.id)}</strong>
-                <span class="muted">(${escapeHtml(a.village || "ALL")} • ${a.kind === "phone" ? "📱 " + a.id : a.id})</span>
+                <span class="muted">(${escapeHtml(a.village || "ALL")} • ${escapeHtml(a.id)})</span>
               </div>
-              <button class="switch-btn ${a.active !== false ? "on" : "off"}" type="button" data-qactive="${a.kind}" data-qid="${escapeHtml(a.id)}" ${isSelf ? "disabled" : ""}>${a.active !== false ? "ACTIVE" : "OFF"}</button>
+              <button class="switch-btn ${a.active !== false ? "on" : "off"}" type="button" data-qactive="1" data-qid="${escapeHtml(a.id)}" ${isSelf ? "disabled" : ""}>${a.active !== false ? "ACTIVE" : "OFF"}</button>
             </div>
             <div style="margin-top:6px;">${switchesHtml}</div>
             <div class="row-actions" style="margin-top:6px;">
-              ${a.kind === "phone" ? `<button class="btn-outline" type="button" data-link-phone="${escapeHtml(a.id)}">Gmail જોડો</button>` : ""}
-              ${!isSelf ? `<button class="btn-outline" type="button" style="color:#ef4444; border-color:#ef4444;" data-del-adm="${a.kind}" data-qid="${escapeHtml(a.id)}">Delete</button>` : ""}
+              ${!isSelf ? `<button class="btn-outline" type="button" style="color:#ef4444; border-color:#ef4444;" data-del-adm="${escapeHtml(a.id)}">Delete</button>` : ""}
             </div>
           </div>
         `;
@@ -1076,13 +1047,12 @@
 
       box.querySelectorAll("[data-qactive]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const col = btn.dataset.qactive === "phone" ? "phone_admins" : "admins";
           const id = btn.dataset.qid;
-          const cur = (col === "phone_admins" ? state.phoneAdminsList : state.adminsList).find((x) => x.id === id);
+          const cur = state.adminsList.find((x) => x.id === id);
           if (!cur) return;
           const next = !(cur.active !== false);
           try {
-            await updateDoc(doc(db, col, id), { active: next, updatedAt: serverTimestamp() });
+            await updateDoc(doc(db, "admins", id), { active: next, updatedAt: serverTimestamp() });
             showToast(`${id} ${next ? "ACTIVE" : "OFF"}`);
           } catch (err) {
             showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
@@ -1092,34 +1062,14 @@
 
       box.querySelectorAll("[data-qperm]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const col = btn.dataset.qkind === "phone" ? "phone_admins" : "admins";
           const id = btn.dataset.qid;
           const key = btn.dataset.qperm;
-          const cur = (col === "phone_admins" ? state.phoneAdminsList : state.adminsList).find((x) => x.id === id);
+          const cur = state.adminsList.find((x) => x.id === id);
           if (!cur) return;
           const next = !Boolean(cur.perms?.[key]);
           try {
-            await setDoc(doc(db, col, id), { perms: { [key]: next }, updatedAt: serverTimestamp() }, { merge: true });
+            await setDoc(doc(db, "admins", id), { perms: { [key]: next }, updatedAt: serverTimestamp() }, { merge: true });
             showToast(`${key}: ${next ? "ON" : "OFF"}`);
-          } catch (err) {
-            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
-          }
-        });
-      });
-
-      box.querySelectorAll("[data-link-phone]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const pId = btn.dataset.linkPhone;
-          const pDoc = state.phoneAdminsList.find((x) => x.id === pId);
-          const email = (prompt(`${pId} માટે Gmail ID લખો:`) || "").trim().toLowerCase();
-          if (!email || !email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
-          try {
-            await setDoc(doc(db, "admins", email), {
-              email, phone: pId, name: pDoc?.name || "", village: pDoc?.village || "ALL",
-              role: cleanRole(pDoc?.role) || "village_collector", active: pDoc?.active !== false,
-              perms: pDoc?.perms || { collect100: true }, updatedBy: state.user?.email || "", updatedAt: serverTimestamp()
-            }, { merge: true });
-            showToast(`${pId} → ${email} જોડાઈ ગયું.`);
           } catch (err) {
             showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
           }
@@ -1128,9 +1078,8 @@
 
       box.querySelectorAll("[data-del-adm]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const col = btn.dataset.delAdm === "phone" ? "phone_admins" : "admins";
           try {
-            await deleteDoc(doc(db, col, btn.dataset.qid));
+            await deleteDoc(doc(db, "admins", btn.dataset.delAdm));
             showToast("એડમિન હટાવી દેવાયો.");
           } catch (err) {
             showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
@@ -1142,11 +1091,7 @@
     function openManageAdminsModal(scrollToListOnly = false) {
       $("menuDropdown")?.classList.remove("open");
       if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન મેનેજ કરી શકે.", true);
-      $("admAuthMode").value = "email";
-      $("admIdentifier").type = "email";
-      $("admIdentifier").placeholder = "Gmail ID (દા.ત. abhay@gmail.com)";
       $("admIdentifier").value = "";
-      $("fillFromMemberBtn").style.display = "none";
       $("admName").value = "";
       $("admVillage").value = "";
       $("admRole").value = "village_collector";
@@ -1346,8 +1291,8 @@
         return;
       }
 
-      const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
-      area.innerHTML = filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ: ${escapeHtml(m.village || "-")} • મો.: ${escapeHtml(m.phone || "-")}</div><div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ભરેલ" : "₹300 બાકી"}</div><div class="row-actions" data-html2canvas-ignore="true">${!m.feePaid && hasPerm("collect300", m.village) ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300</button>` : ""}${hasPerm("addMember", m.village) ? `<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>` : ""}${hasPerm("deleteRecords", m.village) ? `<button class="btn-outline" type="button" data-del="${m.id}" style="color:#ef4444;border-color:#ef4444;">Delete</button>` : ""}</div></div>`).join("") || `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
+      const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.phone || ""} ${m.email || ""}`.toLowerCase().includes(q)));
+      area.innerHTML = filtered.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="muted">ગામ: ${escapeHtml(m.village || "-")} • મો.: ${escapeHtml(m.phone || "-")}${m.email ? `<br>Gmail: ${escapeHtml(m.email)}` : ""}</div><div style="margin-top:6px;" class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "₹300 ભરેલ" : "₹300 બાકી"}</div><div class="row-actions" data-html2canvas-ignore="true">${!m.feePaid && hasPerm("collect300", m.village) ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300</button>` : ""}${hasPerm("addMember", m.village) ? `<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>` : ""}${hasPerm("deleteRecords", m.village) ? `<button class="btn-outline" type="button" data-del="${m.id}" style="color:#ef4444;border-color:#ef4444;">Delete</button>` : ""}</div></div>`).join("") || `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
       area.querySelectorAll("[data-pay300]").forEach((btn) => btn.addEventListener("click", async () => { const m = state.members.find((x) => x.id === btn.dataset.pay300); if (!m) return; await updateDoc(doc(db, "members", m.id), { feePaid: true }); await addDoc(collection(db, "payments"), { memberId: m.id, memberName: m.name || "", village: m.village || "", type: "fee300", amount: 300, createdAt: serverTimestamp() }); showToast("₹300 જમા."); }));
       area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => { const m = state.members.find((x) => x.id === btn.dataset.edit); if (m) openMemberModal(m); }));
       area.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => { await deleteDoc(doc(db, "members", btn.dataset.del)); showToast("સભ્ય ડિલીટ થયો."); }));
@@ -1395,20 +1340,14 @@
     });
     $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
     $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
-    $("admAuthMode").addEventListener("change", () => {
-      const isPhone = $("admAuthMode").value === "phone";
-      $("admIdentifier").type = isPhone ? "tel" : "email";
-      $("admIdentifier").placeholder = isPhone ? "10 અંકનો મોબાઈલ નંબર" : "Gmail ID (દા.ત. abhay@gmail.com)";
-      $("admIdentifier").value = "";
-      $("fillFromMemberBtn").style.display = isPhone ? "" : "none";
-      syncAdminMemberSuggestions();
-    });
     $("admVillage").addEventListener("input", syncAdminMemberSuggestions);
     $("fillFromMemberBtn").addEventListener("click", () => {
-      const p10 = normPhone10($("admIdentifier").value);
-      const m = state.members.find((x) => normPhone10(x.phone) === p10);
-      if (!m) return showToast("સભ્ય લિસ્ટમાં નંબર મળ્યો નથી.", true);
-      $("admName").value = m.name || ""; $("admVillage").value = m.village || $("admVillage").value; $("admIdentifier").value = p10;
+      const email = normEmail($("admIdentifier").value);
+      const m = email ? state.members.find((x) => normEmail(x.email) === email) : null;
+      if (!m) return showToast("સભ્ય લિસ્ટમાં Gmail સાથેનો સભ્ય મળ્યો નથી.", true);
+      $("admName").value = m.name || "";
+      $("admVillage").value = m.village || $("admVillage").value;
+      $("admIdentifier").value = normEmail(m.email);
       showToast(`${m.name} ની વિગત ભરાઈ.`);
     });
     const setAdmPerms = (v) => ["admPerm100", "admPermMember", "admPerm300", "admPermCase", "admPermDelete", "admPermReport"].forEach((id) => { $(id).checked = v; });
@@ -1416,8 +1355,8 @@
     $("admClearAllBtn").addEventListener("click", () => setAdmPerms(false));
     $("saveAdminPermBtn").addEventListener("click", async () => {
       if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન સાચવી શકે.", true);
-      const mode = $("admAuthMode").value;
-      const raw = ($("admIdentifier").value || "").trim();
+      const email = normEmail($("admIdentifier").value);
+      if (!email || !email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
       const role = cleanRole($("admRole").value);
       const village = role === "superadmin" ? "ALL" : (($("admVillage").value || "").trim() || "ALL");
       const perms = role === "superadmin"
@@ -1427,19 +1366,19 @@
             collect300: $("admPerm300").checked, addCase: $("admPermCase").checked,
             deleteRecords: $("admPermDelete").checked, viewReports: $("admPermReport").checked
           };
-      const base = { name: ($("admName").value || "").trim(), village, role, active: $("admActive").checked, perms, updatedBy: state.user?.email || "", updatedAt: serverTimestamp() };
+      const payload = {
+        email,
+        name: ($("admName").value || "").trim(),
+        village,
+        role,
+        active: $("admActive").checked,
+        perms,
+        updatedBy: normEmail(state.user?.email),
+        updatedAt: serverTimestamp()
+      };
       try {
-        if (mode === "email") {
-          const email = raw.toLowerCase();
-          if (!email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
-          await setDoc(doc(db, "admins", email), { email, ...base }, { merge: true });
-          showToast(`✅ ${email} સેવ થયો.`);
-        } else {
-          const p10 = normPhone10(raw);
-          if (p10.length !== 10) return showToast("સાચો 10-અંકનો મોબાઈલ નંબર લખો.", true);
-          await setDoc(doc(db, "phone_admins", p10), { phone: p10, ...base }, { merge: true });
-          showToast(`✅ મોબાઈલ ${p10} સેવ થયો.`);
-        }
+        await setDoc(doc(db, "admins", email), payload, { merge: true });
+        showToast(`✅ ${email} સેવ થયો.`);
         renderAdminsListInModal();
         $("adminsListBox")?.scrollIntoView({ behavior: "smooth", block: "end" });
       } catch (err) {
@@ -1452,6 +1391,7 @@
       $("memberModalTitle").textContent = m ? "સભ્ય સુધારો" : "નવો સભ્ય";
       $("mName").value = m?.name || ""; $("mVillage").value = m?.village || state.selectedVillage || "";
       $("mCity").value = m?.city || ""; $("mAddress").value = m?.address || ""; $("mPhone").value = m?.phone || "";
+      $("mEmail").value = m?.email || "";
       $("mFeePaid").checked = Boolean(m?.feePaid); $("mDepositAction").value = "none";
       $("memberModal").classList.add("open");
     }
@@ -1459,7 +1399,18 @@
     $("saveMemberBtn").addEventListener("click", async () => {
       const act = $("mDepositAction").value;
       const want300 = act === "300" || act === "300_100", want100 = act === "100" || act === "300_100";
-      const payload = { name: $("mName").value.trim(), village: $("mVillage").value.trim(), city: $("mCity").value.trim(), address: $("mAddress").value.trim(), phone: $("mPhone").value.trim(), feePaid: $("mFeePaid").checked || want300, updatedAt: serverTimestamp() };
+      const emailRaw = normEmail($("mEmail").value);
+      if (emailRaw && !emailRaw.includes("@")) return showToast("Gmail ID સાચું લખો અથવા ખાલી રાખો.", true);
+      const payload = {
+        name: $("mName").value.trim(),
+        village: $("mVillage").value.trim(),
+        city: $("mCity").value.trim(),
+        address: $("mAddress").value.trim(),
+        phone: $("mPhone").value.trim(),
+        email: emailRaw,
+        feePaid: $("mFeePaid").checked || want300,
+        updatedAt: serverTimestamp()
+      };
       if (!payload.name || !payload.village) return showToast("નામ અને ગામ ફરજિયાત છે.", true);
       let id = state.editingMemberId;
       if (id) await updateDoc(doc(db, "members", id), payload);
@@ -1526,11 +1477,14 @@
       updateAuthUI(); renderApp();
     });
 
-    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => {
+      state.members = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if ($("manageAdminsModal").classList.contains("open")) syncAdminMemberSuggestions();
+      renderApp();
+    });
     onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
-    onSnapshot(collection(db, "phone_admins"), (s) => { state.phoneAdminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
 
     window.addEventListener("DOMContentLoaded", () => {
       const splash = $("splashScreen");

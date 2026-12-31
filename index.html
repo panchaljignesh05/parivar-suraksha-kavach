@@ -394,6 +394,7 @@
           <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
           <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 ટકા સેટિંગ</button>
           <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન અને પરમિશન મેનેજ કરો</button>
+          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ જુઓ</button>
           <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
           <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
           <button id="shareAppBtn" type="button">Share App</button>
@@ -787,6 +788,7 @@
       $("openChangePinBtn").style.display = isSuper ? "" : "none";
       $("openSplitModalBtn").style.display = isSuper ? "" : "none";
       $("openManageAdminsBtn").style.display = isSuper ? "" : "none";
+      $("openAdminListBtn").style.display = isSuper ? "" : "none";
     }
 
     async function loadAdminPin() {
@@ -1076,8 +1078,12 @@
           const cur = (col === "phone_admins" ? state.phoneAdminsList : state.adminsList).find((x) => x.id === id);
           if (!cur) return;
           const next = !(cur.active !== false);
-          await updateDoc(doc(db, col, id), { active: next, updatedAt: serverTimestamp() });
-          showToast(`${id} ${next ? "ACTIVE" : "OFF"}`);
+          try {
+            await updateDoc(doc(db, col, id), { active: next, updatedAt: serverTimestamp() });
+            showToast(`${id} ${next ? "ACTIVE" : "OFF"}`);
+          } catch (err) {
+            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
+          }
         });
       });
 
@@ -1089,8 +1095,12 @@
           const cur = (col === "phone_admins" ? state.phoneAdminsList : state.adminsList).find((x) => x.id === id);
           if (!cur) return;
           const next = !Boolean(cur.perms?.[key]);
-          await setDoc(doc(db, col, id), { perms: { [key]: next }, updatedAt: serverTimestamp() }, { merge: true });
-          showToast(`${key}: ${next ? "ON" : "OFF"}`);
+          try {
+            await setDoc(doc(db, col, id), { perms: { [key]: next }, updatedAt: serverTimestamp() }, { merge: true });
+            showToast(`${key}: ${next ? "ON" : "OFF"}`);
+          } catch (err) {
+            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
+          }
         });
       });
 
@@ -1100,25 +1110,33 @@
           const pDoc = state.phoneAdminsList.find((x) => x.id === pId);
           const email = (prompt(`${pId} માટે Gmail ID લખો:`) || "").trim().toLowerCase();
           if (!email || !email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
-          await setDoc(doc(db, "admins", email), {
-            email, phone: pId, name: pDoc?.name || "", village: pDoc?.village || "ALL",
-            role: cleanRole(pDoc?.role) || "village_collector", active: pDoc?.active !== false,
-            perms: pDoc?.perms || { collect100: true }, updatedBy: state.user?.email || "", updatedAt: serverTimestamp()
-          }, { merge: true });
-          showToast(`${pId} → ${email} જોડાઈ ગયું.`);
+          try {
+            await setDoc(doc(db, "admins", email), {
+              email, phone: pId, name: pDoc?.name || "", village: pDoc?.village || "ALL",
+              role: cleanRole(pDoc?.role) || "village_collector", active: pDoc?.active !== false,
+              perms: pDoc?.perms || { collect100: true }, updatedBy: state.user?.email || "", updatedAt: serverTimestamp()
+            }, { merge: true });
+            showToast(`${pId} → ${email} જોડાઈ ગયું.`);
+          } catch (err) {
+            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
+          }
         });
       });
 
       box.querySelectorAll("[data-del-adm]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const col = btn.dataset.delAdm === "phone" ? "phone_admins" : "admins";
-          await deleteDoc(doc(db, col, btn.dataset.qid));
-          showToast("એડમિન હટાવી દેવાયો.");
+          try {
+            await deleteDoc(doc(db, col, btn.dataset.qid));
+            showToast("એડમિન હટાવી દેવાયો.");
+          } catch (err) {
+            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
+          }
         });
       });
     }
 
-    function openManageAdminsModal() {
+    function openManageAdminsModal(scrollToListOnly = false) {
       $("menuDropdown")?.classList.remove("open");
       if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન મેનેજ કરી શકે.", true);
       $("admAuthMode").value = "email";
@@ -1132,6 +1150,9 @@
       syncAdminMemberSuggestions();
       renderAdminsListInModal();
       $("manageAdminsModal").classList.add("open");
+      if (scrollToListOnly) {
+        setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      }
     }
 
     function hasCase100Paid(caseId, memberId) {
@@ -1369,7 +1390,8 @@
       await setDoc(doc(db, "config", "fundSplit"), { reservePct: r, expensePct: e, familyPct: f, updatedAt: serverTimestamp() });
       state.fundSplit = { reservePct: r, expensePct: e, familyPct: f }; closeModals(); renderApp(); showToast("ટકા સાચવાયા.");
     });
-    $("openManageAdminsBtn").addEventListener("click", openManageAdminsModal);
+    $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
+    $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
     $("admAuthMode").addEventListener("change", () => {
       const isPhone = $("admAuthMode").value === "phone";
       $("admIdentifier").type = isPhone ? "tel" : "email";
@@ -1390,7 +1412,7 @@
     $("admSelectAllBtn").addEventListener("click", () => setAdmPerms(true));
     $("admClearAllBtn").addEventListener("click", () => setAdmPerms(false));
     $("saveAdminPermBtn").addEventListener("click", async () => {
-      if (!isSuperAdmin()) return;
+      if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન સાચવી શકે.", true);
       const mode = $("admAuthMode").value;
       const raw = ($("admIdentifier").value || "").trim();
       const role = cleanRole($("admRole").value);
@@ -1403,16 +1425,22 @@
             deleteRecords: $("admPermDelete").checked, viewReports: $("admPermReport").checked
           };
       const base = { name: ($("admName").value || "").trim(), village, role, active: $("admActive").checked, perms, updatedBy: state.user?.email || "", updatedAt: serverTimestamp() };
-      if (mode === "email") {
-        const email = raw.toLowerCase();
-        if (!email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
-        await setDoc(doc(db, "admins", email), { email, ...base }, { merge: true });
-        showToast(`${email} સાચવાયો.`);
-      } else {
-        const p10 = normPhone10(raw);
-        if (p10.length !== 10) return showToast("સાચો 10-અંકનો મોબાઈલ નંબર લખો.", true);
-        await setDoc(doc(db, "phone_admins", p10), { phone: p10, ...base }, { merge: true });
-        showToast(`મોબાઈલ ${p10} સાચવાયો.`);
+      try {
+        if (mode === "email") {
+          const email = raw.toLowerCase();
+          if (!email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
+          await setDoc(doc(db, "admins", email), { email, ...base }, { merge: true });
+          showToast(`✅ ${email} સેવ થયો.`);
+        } else {
+          const p10 = normPhone10(raw);
+          if (p10.length !== 10) return showToast("સાચો 10-અંકનો મોબાઈલ નંબર લખો.", true);
+          await setDoc(doc(db, "phone_admins", p10), { phone: p10, ...base }, { merge: true });
+          showToast(`✅ મોબાઈલ ${p10} સેવ થયો.`);
+        }
+        renderAdminsListInModal();
+        $("adminsListBox")?.scrollIntoView({ behavior: "smooth", block: "end" });
+      } catch (err) {
+        showToast(`❌ Save fail: ${err?.code || err?.message || "Permission error"}`, true);
       }
     });
 

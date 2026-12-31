@@ -629,7 +629,9 @@
       GoogleAuthProvider,
       signInWithPopup,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
@@ -658,15 +660,14 @@
 
     const DEFAULT_ADMIN_PIN = "1234";
     const PIN_SESSION_KEY = "psk_pin_unlocked_v1";
-    const AUTO_LOCK_MS = 2 * 60 * 1000;
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
     const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
 
     let deferredInstallPrompt = null;
     let pinAutoLockTimer = null;
@@ -743,7 +744,7 @@
       if (unlocked && email) {
         sessionStorage.setItem(
           PIN_SESSION_KEY,
-          JSON.stringify({ email: email.trim().toLowerCase(), expiresAt: Date.now() + AUTO_LOCK_MS })
+          JSON.stringify({ email: email.trim().toLowerCase(), unlocked: true })
         );
       } else {
         sessionStorage.removeItem(PIN_SESSION_KEY);
@@ -756,12 +757,7 @@
         const raw = sessionStorage.getItem(PIN_SESSION_KEY);
         if (!raw) return false;
         const data = JSON.parse(raw);
-        if (data?.email !== email.trim().toLowerCase()) return false;
-        if (Date.now() > Number(data?.expiresAt || 0)) {
-          sessionStorage.removeItem(PIN_SESSION_KEY);
-          return false;
-        }
-        return true;
+        return data?.email === email.trim().toLowerCase() && Boolean(data?.unlocked);
       } catch {
         return false;
       }
@@ -779,10 +775,6 @@
       clearTimeout(pinAutoLockTimer);
       if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) return;
       setPinSession(state.user.email, true);
-      pinAutoLockTimer = setTimeout(() => {
-        lockPinOnly();
-        showToast("2 મિનિટ પૂરી થતાં Admin PIN લોક થઈ ગયો.");
-      }, AUTO_LOCK_MS);
     }
 
     function escapeHtml(v) {

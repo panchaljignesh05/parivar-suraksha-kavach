@@ -309,6 +309,15 @@
       cursor: pointer;
       font-size: 0.86rem;
     }
+    .btn-danger {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
     .card {
@@ -780,14 +789,6 @@
       } catch {
         return false;
       }
-    }
-
-    function lockPinOnly() {
-      clearTimeout(pinAutoLockTimer);
-      state.pinUnlocked = false;
-      setPinSession(null, false);
-      updateAuthUI();
-      renderApp();
     }
 
     function resetPinAutoLockTimer() {
@@ -1562,6 +1563,15 @@
           return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(c.memberName || "-")}</td><td>${escapeHtml(formatDateDMY(c.date))}</td><td>${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</td><td>${paidCnt} ઘર (₹${paidCnt * 100})</td></tr>`;
         }).join("");
 
+        const paymentRows = state.payments.map((p, i) => {
+          const pType = p.type === "fee300" ? "₹300 ફી" : (p.isGuest ? "₹100 બિન-સભ્ય" : "₹100 અવસાન");
+          return `<tr>
+            <td>#${i + 1} ${escapeHtml(p.memberName || "-")} (${escapeHtml(p.village || "-")}) • ${escapeHtml(pType)}</td>
+            <td>₹${Number(p.amount) || 0}</td>
+            <td>${canWrite() ? `<button class="btn-danger" type="button" data-del-pay="${p.id}">Delete</button>` : "PIN લોક"}</td>
+          </tr>`;
+        }).join("");
+
         area.innerHTML = `
           <div class="report-wrap">
             <div class="case-banner">
@@ -1573,10 +1583,22 @@
             </div>
             <div class="table-box"><table><thead><tr><th>ગામ</th><th>કુલ ઘર</th><th>₹300 (1-Time)</th><th>₹100 અવસાન</th><th>કુલ જમા</th></tr></thead><tbody>${villageRows || `<tr><td colspan="5">કોઈ ડેટા નથી.</td></tr>`}</tbody></table></div>
             <div class="table-box"><table><thead><tr><th>અવસાન કેસ</th><th>તારીખ</th><th>7-દિવસ મુદત</th><th>₹100 કલેક્શન</th></tr></thead><tbody>${caseRows || `<tr><td colspan="4">કોઈ અવસાન કેસ નથી.</td></tr>`}</tbody></table></div>
+            <div class="table-box"><table><thead><tr><th>પેમેન્ટ એન્ટ્રી</th><th>રકમ</th><th>ક્રિયા</th></tr></thead><tbody>${paymentRows || `<tr><td colspan="3">કોઈ પેમેન્ટ નથી.</td></tr>`}</tbody></table></div>
           </div>
         `;
         $("photoReportBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("report"));
         $("waAnnualInlineBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildAnnualReportText()));
+        area.querySelectorAll("[data-del-pay]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!canWrite()) return showToast("પહેલા Gmail Login અને Admin PIN Unlock કરો.", true);
+            try {
+              await deleteDoc(doc(db, "payments", btn.dataset.delPay));
+              showToast("પેમેન્ટ એન્ટ્રી ડિલીટ થઈ ગઈ.");
+            } catch (err) {
+              showToast("Delete ભૂલ: " + (err?.code || err?.message || ""), true);
+            }
+          });
+        });
         return;
       }
 

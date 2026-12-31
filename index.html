@@ -129,7 +129,7 @@
       position: absolute;
       right: 0;
       top: 52px;
-      min-width: 265px;
+      min-width: 278px;
       background: var(--navy-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -148,9 +148,11 @@
       text-align: left;
       font-size: 0.92rem;
       cursor: pointer;
+      word-break: break-word;
     }
     .menu-dropdown button:last-child { border-bottom: 0; }
-    .menu-dropdown button:hover { background: var(--gold-soft); }
+    .menu-dropdown button:hover:not(:disabled) { background: var(--gold-soft); }
+    .menu-dropdown button:disabled { opacity: 0.92; cursor: default; }
 
     .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
     #captureArea { border-radius: 18px; padding: 4px; }
@@ -680,6 +682,9 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function cleanRole(v) {
+      return String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
+    }
     function normPhone10(v) { return String(v || "").replace(/\D/g, "").slice(-10); }
     function normVillage(v) { return String(v || "").trim().toLowerCase(); }
     function escapeHtml(v) {
@@ -743,25 +748,38 @@
     }
 
     function isSuperAdmin() {
-      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && state.adminRole === "superadmin");
+      const r = cleanRole(state.adminRole);
+      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && r === "superadmin");
     }
     function hasPerm(key, village = "") {
       if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) return false;
-      if (state.adminRole === "superadmin") return true;
+      if (cleanRole(state.adminRole) === "superadmin") return true;
       if (!state.adminPerms?.[key]) return false;
       const vAdmin = normVillage(state.adminVillage);
       if (!village || !vAdmin || vAdmin === "all") return true;
       return vAdmin === normVillage(village);
     }
-    function canWrite() { return hasPerm("collect100") || hasPerm("addMember") || hasPerm("collect300") || hasPerm("addCase"); }
 
     function updateAuthUI() {
       const badge = $("authBadge");
+      const r = cleanRole(state.adminRole);
       if (badge) {
         if (!state.user) badge.textContent = "View-Only";
         else if (!state.isFirestoreAdmin) badge.textContent = "Not Admin";
         else if (!state.pinUnlocked) badge.textContent = "PIN બાકી";
-        else badge.textContent = state.adminRole === "superadmin" ? "Super Admin" : `Admin (${state.adminVillage || "ALL"})`;
+        else badge.textContent = r === "superadmin" ? "Super Admin" : `Admin (${state.adminVillage || "ALL"})`;
+      }
+      const loginBtn = $("gmailLoginBtn");
+      if (loginBtn) {
+        if (state.user && state.user.email) {
+          loginBtn.textContent = `✅ ${state.user.email}`;
+          loginBtn.style.color = "var(--ok)";
+          loginBtn.disabled = true;
+        } else {
+          loginBtn.textContent = "Gmail થી Login";
+          loginBtn.style.color = "";
+          loginBtn.disabled = false;
+        }
       }
       const addBtn = $("addMemberBtn");
       if (addBtn) addBtn.disabled = !hasPerm("addMember", state.selectedVillage);
@@ -804,7 +822,7 @@
         phone: p10,
         name: pData.name || user.displayName || "",
         village: pData.village || "ALL",
-        role: pData.role || "village_collector",
+        role: cleanRole(pData.role) || "village_collector",
         active: true,
         perms: pData.perms || { collect100: true },
         linkedFromPhone: true,
@@ -825,7 +843,7 @@
           const data = snap.data();
           if (data.active !== false) {
             state.isFirestoreAdmin = true;
-            state.adminRole = data.role || "village_collector";
+            state.adminRole = cleanRole(data.role) || "village_collector";
             state.adminVillage = data.village || "ALL";
             const isFull = state.adminRole === "superadmin" || state.adminRole === "admin";
             state.adminPerms = {
@@ -906,26 +924,45 @@
       if (typeof html2canvas !== "function") return showToast("ફોટો જનરેટર લોડ થયું નથી.", true);
       let stage = null;
       try {
-        showToast("ફોટો તૈયાર થઈ રહ્યો છે...");
         const logoDataUrl = await getLogoDataUrl();
+        const isSandesh = state.tab === "sandesh";
+        const stageWidth = isSandesh ? 640 : Math.min(Math.max(document.documentElement.clientWidth || 390, 540), 900);
         stage = document.createElement("div");
-        stage.style.cssText = "position:fixed;left:-99999px;top:0;width:820px;background:#070f24;color:#f8fafc;";
+        stage.style.cssText = `position:fixed;left:-99999px;top:0;width:${stageWidth}px;background:#070f24;color:#f8fafc;`;
         const hClone = $("mainHeader").cloneNode(true);
         hClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
         if (hClone.querySelector("img") && logoDataUrl) hClone.querySelector("img").src = logoDataUrl;
         const aClone = $("captureArea").cloneNode(true);
         aClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+        if (isSandesh) {
+          aClone.querySelector(".stats")?.remove();
+          aClone.querySelector("#activeDeathBanner")?.remove();
+        }
         stage.appendChild(hClone); stage.appendChild(aClone);
         document.body.appendChild(stage);
-        const canvas = await html2canvas(stage, { backgroundColor: "#070f24", scale: 1.4, useCORS: true });
+        const canvas = await html2canvas(stage, { backgroundColor: "#070f24", scale: isSandesh ? 1.25 : 1.35, useCORS: true });
         const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        if (!blob) return showToast("ફોટો ફાઈલ બની શકી નહીં.", true);
+
         const file = new File([blob], `psk-${state.tab}-${label}.png`, { type: "image/png" });
+        let shared = false;
         if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ title: "પરિવાર સુરક્ષા કવચ", files: [file] });
-        } else {
+          try {
+            await navigator.share({ title: "પરિવાર સુરક્ષા કવચ", files: [file] });
+            shared = true;
+          } catch (shareErr) {
+            if (shareErr?.name === "AbortError") return;
+          }
+        }
+        if (!shared) {
           const url = URL.createObjectURL(blob);
-          const a = document.createElement("a"); a.href = url; a.download = file.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
           showToast("ફોટો ડાઉનલોડ થઈ ગયો.");
         }
       } catch (err) {
@@ -939,7 +976,10 @@
           const resp = await fetch(LOGO_URL, { cache: "no-store" });
           if (resp.ok) {
             const file = new File([await resp.blob()], "logo.png", { type: "image/png" });
-            if (navigator.canShare({ text: message, files: [file] })) { await navigator.share({ text: message, files: [file] }); return; }
+            if (navigator.canShare({ text: message, files: [file] })) {
+              await navigator.share({ text: message, files: [file] });
+              return;
+            }
           }
         } catch (err) { if (err?.name === "AbortError") return; }
       }
@@ -950,11 +990,24 @@
       const s = calcCaseSplit(100000);
       return [
         "*શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ*",
-        "*પરિવાર સુરક્ષા કવચ* • ♥ એક માટે સૌ, સૌ માટે એક ♥",
+        "ના સથવારે *પરિવાર સુરક્ષા કવચ*",
+        "♥ એક માટે સૌ, સૌ માટે એક ♥",
         "👉 *૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે*",
-        `• રિઝર્વ (${s.reservePct}%): ₹${s.reserve.toLocaleString("en-IN")}/-`,
-        `• ખર્ચ (${s.expensePct}%): ₹${s.expense.toLocaleString("en-IN")}/-`,
+        "",
+        "*એક અવસાન વખતે સહાય (૧૦૦૦ સભ્ય હોય તો):*",
+        "• કુલ ભેગું થશે (૧૦૦૦ x ૧૦૦): ₹૧,૦૦,૦૦૦/-",
+        `• રિઝર્વ ફંડ (${s.reservePct}% ભવિષ્ય માટે): ₹${s.reserve.toLocaleString("en-IN")}/-`,
+        `• ખર્ચ (${s.expensePct}% વહીવટી ખર્ચ): ₹${s.expense.toLocaleString("en-IN")}/-`,
         `• પરિવારને સહાય (${s.familyPct}%): *₹${s.family.toLocaleString("en-IN")}/-*`,
+        `👉 પરિવારને પ્રાર્થનાસભાના દિવસે *₹${s.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય* મળશે.`,
+        "",
+        "*નિયમો:*",
+        "૧. દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.",
+        "૨. ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.",
+        "૩. દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.",
+        "૪. સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.",
+        "",
+        "*લક્ષ્ય - ૧૦૦૦ સભ્યો*",
         APP_URL
       ].join("\n");
     }
@@ -991,10 +1044,11 @@
 
       box.innerHTML = rows.map((a) => {
         const isSelf = a.kind === "email" && a.id === (state.user?.email || "").toLowerCase();
+        const roleClean = cleanRole(a.role);
         const perms = a.perms || {};
         const switchesHtml = PERM_DEFS.map(([key, label]) => {
-          const isOn = a.role === "superadmin" ? true : Boolean(perms[key]);
-          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qkind="${a.kind}" data-qid="${escapeHtml(a.id)}" ${a.role === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
+          const isOn = roleClean === "superadmin" ? true : Boolean(perms[key]);
+          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qkind="${a.kind}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
         }).join("");
 
         return `
@@ -1048,7 +1102,7 @@
           if (!email || !email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
           await setDoc(doc(db, "admins", email), {
             email, phone: pId, name: pDoc?.name || "", village: pDoc?.village || "ALL",
-            role: pDoc?.role || "village_collector", active: pDoc?.active !== false,
+            role: cleanRole(pDoc?.role) || "village_collector", active: pDoc?.active !== false,
             perms: pDoc?.perms || { collect100: true }, updatedBy: state.user?.email || "", updatedAt: serverTimestamp()
           }, { merge: true });
           showToast(`${pId} → ${email} જોડાઈ ગયું.`);
@@ -1120,14 +1174,78 @@
       const area = $("contentArea"), q = state.search.trim().toLowerCase();
 
       if (state.tab === "sandesh") {
-        area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><h2>સમાજને સમય ક્યારે આપશો...?</h2></div><div class="scheme-footer-banner">કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-photo" type="button" id="photoSandeshBtn">📷 ફોટો શેર</button></div></div>`;
+        const timeline = [
+          ["20 વર્ષ", "હજી અભ્યાસ ચાલુ છે."],
+          ["25 વર્ષ", "નોકરીની શોધમાં છું."],
+          ["30 વર્ષ", "લગ્ન કરવાના છે."],
+          ["35 વર્ષ", "બાળકો નાના છે."],
+          ["40 વર્ષ", "થોડું \"સેટલ\" થવા દો."],
+          ["45 વર્ષ", "સમય જ નથી મળતો."],
+          ["50 વર્ષ", "પુત્ર/પુત્રી 10મામાં છે."],
+          ["55 વર્ષ", "તબિયત ઠીક નથી રહેતી."],
+          ["60 વર્ષ", "બાળકોના લગ્ન કરાવવાના છે."],
+          ["65–95 વર્ષ", "ઈચ્છા તો ઘણી છે, પણ ઘૂંટણનો દુખાવો વધી ગયો છે."],
+          ["80 વર્ષ", "મૃત્યુ... (15 દિવસની વાત સાથે આ નોંધ મૂળ પોસ્ટરમાં હતી)"]
+        ];
+        const rowsHtml = timeline.map(([age, txt]) => `<div style="display:flex; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(212,175,55,0.18); align-items:baseline;"><strong style="color:var(--gold); min-width:86px; flex-shrink:0;">${escapeHtml(age)}</strong><span style="font-size:0.92rem;">${escapeHtml(txt)}</span></div>`).join("");
+        area.innerHTML = `
+          <div class="scheme-card">
+            <div class="scheme-top"><div class="muted">પરિવાર સુરક્ષા કવચ • જાગૃતિ સંદેશ</div><h2>સમાજને સમય ક્યારે આપશો...?</h2></div>
+            <div class="box-panel" style="padding:0; overflow:hidden;">${rowsHtml}</div>
+            <div class="calc-grid">
+              <div class="calc-item"><div class="k" style="color:var(--gold); font-weight:700;">એક શીખ: સાવરણી</div><div class="muted" style="margin-top:4px;">સાવરણી જ્યાં સુધી બંધાયેલી રહે છે ત્યાં સુધી કચરો સાફ કરે છે; વિખેરાઈ જાય તો ખુદ કચરો બની જાય છે.</div></div>
+              <div class="calc-item"><div class="k" style="color:var(--gold); font-weight:700;">15 દિવસની વાસ્તવિકતા</div><div class="muted" style="margin-top:4px;">સમાજ અને પરિવારથી અલગ થઈ જઈએ તો કિંમત અડધીથી ઓછી થઈ જાય છે.</div></div>
+            </div>
+            <div class="box-panel">
+              <strong style="color:var(--gold);">તેથી...</strong>
+              <ul class="rules-list">
+                <li>સમાજમાં એકજૂટ રહો.</li>
+                <li>એક-બીજાને પ્રેમ કરો અને સન્માન કરો.</li>
+                <li>એક-બીજાની મદદ કરો.</li>
+                <li>ભલે કેટલાય મતભેદ હોય, કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.</li>
+              </ul>
+            </div>
+            <div class="scheme-footer-banner">અને સમાજને સમય આપો.</div>
+            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+              <button class="btn-photo" type="button" id="photoSandeshBtn">📷 ફોટો શેર</button>
+              <button class="btn-wa" type="button" id="waSandeshBtn">📲 WhatsApp ટેક્સ્ટ</button>
+            </div>
+          </div>`;
         $("photoSandeshBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("sandesh"));
+        $("waSandeshBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(["*સમાજને સમય ક્યારે આપશો...?*", ...timeline.map(([a, t]) => `• ${a} — ${t}`), "", "*શીખ:* સાવરણી બંધાયેલી રહે ત્યાં સુધી સાફ કરે છે; કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.", "*અને સમાજને સમય આપો.*", APP_URL].join("\n")));
         return;
       }
 
       if (state.tab === "scheme") {
         const s = calcCaseSplit(100000);
-        area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ</div><h2>પરિવાર સુરક્ષા કવચ</h2><div class="pill-ok">♥ એક માટે સૌ, સૌ માટે એક ♥</div></div><div class="scheme-highlight">૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે</div><div class="calc-grid"><div class="calc-item"><div class="k">રિઝર્વ (${s.reservePct}%)</div><div class="v">₹${s.reserve.toLocaleString("en-IN")}/-</div></div><div class="calc-item"><div class="k">ખર્ચ (${s.expensePct}%)</div><div class="v">₹${s.expense.toLocaleString("en-IN")}/-</div></div><div class="calc-item"><div class="k">પરિવારને સહાય (${s.familyPct}%)</div><div class="v">₹${s.family.toLocaleString("en-IN")}/-</div></div></div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-photo" type="button" id="photoSchemeBtn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waSchemeBtn">📲 WhatsApp</button></div></div>`;
+        area.innerHTML = `
+          <div class="scheme-card">
+            <div class="scheme-top"><div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ ના સથવારે</div><h2>પરિવાર સુરક્ષા કવચ</h2><div class="pill-ok">♥ એક માટે સૌ, સૌ માટે એક ♥</div></div>
+            <div class="scheme-highlight">૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે</div>
+            <div class="calc-grid">
+              <div class="calc-item"><div class="k">કુલ ભેગું થશે (૧૦૦૦ × ૧૦૦)</div><div class="v">₹૧,૦૦,૦૦૦/-</div></div>
+              <div class="calc-item"><div class="k">રિઝર્વ ફંડ (${s.reservePct}% ભવિષ્ય માટે)</div><div class="v">₹${s.reserve.toLocaleString("en-IN")}/-</div></div>
+              <div class="calc-item"><div class="k">ખર્ચ (${s.expensePct}% વહીવટી ખર્ચ)</div><div class="v">₹${s.expense.toLocaleString("en-IN")}/-</div></div>
+              <div class="calc-item"><div class="k">પરિવારને સહાય (${s.familyPct}%)</div><div class="v">₹${s.family.toLocaleString("en-IN")}/-</div></div>
+            </div>
+            <div class="scheme-footer-banner">પરિવારને પ્રાર્થનાસભાના દિવસે ₹${s.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય મળશે</div>
+            <div class="box-panel">
+              <strong style="color:var(--gold);">📋 નિયમો:</strong>
+              <ol class="rules-list">
+                <li>દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.</li>
+                <li>ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.</li>
+                <li>દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.</li>
+                <li>સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.</li>
+              </ol>
+            </div>
+            <div class="row-actions" style="justify-content:space-between;">
+              <div class="pill-ok">એકતા સેવા સંકલ્પ • લક્ષ્ય - ૧૦૦૦ સભ્યો</div>
+              <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
+                <button class="btn-photo" type="button" id="photoSchemeBtn">📷 ફોટો શેર</button>
+                <button class="btn-wa" type="button" id="waSchemeBtn">📲 WhatsApp મોકલો</button>
+              </div>
+            </div>
+          </div>`;
         $("photoSchemeBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("scheme"));
         $("waSchemeBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildSchemeShareText()));
         return;
@@ -1159,8 +1277,10 @@
             const cPays = state.payments.filter((p) => p.type === "death" && p.caseId === c.id);
             const guests = cPays.filter((p) => p.isGuest).length;
             const sp = calcCaseSplit(cPays.reduce((s, p) => s + (Number(p.amount) || 100), 0));
+            const due = getCaseDeadlineInfo(c.date);
+            const besnaTxt = buildBesnaLine(c);
             const namesHtml = cPays.length ? cPays.map((p, i) => `${i + 1}. ${escapeHtml(p.memberName || "-")}${p.isGuest ? " (બિન-સભ્ય)" : ""}`).join("<br>") : "હજુ કોઈ ₹100 નથી.";
-            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • ${escapeHtml(formatDateDMY(c.date))}</div><div class="box-panel" style="margin-top:8px;"><div style="color:var(--gold);font-weight:700;">કુલ: ₹${sp.total.toLocaleString("en-IN")} (${cPays.length - guests} સભ્ય + ${guests} બિન-સભ્ય)</div><div class="muted">• રિઝર્વ (${sp.reservePct}%): ₹${sp.reserve}<br>• ખર્ચ (${sp.expensePct}%): ₹${sp.expense}<br>• સહાય (${sp.familyPct}%): <strong style="color:var(--ok);">₹${sp.family}</strong></div><details><summary class="muted" style="cursor:pointer;color:var(--gold);">કાયમી લિસ્ટ (${cPays.length})</summary><div class="muted" style="margin-top:6px;">${namesHtml}</div></details></div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-open-case="${c.id}">₹100 લિસ્ટ ખોલો</button>${hasPerm("addCase") ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit</button>` : ""}</div></div>`;
+            return `<div class="card"><h3>કેસ #${idx + 1}: ${escapeHtml(c.memberName || "-")}</h3><div class="muted">ગામ: ${escapeHtml(c.village || "-")} • ${escapeHtml(formatDateDMY(c.date))}</div><div class="pill-warn" style="margin-top:4px;">મુદત: ${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</div>${besnaTxt ? `<div class="pill-ok" style="margin-top:4px;">બેસણું: ${escapeHtml(besnaTxt)}</div>` : ""}<div class="box-panel" style="margin-top:8px;"><div style="color:var(--gold);font-weight:700;">કુલ: ₹${sp.total.toLocaleString("en-IN")} (${cPays.length - guests} સભ્ય + ${guests} બિન-સભ્ય)</div><div class="muted">• રિઝર્વ (${sp.reservePct}%): ₹${sp.reserve}<br>• ખર્ચ (${sp.expensePct}%): ₹${sp.expense}<br>• સહાય (${sp.familyPct}%): <strong style="color:var(--ok);">₹${sp.family}</strong></div><details><summary class="muted" style="cursor:pointer;color:var(--gold);">કાયમી લિસ્ટ (${cPays.length})</summary><div class="muted" style="margin-top:6px;">${namesHtml}</div></details></div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-open-case="${c.id}">₹100 લિસ્ટ ખોલો</button>${hasPerm("addCase") ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}</div></div>`;
           }).join("");
         $("photoCasesBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("cases"));
         $("addCaseInlineBtn")?.addEventListener("click", () => openCaseModal(null));
@@ -1214,7 +1334,12 @@
     document.addEventListener("click", (e) => { if (!$("menuDropdown")?.contains(e.target) && !$("menuBtn")?.contains(e.target)) $("menuDropdown")?.classList.remove("open"); });
     $("shareViewPhotoBtn").addEventListener("click", () => shareCurrentViewAsPhoto("menu"));
     $("openRulesBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); switchTab("scheme"); });
-    $("gmailLoginBtn").addEventListener("click", async () => { $("menuDropdown")?.classList.remove("open"); await authPersistenceReady; await signInWithPopup(auth, provider); });
+    $("gmailLoginBtn").addEventListener("click", async () => {
+      if (state.user) return;
+      $("menuDropdown")?.classList.remove("open");
+      await authPersistenceReady;
+      await signInWithPopup(auth, provider);
+    });
     $("logoutBtn").addEventListener("click", async () => { $("menuDropdown")?.classList.remove("open"); state.pinUnlocked = false; setPinSession(null, false); await signOut(auth); });
     $("openPinBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); if (!state.user) return showToast("પહેલા Gmail Login કરો.", true); $("pinInput").value = ""; $("pinModal").classList.add("open"); });
     $("verifyPinBtn").addEventListener("click", async () => {
@@ -1268,7 +1393,7 @@
       if (!isSuperAdmin()) return;
       const mode = $("admAuthMode").value;
       const raw = ($("admIdentifier").value || "").trim();
-      const role = $("admRole").value;
+      const role = cleanRole($("admRole").value);
       const village = role === "superadmin" ? "ALL" : (($("admVillage").value || "").trim() || "ALL");
       const perms = role === "superadmin"
         ? { collect100: true, addMember: true, collect300: true, addCase: true, deleteRecords: true, viewReports: true }

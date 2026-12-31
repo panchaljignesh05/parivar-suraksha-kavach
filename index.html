@@ -883,6 +883,10 @@
       try {
         showToast("હેડર સાથે ફોટો તૈયાર થઈ રહ્યો છે...");
         const logoDataUrl = await getLogoDataUrl();
+        const isSandesh = state.tab === "sandesh";
+        const stageWidth = isSandesh
+          ? 640
+          : Math.min(Math.max(document.documentElement.clientWidth || 390, 540), 900);
 
         stage = document.createElement("div");
         stage.id = "photoExportStage";
@@ -890,7 +894,7 @@
           "position:fixed",
           "left:-99999px",
           "top:0",
-          `width:${Math.min(document.documentElement.clientWidth || 390, 960)}px`,
+          `width:${stageWidth}px`,
           "background:linear-gradient(180deg,#070f24,#0d1a3a)",
           "color:#f8fafc",
           "z-index:-1",
@@ -916,6 +920,10 @@
         mainClone.style.cssText = "padding:12px 14px;";
         const areaClone = captureArea.cloneNode(true);
         areaClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+        if (isSandesh) {
+          areaClone.querySelector(".stats")?.remove();
+          areaClone.querySelector("#activeDeathBanner")?.remove();
+        }
         mainClone.appendChild(areaClone);
 
         stage.appendChild(headerClone);
@@ -924,7 +932,7 @@
 
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-        const scale = window.innerWidth > 900 ? 1.5 : 1.25;
+        const scale = isSandesh ? 1.75 : (window.innerWidth > 900 ? 1.5 : 1.35);
         const canvas = await html2canvas(stage, {
           backgroundColor: "#070f24",
           scale,

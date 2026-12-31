@@ -681,12 +681,8 @@
 
     const $ = (id) => document.getElementById(id);
 
-    function cleanRole(v) {
-      return String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
-    }
-    function normEmail(v) {
-      return String(v || "").trim().toLowerCase();
-    }
+    function cleanRole(v) { return String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase(); }
+    function normEmail(v) { return String(v || "").trim().toLowerCase(); }
     function normVillage(v) { return String(v || "").trim().toLowerCase(); }
     function escapeHtml(v) {
       return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -993,14 +989,63 @@
     }
 
     function buildAnnualReportText() {
-      const paid300Count = state.members.filter((m) => m.feePaid).length;
-      const deathTotal = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
+      const fee300Rows = state.payments.filter((p) => p.type === "fee300");
+      const deathRows = state.payments.filter((p) => p.type === "death");
+
+      const paidMemberIds = new Set(fee300Rows.map((p) => p.memberId).filter(Boolean));
+      const fallbackFeeMembers = state.members.filter((m) => m.feePaid && !paidMemberIds.has(m.id));
+
+      const fee300Entries = [
+        ...fee300Rows.map((p) => ({
+          amount: Number(p.amount) || 300,
+          name: p.memberName || "-",
+          village: (p.village || "").trim()
+        })),
+        ...fallbackFeeMembers.map((m) => ({
+          amount: 300,
+          name: m.name || "-",
+          village: (m.village || "").trim()
+        }))
+      ];
+
+      const deathEntries = deathRows.map((p) => ({
+        amount: Number(p.amount) || 100,
+        name: p.memberName || "-",
+        village: (p.village || "").trim()
+      }));
+
+      const fee300Total = fee300Entries.reduce((s, x) => s + x.amount, 0);
+      const deathTotal = deathEntries.reduce((s, x) => s + x.amount, 0);
+      const grandTotal = fee300Total + deathTotal;
+
+      const fmtEntries = (entries) =>
+        entries.length
+          ? entries.map((x) => `₹${String(x.amount).padStart(4, " ")} | ${x.name}${x.village ? ` (${x.village})` : ""}`)
+          : ["કોઈ નોંધ નથી."];
+
+      const activeCase = state.cases.find((c) => c.id === state.selectedCaseId) || state.cases[0];
+      const sp = calcCaseSplit(deathTotal);
+
       return [
-        "*પરિવાર સુરક્ષા કવચ - વાર્ષિક હિસાબ*",
-        `કુલ સભ્યો: ${state.members.length} | ₹300 ભરેલા: ${paid300Count} (₹${(paid300Count * 300).toLocaleString("en-IN")})`,
-        `અવસાન કેસ: ${state.cases.length} | ₹100 કલેક્શન: ₹${deathTotal.toLocaleString("en-IN")}`,
+        "*પરિવાર સુરક્ષા કવચ - હિસાબ લિસ્ટ*",
+        activeCase ? `કેસ: સ્વ. ${activeCase.memberName || "-"} (${formatDateDMY(activeCase.date)})` : "",
+        "",
+        "*₹300 ફી લિસ્ટ (1-Time)*",
+        "------------------------------------",
+        ...fmtEntries(fee300Entries),
+        `*કુલ ₹300 ફી: ₹${fee300Total.toLocaleString("en-IN")}/-*`,
+        "",
+        "*₹100 અવસાન ફાળો લિસ્ટ*",
+        "------------------------------------",
+        ...fmtEntries(deathEntries),
+        `*કુલ ₹100 ફાળો: ₹${deathTotal.toLocaleString("en-IN")}/-*`,
+        "------------------------------------",
+        `*કુલ જમા (₹300 + ₹100): ₹${grandTotal.toLocaleString("en-IN")}/-*`,
+        `વિભાજન (${sp.reservePct}/${sp.expensePct}/${sp.familyPct}%): ₹${sp.reserve} / ₹${sp.expense} / ₹${sp.family}`,
         APP_URL
-      ].join("\n");
+      ]
+        .filter((line) => line !== "")
+        .join("\n");
     }
 
     /* Manage Admins & 1-Click Switches (Gmail Only) */

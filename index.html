@@ -127,11 +127,11 @@
     .menu-dropdown {
       display: none;
       position: fixed;
-      right: 12px;
-      top: 76px;
-      min-width: 260px;
-      max-width: calc(100vw - 24px);
-      max-height: calc(100vh - 96px);
+      right: 10px;
+      top: 72px;
+      width: min(50vw, 260px);
+      min-width: 0;
+      max-height: calc(100vh - 88px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--navy-2);
@@ -147,11 +147,14 @@
       color: var(--text);
       border: 0;
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding: 12px 14px;
+      padding: 10px 12px;
       text-align: left;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
+      line-height: 1.3;
       cursor: pointer;
-      word-break: break-word;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .menu-dropdown button:last-child { border-bottom: 0; }
     .menu-dropdown button:hover:not(:disabled) { background: var(--gold-soft); }
@@ -389,17 +392,17 @@
       <div class="header-right" data-html2canvas-ignore="true">
         <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
         <div id="menuDropdown" class="menu-dropdown">
-          <div id="authBadge" class="badge" style="margin:10px 14px 6px; display:inline-block;">View-Only</div>
-          <button id="shareViewPhotoBtn" type="button">📷 આ વ્યૂનો ફોટો શેર / ડાઉનલોડ</button>
+          <div id="authBadge" class="badge" style="margin:8px 10px 4px; display:inline-block;">View-Only</div>
+          <button id="shareViewPhotoBtn" type="button">📷 ફોટો શેર</button>
           <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
           <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
           <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
-          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change Admin PIN</button>
-          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 ટકા સેટિંગ</button>
-          <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન અને પરમિશન મેનેજ કરો</button>
-          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ જુઓ</button>
-          <button id="openCaseModalBtn" type="button">+ અવસાન કેસ નોંધો</button>
-          <button id="annualReportBtn" type="button">📊 વાર્ષિક હિસાબ (WhatsApp)</button>
+          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change PIN</button>
+          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
+          <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
+          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
+          <button id="openCaseModalBtn" type="button">+ અવસાન કેસ</button>
+          <button id="annualReportBtn" type="button">📊 હિસાબ (WhatsApp)</button>
           <button id="shareAppBtn" type="button">Share App</button>
           <button id="installAppBtn" type="button">Install App</button>
           <button id="logoutBtn" type="button">Logout</button>
@@ -769,11 +772,13 @@
       const loginBtn = $("gmailLoginBtn");
       if (loginBtn) {
         if (state.user && state.user.email) {
-          loginBtn.textContent = `✅ ${state.user.email}`;
+          loginBtn.textContent = "✅ Gmail Active";
+          loginBtn.title = state.user.email;
           loginBtn.style.color = "var(--ok)";
           loginBtn.disabled = true;
         } else {
           loginBtn.textContent = "Gmail થી Login";
+          loginBtn.title = "";
           loginBtn.style.color = "";
           loginBtn.disabled = false;
         }

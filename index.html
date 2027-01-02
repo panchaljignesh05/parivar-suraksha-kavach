@@ -80,6 +80,15 @@
 
     #fullCaptureBox { background: linear-gradient(180deg, var(--bg), #0d1a3a); width: 100%; }
 
+    .capturing-hd header,
+    .capturing-hd .modal-backdrop { backdrop-filter: none !important; }
+    .capturing-hd,
+    .capturing-hd * {
+      text-shadow: none !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -127,7 +136,7 @@
       position: fixed;
       right: 10px;
       top: 72px;
-      width: min(58vw, 234px);
+      width: min(60vw, 240px);
       max-height: calc(100vh - 88px);
       overflow-y: auto;
       padding: 7px;
@@ -256,7 +265,6 @@
     .clean-line b { color: #f3d87a; margin-right: 4px; }
     .clean-line.note { color: var(--muted); font-style: italic; }
 
-    /* Structured 3D Besna Box */
     .besna-box {
       background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(7, 24, 34, 0.9));
       border: 1.5px solid rgba(34, 197, 94, 0.45);
@@ -328,7 +336,7 @@
       background: linear-gradient(160deg, #1b3473, var(--navy-2));
       border: 1.5px solid var(--gold);
       border-radius: 16px;
-      padding: 13px 15px;
+      padding: 12px 15px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -562,12 +570,16 @@
           <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
           <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
           <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
+          <button id="backupJsonBtn" type="button" style="display:none;">💾 Backup JSON</button>
+          <button id="restoreJsonBtn" type="button" style="display:none;">♻️ Restore JSON</button>
           <button id="openCaseModalBtn" class="menu-3d-gold" type="button">+ અવસાન કેસ</button>
           <button id="annualReportBtn" type="button">📊 હિસાબ (WhatsApp)</button>
           <button id="logoutBtn" class="menu-3d-danger" type="button">Logout</button>
         </div>
       </div>
     </header>
+
+    <input id="restoreFileInput" type="file" accept="application/json" style="display:none;" />
 
     <main class="container">
       <div id="captureArea">
@@ -780,6 +792,7 @@
         menuSharePhoto: "📷 ફોટો શેર", menuRules: "📌 યોજના અને નિયમો", menuLogin: "Gmail થી Login",
         menuLoginActive: "✅ Gmail સક્રિય", menuPin: "🔐 Admin PIN Unlock", menuChangePin: "🔑 PIN બદલો",
         menuSplit: "⚙️ 20/5/75 સેટિંગ", menuManageAdmins: "👥 એડમિન મેનેજ", menuAdminList: "📋 એડમિન લિસ્ટ",
+        menuBackup: "💾 Backup JSON", menuRestore: "♻️ Restore JSON",
         menuAddCase: "+ અવસાન કેસ", menuReport: "📊 હિસાબ (WhatsApp)", menuLogout: "Logout",
         badgeView: "View-Only", badgeNotAdmin: "Admin નથી", badgePinPending: "PIN બાકી",
         badgeSuper: "Super Admin", badgeAdmin: "Admin"
@@ -797,6 +810,7 @@
         menuSharePhoto: "📷 Share Photo", menuRules: "📌 Scheme & Rules", menuLogin: "Gmail Login",
         menuLoginActive: "✅ Gmail Active", menuPin: "🔐 Admin PIN Unlock", menuChangePin: "🔑 Change PIN",
         menuSplit: "⚙️ 20/5/75 Split", menuManageAdmins: "👥 Manage Admins", menuAdminList: "📋 Admin List",
+        menuBackup: "💾 Backup JSON", menuRestore: "♻️ Restore JSON",
         menuAddCase: "+ Add Death Case", menuReport: "📊 Report (WhatsApp)", menuLogout: "Logout",
         badgeView: "View-Only", badgeNotAdmin: "Not Admin", badgePinPending: "PIN Pending",
         badgeSuper: "Super Admin", badgeAdmin: "Admin"
@@ -855,10 +869,51 @@
       }
 
       const isSuper = isSuperAdmin();
-      ["openChangePinBtn", "openSplitModalBtn", "openManageAdminsBtn", "openAdminListBtn"].forEach((id) => {
+      ["openChangePinBtn", "openSplitModalBtn", "openManageAdminsBtn", "openAdminListBtn", "backupJsonBtn", "restoreJsonBtn"].forEach((id) => {
         const el = $(id);
         if (el) el.style.display = isSuper ? "" : "none";
       });
+    }
+
+    function exportFirestoreBackup() {
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      const pack = {
+        exportedAt: new Date().toISOString(),
+        members: state.members,
+        cases: state.cases,
+        payments: state.payments,
+        admins: state.adminsList,
+        fundSplit: state.fundSplit
+      };
+      const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `psk-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("Backup downloaded");
+    }
+
+    async function restoreFirestoreBackup(file) {
+      if (!isSuperAdmin() || !file) return;
+      const raw = JSON.parse(await file.text());
+      const stripMeta = (obj) => {
+        const copy = { ...(obj || {}) };
+        delete copy.id;
+        return copy;
+      };
+      for (const m of (raw.members || [])) {
+        if (m.id) await setDoc(doc(db, "members", m.id), { ...stripMeta(m), restoredAt: serverTimestamp() }, { merge: true });
+      }
+      for (const c of (raw.cases || [])) {
+        if (c.id) await setDoc(doc(db, "cases", c.id), { ...stripMeta(c), restoredAt: serverTimestamp() }, { merge: true });
+      }
+      for (const p of (raw.payments || [])) {
+        if (p.id) await setDoc(doc(db, "payments", p.id), { ...stripMeta(p), restoredAt: serverTimestamp() }, { merge: true });
+      }
+      if (raw.fundSplit) {
+        await setDoc(doc(db, "config", "fundSplit"), { ...raw.fundSplit, updatedAt: serverTimestamp() }, { merge: true });
+      }
+      showToast("Restore complete");
     }
 
     function syncToolbar() {
@@ -896,6 +951,8 @@
       $("openSplitModalBtn").textContent = L.menuSplit;
       $("openManageAdminsBtn").textContent = L.menuManageAdmins;
       $("openAdminListBtn").textContent = L.menuAdminList;
+      $("backupJsonBtn").textContent = L.menuBackup;
+      $("restoreJsonBtn").textContent = L.menuRestore;
       $("openCaseModalBtn").textContent = L.menuAddCase;
       $("annualReportBtn").textContent = L.menuReport;
       $("logoutBtn").textContent = L.menuLogout;
@@ -934,18 +991,20 @@
       if (!activeCases.length) { banner.style.display = "none"; return; }
       banner.style.display = "grid";
       banner.innerHTML = activeCases.map((c) => `
-        <div class="death-main-item">
+        <div class="death-main-item" data-single-card="1">
           <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
           <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
           <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
           ${renderBesnaBox(c, L)}
           ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
           <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+            <button class="btn-photo" type="button" data-share-card="1">📷</button>
             <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
           </div>
         </div>
       `).join("");
       banner.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
+      banner.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-card-hd.png")));
     }
 
     function syncAdminSuggestions() {
@@ -1005,6 +1064,15 @@
       $("admIdentifier").value = ""; $("admName").value = ""; $("admVillage").value = ""; $("admRole").value = "village_collector";
       syncAdminSuggestions(); renderAdminsListInModal(); $("manageAdminsModal").classList.add("open");
       if (scrollToListOnly) setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth" }), 80);
+    }
+
+    function pagePhotoBanner(title, L) {
+      return `
+        <div class="case-banner" data-html2canvas-ignore="true">
+          <strong style="color:var(--gold);">${escapeHtml(title)}</strong>
+          <button class="btn-photo" type="button" data-page-photo="1">${L.sharePhoto}</button>
+        </div>
+      `;
     }
 
     function renderApp() {
@@ -1121,19 +1189,22 @@
 
       if (state.tab === "cases") {
         const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
-        area.innerHTML = list.map((c, idx) => `
-          <div class="card">
+        area.innerHTML = pagePhotoBanner(L.cases, L) + (list.map((c, idx) => `
+          <div class="card" data-single-card="1">
             <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
             <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
             <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
             ${renderBesnaBox(c, L) || `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
             ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
             <div class="row-actions" data-html2canvas-ignore="true">
+              <button class="btn-photo" type="button" data-share-card="1">📷</button>
               ${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}
               <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
             </div>
           </div>
-        `).join("") || `<div class="card"><div class="muted">No cases.</div></div>`;
+        `).join("") || `<div class="card"><div class="muted">No cases.</div></div>`);
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        area.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-card-hd.png")));
         area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
           const item = state.cases.find((x) => x.id === btn.dataset.edit);
           if (!item) return;
@@ -1155,38 +1226,54 @@
         const map = new Map();
         state.members.forEach((m) => { const v = (m.village || "-").trim(); if (!state.selectedVillage || v === state.selectedVillage) map.set(v, (map.get(v) || 0) + 1); });
         const entries = [...map.entries()].filter(([v]) => !q || v.toLowerCase().includes(q));
-        area.innerHTML = entries.map(([v, cnt]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="clean-line"><b>${L.village}:</b> ${cnt}</div></div>`).join("") || `<div class="card"><div class="muted">No members.</div></div>`;
+        area.innerHTML = pagePhotoBanner(L.folders, L) + (entries.map(([v, cnt]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="clean-line"><b>${L.village}:</b> ${cnt}</div></div>`).join("") || `<div class="card"><div class="muted">No members.</div></div>`);
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
         return;
       }
 
       if (state.tab === "report") {
         const sum = state.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-        area.innerHTML = `<div class="card"><h3>📊 ${L.report}</h3><div class="clean-line"><b>Total:</b> ₹${sum.toLocaleString("en-IN")}</div></div>`;
+        area.innerHTML = pagePhotoBanner(L.report, L) + `<div class="card"><h3>📊 ${L.report}</h3><div class="clean-line"><b>Total:</b> ₹${sum.toLocaleString("en-IN")}</div></div>`;
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
         return;
       }
 
       const cObj = state.cases.find((x) => x.id === state.selectedCaseId) || state.cases[0];
       const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id && (!state.selectedVillage || p.village === state.selectedVillage)) : [];
-      area.innerHTML = `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
+      area.innerHTML = pagePhotoBanner("₹100", L) + `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
+      area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
     }
 
-    async function sharePhoto() {
-      if (typeof html2canvas !== "function") return;
+    async function shareElement(targetEl, filename = "parivar-suraksha-kavach-hd.png") {
+      if (typeof html2canvas !== "function" || !targetEl) return;
       const wm = $("photoWatermark");
+      const root = $("fullCaptureBox");
       if (wm) {
         wm.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
         wm.style.display = "block";
       }
+      root.classList.add("capturing-hd");
       try {
-        const canvas = await html2canvas($("fullCaptureBox"), { backgroundColor: "#070f24", scale: 1.25 });
-        const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+        const hdScale = Math.min(3, Math.max(2.2, (window.devicePixelRatio || 2) * 1.25));
+        const canvas = await html2canvas(targetEl, {
+          backgroundColor: "#070f24",
+          scale: hdScale,
+          useCORS: true,
+          logging: false
+        });
+        const blob = await new Promise((r) => canvas.toBlob(r, "image/png", 1.0));
         if (!blob) return;
-        const file = new File([blob], "parivar-suraksha-kavach.png", { type: "image/png" });
+        const file = new File([blob], filename, { type: "image/png" });
         if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
         else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
       } finally {
+        root.classList.remove("capturing-hd");
         if (wm) wm.style.display = "none";
       }
+    }
+
+    function sharePhoto() {
+      return shareElement($("fullCaptureBox"), "parivar-suraksha-kavach-hd.png");
     }
 
     function switchTab(tab) {
@@ -1242,6 +1329,17 @@
     });
     $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
     $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
+    $("backupJsonBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); exportFirestoreBackup(); });
+    $("restoreJsonBtn").addEventListener("click", () => {
+      $("menuDropdown")?.classList.remove("open");
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      $("restoreFileInput").value = "";
+      $("restoreFileInput").click();
+    });
+    $("restoreFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await restoreFirestoreBackup(f);
+    });
     $("admVillage").addEventListener("input", syncAdminSuggestions);
     $("fillFromMemberBtn").addEventListener("click", () => {
       const email = normEmail($("admIdentifier").value);

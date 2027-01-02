@@ -109,22 +109,22 @@
     }
     .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(2,6,23,0.92); }
 
-    /* 3D Raised Menu Buttons */
+    /* Compact 3D Raised Menu Buttons */
     .menu-dropdown {
       display: none;
       position: fixed;
       right: 10px;
-      top: 74px;
-      width: min(76vw, 300px);
-      max-height: calc(100vh - 92px);
+      top: 72px;
+      width: min(58vw, 234px);
+      max-height: calc(100vh - 88px);
       overflow-y: auto;
-      padding: 10px;
+      padding: 7px;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
       background: linear-gradient(180deg, #162b61, #091432);
-      border: 1.5px solid rgba(212, 175, 55, 0.58);
-      border-radius: 16px;
-      box-shadow: 0 22px 42px rgba(0,0,0,0.8), 0 6px 0 rgba(2,6,23,0.96), inset 0 1px 0 rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.8), 0 5px 0 rgba(2,6,23,0.96), inset 0 1px 0 rgba(255,255,255,0.16);
       z-index: 40;
     }
     .menu-dropdown.open { display: flex; }
@@ -132,39 +132,40 @@
       width: 100%;
       background: linear-gradient(180deg, #1c3575, #10204a);
       color: var(--text);
-      border: 1px solid rgba(212, 175, 55, 0.38);
-      border-radius: 12px;
-      padding: 10px 13px;
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      border-radius: 10px;
+      padding: 7px 10px;
       text-align: left;
-      font-size: 0.87rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      line-height: 1.25;
       cursor: pointer;
       transform: translateY(0);
-      box-shadow: 0 4px 0 rgba(2,6,23,0.92), 0 8px 16px -6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
+      box-shadow: 0 3px 0 rgba(2,6,23,0.92), 0 6px 12px -6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.16);
       transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
     }
     .menu-dropdown button:hover:not(:disabled) { filter: brightness(1.08); border-color: rgba(212,175,55,0.78); }
-    .menu-dropdown button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(2,6,23,0.92); }
+    .menu-dropdown button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(2,6,23,0.92); }
     .menu-dropdown button:disabled { opacity: 1; cursor: default; }
     .menu-dropdown button.menu-3d-gold {
       background: linear-gradient(180deg, #e5c352, var(--gold));
       color: #0b1736;
       font-weight: 800;
       border-color: #f3d87a;
-      box-shadow: 0 4px 0 #7c5f10, 0 8px 16px -6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.55);
+      box-shadow: 0 3px 0 #7c5f10, 0 6px 12px -6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.55);
     }
     .menu-dropdown button.menu-3d-ok {
       background: linear-gradient(180deg, #22c55e, #15803d);
       color: #ffffff;
       font-weight: 800;
       border-color: #86efac;
-      box-shadow: 0 4px 0 #052e16, 0 8px 16px -6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+      box-shadow: 0 3px 0 #052e16, 0 6px 12px -6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
     }
     .menu-dropdown button.menu-3d-danger {
       background: linear-gradient(180deg, #3b1628, #1c0b16);
       color: #fca5a5;
       border-color: rgba(239,68,68,0.55);
-      box-shadow: 0 4px 0 #450a0a, 0 8px 16px -6px rgba(0,0,0,0.55);
+      box-shadow: 0 3px 0 #450a0a, 0 6px 12px -6px rgba(0,0,0,0.55);
     }
 
     .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
@@ -373,9 +374,9 @@
     }
 
     .badge {
-      padding: 6px 10px;
-      border-radius: 11px;
-      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-size: 0.72rem;
       font-weight: 700;
       border: 1px solid var(--border);
       background: linear-gradient(180deg, rgba(212,175,55,0.22), rgba(212,175,55,0.1));
@@ -422,16 +423,16 @@
         <div id="menuDropdown" class="menu-dropdown">
           <div id="authBadge" class="badge">View-Only</div>
           <button id="langToggleBtn" type="button">🌐 Switch to English</button>
-          <button id="shareViewPhotoBtn" type="button">📷 Share Photo</button>
-          <button id="openRulesBtn" type="button">📌 Scheme & Rules</button>
-          <button id="gmailLoginBtn" type="button">Gmail Login</button>
+          <button id="shareViewPhotoBtn" type="button">📷 ફોટો શેર</button>
+          <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
+          <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
           <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
-          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change PIN</button>
+          <button id="openChangePinBtn" type="button" style="display:none;">🔑 PIN બદલો</button>
           <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
           <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
           <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
-          <button id="openCaseModalBtn" class="menu-3d-gold" type="button">+ Add Death Case</button>
-          <button id="annualReportBtn" type="button">📊 Report (WhatsApp)</button>
+          <button id="openCaseModalBtn" class="menu-3d-gold" type="button">+ અવસાન કેસ</button>
+          <button id="annualReportBtn" type="button">📊 હિસાબ (WhatsApp)</button>
           <button id="logoutBtn" class="menu-3d-danger" type="button">Logout</button>
         </div>
       </div>
@@ -459,8 +460,8 @@
         <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
 
         <section id="memberToolbar" class="toolbar" data-html2canvas-ignore="true" style="display:none;">
-          <input id="searchInput" class="field-input" type="search" placeholder="Search name, village, phone" />
-          <select id="villageFilter"><option value="">All Villages</option></select>
+          <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, મોબાઈલ શોધો" />
+          <select id="villageFilter"><option value="">બધા ગામ</option></select>
           <select id="caseFilter" style="display:none;"></select>
           <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ Member</button>
         </section>
@@ -641,7 +642,24 @@
         scheme: "યોજના", folders: "ગામ", cases: "કેસ", report: "હિસાબ", sandesh: "સંદેશ",
         date: "તારીખ", village: "ગામ", besna: "બેસણું", note: "નોંધ", open100: "₹100 લિસ્ટ ખોલો",
         editBesna: "Edit બેસણું", sharePhoto: "📷 ફોટો શેર", waShare: "📲 WhatsApp મોકલો",
-        searchPh: "નામ, ગામ, મોબાઈલ શોધો", allVillages: "બધા ગામ"
+        searchPh: "નામ, ગામ, મોબાઈલ શોધો", allVillages: "બધા ગામ",
+        menuSharePhoto: "📷 ફોટો શેર",
+        menuRules: "📌 યોજના અને નિયમો",
+        menuLogin: "Gmail થી Login",
+        menuLoginActive: "✅ Gmail સક્રિય",
+        menuPin: "🔐 Admin PIN Unlock",
+        menuChangePin: "🔑 PIN બદલો",
+        menuSplit: "⚙️ 20/5/75 સેટિંગ",
+        menuManageAdmins: "👥 એડમિન મેનેજ",
+        menuAdminList: "📋 એડમિન લિસ્ટ",
+        menuAddCase: "+ અવસાન કેસ",
+        menuReport: "📊 હિસાબ (WhatsApp)",
+        menuLogout: "Logout",
+        badgeView: "View-Only",
+        badgeNotAdmin: "Admin નથી",
+        badgePinPending: "PIN બાકી",
+        badgeSuper: "Super Admin",
+        badgeAdmin: "Admin"
       },
       en: {
         title: "Parivar Suraksha Kavach",
@@ -651,7 +669,24 @@
         scheme: "Scheme", folders: "Villages", cases: "Cases", report: "Ledger", sandesh: "Message",
         date: "Date", village: "Village", besna: "Prayer Meet", note: "Note", open100: "Open ₹100 List",
         editBesna: "Edit Prayer Meet", sharePhoto: "📷 Share Photo", waShare: "📲 Share WhatsApp",
-        searchPh: "Search name, village, phone", allVillages: "All Villages"
+        searchPh: "Search name, village, phone", allVillages: "All Villages",
+        menuSharePhoto: "📷 Share Photo",
+        menuRules: "📌 Scheme & Rules",
+        menuLogin: "Gmail Login",
+        menuLoginActive: "✅ Gmail Active",
+        menuPin: "🔐 Admin PIN Unlock",
+        menuChangePin: "🔑 Change PIN",
+        menuSplit: "⚙️ 20/5/75 Split",
+        menuManageAdmins: "👥 Manage Admins",
+        menuAdminList: "📋 Admin List",
+        menuAddCase: "+ Add Death Case",
+        menuReport: "📊 Report (WhatsApp)",
+        menuLogout: "Logout",
+        badgeView: "View-Only",
+        badgeNotAdmin: "Not Admin",
+        badgePinPending: "PIN Pending",
+        badgeSuper: "Super Admin",
+        badgeAdmin: "Admin"
       }
     };
     const t = () => I18N[state.lang] || I18N.gu;
@@ -682,24 +717,25 @@
     }
 
     function syncSuperAdminMenu() {
+      const L = t();
       const badge = $("authBadge");
       if (badge) {
-        if (!state.user) badge.textContent = "View-Only";
-        else if (!state.isFirestoreAdmin) badge.textContent = "Not Admin";
-        else if (!state.pinUnlocked) badge.textContent = "PIN બાકી";
-        else badge.textContent = isSuperAdmin() ? "Super Admin" : "Admin";
+        if (!state.user) badge.textContent = L.badgeView;
+        else if (!state.isFirestoreAdmin) badge.textContent = L.badgeNotAdmin;
+        else if (!state.pinUnlocked) badge.textContent = L.badgePinPending;
+        else badge.textContent = isSuperAdmin() ? L.badgeSuper : L.badgeAdmin;
       }
 
       const loginBtn = $("gmailLoginBtn");
       if (loginBtn) {
         loginBtn.classList.remove("menu-3d-ok");
         if (state.user && state.user.email) {
-          loginBtn.textContent = "✅ Gmail Active";
+          loginBtn.textContent = L.menuLoginActive;
           loginBtn.title = state.user.email;
           loginBtn.disabled = true;
           loginBtn.classList.add("menu-3d-ok");
         } else {
-          loginBtn.textContent = "Gmail Login";
+          loginBtn.textContent = L.menuLogin;
           loginBtn.title = "";
           loginBtn.disabled = false;
         }
@@ -740,6 +776,17 @@
       $("appTitleText").textContent = L.title;
       $("appSubText").textContent = L.sub;
       $("langToggleBtn").textContent = L.toggle;
+      $("shareViewPhotoBtn").textContent = L.menuSharePhoto;
+      $("openRulesBtn").textContent = L.menuRules;
+      $("openPinBtn").textContent = L.menuPin;
+      $("openChangePinBtn").textContent = L.menuChangePin;
+      $("openSplitModalBtn").textContent = L.menuSplit;
+      $("openManageAdminsBtn").textContent = L.menuManageAdmins;
+      $("openAdminListBtn").textContent = L.menuAdminList;
+      $("openCaseModalBtn").textContent = L.menuAddCase;
+      $("annualReportBtn").textContent = L.menuReport;
+      $("logoutBtn").textContent = L.menuLogout;
+
       $("lblMembers").textContent = L.mLbl; $("lblPaid").textContent = L.pLbl; $("lblCases").textContent = L.cLbl; $("lblCol").textContent = L.colLbl;
       $("bnScheme").textContent = L.scheme; $("bnFolders").textContent = L.folders; $("bnCases").textContent = L.cases; $("bnReport").textContent = L.report; $("bnSandesh").textContent = L.sandesh;
       const tabMap = { scheme: `📌 ${L.scheme}`, folders: `📁 ${L.folders}`, paid300: "💳 ₹300", death100: "🕯️ ₹100", cases: `📜 ${L.cases}`, report: `📊 ${L.report}`, sandesh: `🕊️ ${L.sandesh}` };

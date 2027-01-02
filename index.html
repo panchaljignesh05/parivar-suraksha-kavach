@@ -808,7 +808,7 @@
       if (nextPaid) {
         await setDoc(doc(db, "payments", pid), {
           type: "death", caseId, memberId: member.id, memberName: member.name || "", village: member.village || "",
-          amount: 100, updatedAt: serverTimestamp()
+          amount: 100, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
         }, { merge: true });
         showToast(`✅ ${member.name || "સભ્ય"} ₹100 જમા`);
       } else {
@@ -1193,16 +1193,13 @@
           const checks = [...document.querySelectorAll("#mDeathCasesBox input[type='checkbox'][data-mcase]")];
           for (const cb of checks) {
             const caseId = cb.dataset.mcase;
-            const wantPaid = cb.checked;
-            const alreadyPaid = hasPaidDeath100(caseId, m.id);
-            if (wantPaid === alreadyPaid) continue;
             const pid = deathPaymentId(caseId, m.id);
-            if (wantPaid) {
+            if (cb.checked) {
               await setDoc(doc(db, "payments", pid), {
                 type: "death", caseId, memberId: m.id,
                 memberName: name || m.name || "",
                 village: village || m.village || "",
-                amount: 100, updatedAt: serverTimestamp()
+                amount: 100, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
               }, { merge: true });
             } else {
               await deleteDoc(doc(db, "payments", pid));
@@ -1284,7 +1281,7 @@
     });
     onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) syncAdminSuggestions(); renderApp(); });
     onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
-    onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(collection(db, "payments"), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
 
     setTimeout(() => { $("splashScreen")?.classList.add("hide"); setTimeout(() => $("splashScreen")?.remove(), 350); }, 900);

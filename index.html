@@ -39,7 +39,8 @@
         0 3px 0 rgba(2, 6, 23, 0.92),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -49,6 +50,8 @@
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 96px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     #splashScreen {
@@ -75,7 +78,7 @@
       box-shadow: 0 16px 34px rgba(0,0,0,0.65), 0 6px 0 rgba(2,6,23,0.92), 0 0 24px rgba(212,175,55,0.28);
     }
 
-    #fullCaptureBox { background: linear-gradient(180deg, var(--bg), #0d1a3a); }
+    #fullCaptureBox { background: linear-gradient(180deg, var(--bg), #0d1a3a); width: 100%; }
 
     header {
       position: sticky;
@@ -90,8 +93,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      width: 100%;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; flex: 1; }
     .brand-logo {
       width: 64px;
       height: 64px;
@@ -118,7 +122,6 @@
     }
     .icon-btn:active { transform: translateY(2px); }
 
-    /* Compact 3D Raised Menu Buttons */
     .menu-dropdown {
       display: none;
       position: fixed;
@@ -176,8 +179,8 @@
       box-shadow: 0 3px 0 #450a0a, 0 6px 12px -6px rgba(0,0,0,0.55);
     }
 
-    .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
-    #captureArea { border-radius: 18px; padding: 4px; animation: fadePage 0.22s ease; }
+    .container { width: 100%; max-width: 980px; margin: 0 auto; padding: 12px 14px; }
+    #captureArea { border-radius: 18px; padding: 4px; width: 100%; animation: fadePage 0.22s ease; }
     @keyframes fadePage { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .stats {
@@ -185,6 +188,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 12px;
+      align-items: stretch;
     }
     @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .stat-card {
@@ -192,6 +196,10 @@
       border: 1.5px solid rgba(212, 175, 55, 0.46);
       border-radius: 15px;
       padding: 10px 12px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       box-shadow: var(--box-3d);
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
@@ -227,6 +235,7 @@
       padding: 14px 15px;
       margin-bottom: 14px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       box-shadow: var(--box-3d);
     }
@@ -236,6 +245,7 @@
       border-radius: 16px;
       padding: 14px 15px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
       box-shadow: var(--box-3d);
       transition: transform 0.16s ease, border-color 0.16s ease;
@@ -244,16 +254,23 @@
     .clean-title { font-weight: 800; font-size: 1.05rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.28); text-shadow: 0 2px 5px rgba(0,0,0,0.55); }
     .clean-line { font-size: 0.9rem; color: #e2e8f0; line-height: 1.45; }
     .clean-line b { color: #f3d87a; margin-right: 4px; }
-    .clean-line.besna {
-      color: #86efac;
-      background: linear-gradient(180deg, rgba(34,197,94,0.18), rgba(22,163,74,0.09));
-      border: 1px solid rgba(34,197,94,0.38);
+    .clean-line.note { color: var(--muted); font-style: italic; }
+
+    /* Structured 3D Besna Box */
+    .besna-box {
+      background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(7, 24, 34, 0.9));
+      border: 1.5px solid rgba(34, 197, 94, 0.45);
       border-left: 4px solid var(--ok);
-      padding: 7px 10px;
-      border-radius: 10px;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3px;
       box-shadow: var(--box-3d-sm);
     }
-    .clean-line.note { color: var(--muted); font-style: italic; }
+    .besna-head { font-weight: 800; font-size: 0.88rem; color: #86efac; margin-bottom: 2px; }
+    .besna-line { font-size: 0.86rem; color: #e2e8f0; line-height: 1.38; }
+    .besna-line b { color: #bbf7d0; font-weight: 700; margin-right: 4px; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .field-input, select {
@@ -264,6 +281,7 @@
       padding: 10px 12px;
       font-size: 0.94rem;
       width: 100%;
+      max-width: 100%;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 3px 0 rgba(2,6,23,0.88);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -288,13 +306,14 @@
     .btn-outline { background: linear-gradient(180deg, rgba(24,46,102,0.78), rgba(16,31,69,0.95)); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px; cursor: pointer; font-size: 0.85rem; box-shadow: var(--box-3d-sm); transition: transform 0.12s ease; }
     .btn-outline:active { transform: translateY(2px); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
     .card {
       background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%);
       border: 1.5px solid rgba(212,175,55,0.5);
       border-radius: 16px;
       padding: 15px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
       box-shadow: var(--box-3d);
       transition: transform 0.16s ease, border-color 0.16s ease;
@@ -303,8 +322,6 @@
     .card h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.25); }
     .muted { color: var(--muted); font-size: 0.87rem; line-height: 1.45; }
     .row-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
-    .pill-ok { color: var(--ok); font-weight: 700; font-size: 0.88rem; }
-    .pill-warn { color: #f59e0b; font-weight: 700; font-size: 0.88rem; }
 
     .case-banner {
       grid-column: 1 / -1;
@@ -320,7 +337,6 @@
       box-shadow: var(--box-3d);
     }
 
-    /* All Scheme & Sandesh Boxes in 3D */
     .scheme-card {
       grid-column: 1 / -1;
       background: linear-gradient(160deg, #172d66, #0b1736);
@@ -328,6 +344,7 @@
       border-radius: 20px;
       padding: 18px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       box-shadow: 0 20px 38px -12px rgba(0,0,0,0.8), 0 6px 0 rgba(2,6,23,0.96), inset 0 1px 0 rgba(255,255,255,0.2);
     }
@@ -350,7 +367,7 @@
       font-weight: 800;
       box-shadow: 0 4px 0 #7c5f10, 0 10px 20px -8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.55);
     }
-    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
     .calc-item {
       background: linear-gradient(160deg, rgba(25,48,107,0.88), rgba(7,15,36,0.92));
       border: 1.5px solid rgba(212,175,55,0.42);
@@ -361,8 +378,7 @@
     .calc-item .k { font-size: 0.82rem; color: var(--muted); }
     .calc-item .v { font-size: 1.16rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
 
-    /* 3D Timeline Boxes (Sandesh) */
-    .tl-list { display: grid; gap: 7px; }
+    .tl-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
     .tl-row {
       display: flex;
       gap: 10px;
@@ -376,13 +392,13 @@
     .tl-row strong { color: var(--gold); min-width: 84px; flex-shrink: 0; font-size: 0.88rem; }
     .tl-row span { font-size: 0.9rem; color: #f1f5f9; line-height: 1.38; }
 
-    /* 3D Rules Box */
     .rules-box {
       background: linear-gradient(160deg, rgba(22,43,98,0.88), rgba(7,15,36,0.94));
       border: 1.5px solid rgba(212,175,55,0.44);
       border-radius: 15px;
       padding: 12px 14px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       box-shadow: var(--box-3d);
     }
@@ -427,7 +443,7 @@
       bottom: 0;
       z-index: 35;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       background: linear-gradient(180deg, rgba(19, 37, 84, 0.98), rgba(7, 15, 36, 0.99));
       backdrop-filter: blur(12px);
@@ -492,6 +508,7 @@
       border-radius: 14px;
       padding: 11px 12px;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       box-shadow: var(--box-3d);
     }
@@ -607,6 +624,8 @@
         <input id="cBesnaDate" class="field-input" type="date" />
         <input id="cBesnaTime" class="field-input" type="text" placeholder="Time" />
         <input id="cBesnaAddress" class="field-input" type="text" placeholder="Address / Venue" />
+        <input id="cBesnaVillage" class="field-input" type="text" placeholder="Besna Village (ગામ)" />
+        <input id="cBesnaCity" class="field-input" type="text" placeholder="Besna City (શહેર)" />
       </div>
       <input id="cNote" class="field-input" type="text" placeholder="Note" />
       <div class="modal-footer">
@@ -754,7 +773,8 @@
         toggle: "🌐 Switch to English",
         mLbl: "કુલ સભ્યો (લક્ષ્ય 1000)", pLbl: "₹300 ફી ભરેલા", cLbl: "અવસાન કેસ", colLbl: "અંદાજિત કલેક્શન",
         scheme: "યોજના", folders: "ગામ", cases: "કેસ", report: "હિસાબ", sandesh: "સંદેશ",
-        date: "તારીખ", village: "ગામ", besna: "બેસણું", note: "નોંધ", open100: "₹100 લિસ્ટ ખોલો",
+        date: "તારીખ", time: "સમય", address: "સરનામું", place: "ગામ / શહેર",
+        village: "ગામ", besna: "બેસણું", note: "નોંધ", open100: "₹100 લિસ્ટ ખોલો",
         editBesna: "Edit બેસણું", sharePhoto: "📷 ફોટો શેર", waShare: "📲 WhatsApp મોકલો",
         searchPh: "નામ, ગામ, મોબાઈલ શોધો", allVillages: "બધા ગામ",
         menuSharePhoto: "📷 ફોટો શેર", menuRules: "📌 યોજના અને નિયમો", menuLogin: "Gmail થી Login",
@@ -770,7 +790,8 @@
         toggle: "🌐 ગુજરાતીમાં જુઓ",
         mLbl: "Total Members (Goal 1000)", pLbl: "₹300 Paid", cLbl: "Death Cases", colLbl: "Est. Collection",
         scheme: "Scheme", folders: "Villages", cases: "Cases", report: "Ledger", sandesh: "Message",
-        date: "Date", village: "Village", besna: "Prayer Meet", note: "Note", open100: "Open ₹100 List",
+        date: "Date", time: "Time", address: "Address", place: "Village / City",
+        village: "Village", besna: "Prayer Meet", note: "Note", open100: "Open ₹100 List",
         editBesna: "Edit Prayer Meet", sharePhoto: "📷 Share Photo", waShare: "📲 Share WhatsApp",
         searchPh: "Search name, village, phone", allVillages: "All Villages",
         menuSharePhoto: "📷 Share Photo", menuRules: "📌 Scheme & Rules", menuLogin: "Gmail Login",
@@ -885,8 +906,19 @@
       document.querySelectorAll(".tab-btn").forEach((b) => { if (tabMap[b.dataset.tab]) b.textContent = tabMap[b.dataset.tab]; });
     }
 
-    function buildBesnaLine(c) {
-      return [c.besnaDate ? `${formatDateDMY(c.besnaDate)}` : "", c.besnaTime || "", c.besnaAddress || ""].filter(Boolean).join(" • ");
+    function renderBesnaBox(c, L) {
+      const hasAny = c.besnaDate || c.besnaTime || c.besnaAddress || c.besnaVillage || c.besnaCity;
+      if (!hasAny) return "";
+      const place = [c.besnaVillage, c.besnaCity].filter(Boolean).join(", ");
+      return `
+        <div class="besna-box">
+          <div class="besna-head">${escapeHtml(L.besna)}</div>
+          ${c.besnaDate ? `<div class="besna-line"><b>${escapeHtml(L.date)}:</b> ${escapeHtml(formatDateDMY(c.besnaDate))}</div>` : ""}
+          ${c.besnaTime ? `<div class="besna-line"><b>${escapeHtml(L.time)}:</b> ${escapeHtml(c.besnaTime)}</div>` : ""}
+          ${c.besnaAddress ? `<div class="besna-line"><b>${escapeHtml(L.address)}:</b> ${escapeHtml(c.besnaAddress)}</div>` : ""}
+          ${place ? `<div class="besna-line"><b>${escapeHtml(L.place)}:</b> ${escapeHtml(place)}</div>` : ""}
+        </div>
+      `;
     }
 
     function renderActiveDeathBanner() {
@@ -901,21 +933,18 @@
       });
       if (!activeCases.length) { banner.style.display = "none"; return; }
       banner.style.display = "grid";
-      banner.innerHTML = activeCases.map((c) => {
-        const b = buildBesnaLine(c);
-        return `
-          <div class="death-main-item">
-            <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
-            <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
-            <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
-            ${b ? `<div class="clean-line besna"><b>${L.besna}:</b> ${escapeHtml(b)}</div>` : ""}
-            ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
-            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
-              <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
-            </div>
+      banner.innerHTML = activeCases.map((c) => `
+        <div class="death-main-item">
+          <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
+          <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+          <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+          ${renderBesnaBox(c, L)}
+          ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
+          <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+            <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
       banner.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
     }
 
@@ -1092,22 +1121,19 @@
 
       if (state.tab === "cases") {
         const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
-        area.innerHTML = list.map((c, idx) => {
-          const b = buildBesnaLine(c);
-          return `
-            <div class="card">
-              <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
-              <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
-              <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
-              ${b ? `<div class="clean-line besna"><b>${L.besna}:</b> ${escapeHtml(b)}</div>` : `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
-              ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
-              <div class="row-actions" data-html2canvas-ignore="true">
-                ${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}
-                <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
-              </div>
+        area.innerHTML = list.map((c, idx) => `
+          <div class="card">
+            <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
+            <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+            <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+            ${renderBesnaBox(c, L) || `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
+            ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
+            <div class="row-actions" data-html2canvas-ignore="true">
+              ${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}
+              <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
             </div>
-          `;
-        }).join("") || `<div class="card"><div class="muted">No cases.</div></div>`;
+          </div>
+        `).join("") || `<div class="card"><div class="muted">No cases.</div></div>`;
         area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
           const item = state.cases.find((x) => x.id === btn.dataset.edit);
           if (!item) return;
@@ -1116,7 +1142,9 @@
           $("cName").value = item.memberName || ""; $("cVillage").value = item.village || "";
           $("cDate").value = item.date || ""; $("cDateText").value = isoToDmy(item.date);
           $("cBesnaDate").value = item.besnaDate || ""; $("cBesnaDateText").value = isoToDmy(item.besnaDate);
-          $("cBesnaTime").value = item.besnaTime || ""; $("cBesnaAddress").value = item.besnaAddress || ""; $("cNote").value = item.note || "";
+          $("cBesnaTime").value = item.besnaTime || ""; $("cBesnaAddress").value = item.besnaAddress || "";
+          $("cBesnaVillage").value = item.besnaVillage || ""; $("cBesnaCity").value = item.besnaCity || "";
+          $("cNote").value = item.note || "";
           $("caseModal").classList.add("open");
         }));
         area.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
@@ -1250,7 +1278,15 @@
       if (!name || !dateIso) return showToast("Name & Date required", true);
       const payload = { memberName: name, village: $("cVillage").value.trim(), date: dateIso, note: $("cNote").value.trim() };
       if (state.editingCaseId) {
-        await updateDoc(doc(db, "cases", state.editingCaseId), { ...payload, besnaDate: dmyToIso($("cBesnaDateText").value) || $("cBesnaDate").value, besnaTime: $("cBesnaTime").value.trim(), besnaAddress: $("cBesnaAddress").value.trim(), updatedAt: serverTimestamp() });
+        await updateDoc(doc(db, "cases", state.editingCaseId), {
+          ...payload,
+          besnaDate: dmyToIso($("cBesnaDateText").value) || $("cBesnaDate").value,
+          besnaTime: $("cBesnaTime").value.trim(),
+          besnaAddress: $("cBesnaAddress").value.trim(),
+          besnaVillage: $("cBesnaVillage").value.trim(),
+          besnaCity: $("cBesnaCity").value.trim(),
+          updatedAt: serverTimestamp()
+        });
       } else {
         await addDoc(collection(db, "cases"), { ...payload, amount: 100, createdAt: serverTimestamp() });
       }

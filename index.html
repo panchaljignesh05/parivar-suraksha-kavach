@@ -242,7 +242,8 @@
 
     .tl-list { display: grid; gap: 9px; }
     .tl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(160deg, #203978, #0b1736); border: 1.5px solid rgba(212,175,55,0.45); border-radius: 13px; padding: 11px 13px; box-shadow: var(--box-3d-sm); }
-    .tl-row strong { color: var(--gold); }
+    .tl-row strong { color: var(--gold); white-space: nowrap; flex-shrink: 0; }
+    .tl-row span { text-align: right; line-height: 1.45; }
 
     .photo-watermark {
       display: none; margin-top: 12px; padding: 8px 10px; border-radius: 13px;
@@ -1139,9 +1140,51 @@
       }
 
       const timeline = isEn
-        ? [["20 yrs", "Still studying."], ["40 yrs", "Settling down."], ["60 yrs", "Family duties."], ["80 yrs", "Community stays."]]
-        : [["20 વર્ષ", "અભ્યાસ."], ["40 વર્ષ", "સેટલ થવાની દોડ."], ["60 વર્ષ", "જવાબદારી."], ["80 વર્ષ", "સમાજ અને પરિવાર જ સાથે રહે."]];
-      area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><h2>🕊️ ${isEn ? "Unity Message" : "સમાજ સંદેશ"}</h2></div><div class="tl-list">${timeline.map(([a, txt]) => `<div class="tl-row"><strong>${escapeHtml(a)}</strong><span>${escapeHtml(txt)}</span></div>`).join("")}</div><div class="scheme-footer-banner">${isEn ? "One for All, All for One." : "એક માટે સૌ, સૌ માટે એક."}</div></div>`;
+        ? [
+            ["20 yrs", "Education and dreams — building the foundation of life."],
+            ["40 yrs", "Career and responsibilities — running to settle down."],
+            ["60 yrs", "Family duties — carrying everyone's hopes together."],
+            ["80 yrs", "When strength fades, only family and community stand beside us."]
+          ]
+        : [
+            ["20 વર્ષ", "અભ્યાસ અને સપનાં — જીવનના પાયાનો સમય."],
+            ["40 વર્ષ", "કારકિર્દી અને સંઘર્ષ — સેટલ થવાની દોડ."],
+            ["60 વર્ષ", "કુટુંબની જવાબદારી — સૌની આશાઓનો ભાર."],
+            ["80 વર્ષ", "શરીર થાકે ત્યારે સમાજ અને પરિવાર જ ખભેખભા મિલાવી સાથે રહે."]
+          ];
+
+      area.innerHTML = `
+        <div class="scheme-card">
+          <div class="scheme-top">
+            <div class="muted">${escapeHtml(L.sub)}</div>
+            <h2>🕊️ ${isEn ? "Unity Message" : "સમાજ સંદેશ"}</h2>
+          </div>
+          <div class="tl-list">
+            ${timeline.map(([a, txt]) => `<div class="tl-row"><strong>${escapeHtml(a)}</strong><span>${escapeHtml(txt)}</span></div>`).join("")}
+          </div>
+          <div class="rules-box">
+            <div class="clean-line">
+              ${isEn
+                ? "Good times bring acquaintances, but tough times test true belonging. Parivar Suraksha Kavach is our shared promise so no family feels alone."
+                : "સુખમાં સૌ મળે, પણ દુઃખમાં ખરી ઓળખ થાય છે. પરિવાર સુરક્ષા કવચ એ આપણો સહિયારો સંકલ્પ છે — જેથી કોઈ પરિવાર એકલો ન પડે."}
+            </div>
+          </div>
+          <div class="scheme-footer-banner">
+            ${isEn ? "One for All, All for One." : "એક માટે સૌ, સૌ માટે એક."}
+          </div>
+          <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+            <button class="btn-photo" type="button" id="sandeshPhotoBtn">${L.sharePhoto}</button>
+            <button class="btn-wa" type="button" id="sandeshWaBtn">${L.waShare}</button>
+          </div>
+        </div>`;
+
+      $("sandeshPhotoBtn")?.addEventListener("click", sharePhoto);
+      $("sandeshWaBtn")?.addEventListener("click", () => {
+        const msg = isEn
+          ? `*${L.title} — Unity Message*\n20 yrs: Education & dreams\n40 yrs: Career & responsibilities\n60 yrs: Family duties\n80 yrs: Family & community stand together\n*One for All, All for One.*\n${APP_URL}`
+          : `*${L.title} — સમાજ સંદેશ*\n• 20 વર્ષ: અભ્યાસ અને સપનાં\n• 40 વર્ષ: કારકિર્દી અને સંઘર્ષ\n• 60 વર્ષ: કુટુંબની જવાબદારી\n• 80 વર્ષ: સમાજ અને પરિવાર જ સાથે રહે\n*એક માટે સૌ, સૌ માટે એક.*\n${APP_URL}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      });
     }
 
     async function shareElement(targetEl, filename = "parivar-suraksha-kavach-hd.png") {

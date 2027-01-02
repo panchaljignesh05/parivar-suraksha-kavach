@@ -3,478 +3,872 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>પરિવાર સુરક્ષા કવચ — Parivar Suraksha Kavach</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>પરિવાર સુરક્ષા કવચ • Parivar Suraksha Kavach</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1736" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="પરિવાર સુરક્ષા કવચ" />
+  <meta property="og:description" content="શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક" />
+  <meta property="og:url" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/" />
+  <meta property="og:image" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" />
+
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
+    :root {
+      --navy: #0b1736;
+      --navy-2: #132554;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --bg: #070f24;
+      --card: #101f45;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: rgba(212, 175, 55, 0.38);
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --wa: #16a34a;
+      --box-3d:
+        0 10px 20px -8px rgba(0, 0, 0, 0.72),
+        0 4px 0 rgba(2, 6, 23, 0.94),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(212, 175, 55, 0.14);
+      --box-3d-sm:
+        0 6px 14px -6px rgba(0, 0, 0, 0.65),
+        0 3px 0 rgba(2, 6, 23, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
-      background: radial-gradient(circle at top, #172554, #090d16 65%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, "Noto Sans Gujarati", sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.16), transparent 45%),
+        linear-gradient(180deg, var(--bg), #0d1a3a);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 96px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
-    .glass-card {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      backdrop-filter: blur(8px);
+
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at top, #132554, #070f24 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 20px; text-align: center; transition: opacity 0.35s ease;
     }
-    .export-stage {
-      background: #ffffff !important;
-      color: #0f172a !important;
-      border: 3px solid #0f172a !important;
-      box-shadow: 0 0 0 4px #f59e0b inset !important;
-      padding: 20px !important;
-      border-radius: 14px !important;
+    #splashScreen.hide { opacity: 0; pointer-events: none; }
+    #splashScreen img {
+      width: 140px; height: 140px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.65), 0 6px 0 rgba(2,6,23,0.92), 0 0 24px rgba(212,175,55,0.28);
     }
-    .besna-box-3d {
-      background: linear-gradient(145deg, #ecfdf5, #d1fae5);
-      border: 2px solid #059669;
-      border-radius: 12px;
-      padding: 12px;
-      color: #064e3b;
+
+    #fullCaptureBox { background: linear-gradient(180deg, var(--bg), #0d1a3a); width: 100%; }
+    .capturing-hd header, .capturing-hd .modal-backdrop { backdrop-filter: none !important; }
+    .capturing-hd, .capturing-hd * { text-shadow: none !important; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+    .export-stage { position: fixed; left: -9999px; top: 0; width: 600px; padding: 18px; background: #070f24; z-index: -1; }
+    .export-stage header { position: static !important; backdrop-filter: none !important; background: #0b1736 !important; box-shadow: none !important; border-bottom: 2px solid #d4af37 !important; border-radius: 16px !important; margin-bottom: 12px !important; }
+    .export-stage .stat-card, .export-stage .card, .export-stage .death-main-item, .export-stage .scheme-card, .export-stage .calc-item, .export-stage .tl-row, .export-stage .rules-box, .export-stage .rules-list li, .export-stage .scheme-top, .export-stage .scheme-footer-banner {
+      transform: none !important; transition: none !important; box-shadow: none !important; background: #0d1d45 !important; border: 1.5px solid #d4af37 !important; border-radius: 16px !important;
     }
-    .tab-btn.active {
-      background: #f59e0b;
-      color: #090d16;
-      font-weight: 700;
+    .export-stage .scheme-highlight { transform: none !important; transition: none !important; box-shadow: none !important; background: #d4af37 !important; color: #0b1736 !important; }
+    .export-stage .besna-box { transform: none !important; transition: none !important; box-shadow: none !important; background: #0b2626 !important; border: 1.5px solid #22c55e !important; border-left: 4px solid #22c55e !important; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(180deg, rgba(19, 37, 84, 0.98), rgba(11, 23, 54, 0.96));
+      backdrop-filter: blur(10px); border-bottom: 2px solid rgba(212, 175, 55, 0.48);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.16);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%;
     }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .brand-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); box-shadow: 0 8px 18px rgba(0,0,0,0.55), 0 3px 0 rgba(2,6,23,0.92), 0 0 14px rgba(212,175,55,0.22); flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 1.24rem; color: var(--gold); line-height: 1.18; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+    .brand p { margin: 3px 0 0; font-size: 0.76rem; color: var(--muted); line-height: 1.32; }
+
+    .header-right { display: flex; align-items: center; gap: 7px; position: relative; flex-shrink: 0; }
+    .icon-btn { background: linear-gradient(180deg, #1a316b, var(--card)); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 13px; font-size: 1.12rem; cursor: pointer; box-shadow: var(--box-3d-sm); }
+    .menu-dropdown {
+      display: none; position: fixed; right: 10px; top: 72px; width: min(60vw, 240px); max-height: calc(100vh - 88px); overflow-y: auto;
+      padding: 7px; flex-direction: column; gap: 5px; background: linear-gradient(180deg, #162b61, #091432);
+      border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 14px; box-shadow: 0 18px 36px rgba(0,0,0,0.8), 0 5px 0 rgba(2,6,23,0.96), inset 0 1px 0 rgba(255,255,255,0.16); z-index: 40;
+    }
+    .menu-dropdown.open { display: flex; }
+    .menu-dropdown button { width: 100%; background: linear-gradient(180deg, #1c3575, #10204a); color: var(--text); border: 1px solid rgba(212, 175, 55, 0.36); border-radius: 10px; padding: 7px 10px; text-align: left; font-size: 0.8rem; font-weight: 600; cursor: pointer; box-shadow: var(--box-3d-sm); }
+    .menu-dropdown button.menu-3d-gold { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; font-weight: 800; border-color: #f3d87a; }
+    .menu-dropdown button.menu-3d-ok { background: linear-gradient(180deg, #22c55e, #15803d); color: #ffffff; font-weight: 800; border-color: #86efac; }
+    .menu-dropdown button.menu-3d-danger { background: linear-gradient(180deg, #3b1628, #1c0b16); color: #fca5a5; border-color: rgba(239,68,68,0.55); }
+
+    .container { width: 100%; max-width: 980px; margin: 0 auto; padding: 12px 14px; }
+    #captureArea { border-radius: 18px; padding: 4px; width: 100%; }
+
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .stat-card { background: linear-gradient(165deg, #1b316b, var(--card)); border: 1.5px solid rgba(212, 175, 55, 0.46); border-radius: 15px; padding: 10px 12px; min-height: 76px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--box-3d); }
+    .stat-card .label { font-size: 0.74rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.24rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { background: linear-gradient(180deg, #182e66, var(--card)); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; font-size: 0.84rem; cursor: pointer; box-shadow: var(--box-3d-sm); }
+    .tab-btn.active { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; font-weight: 800; border-color: #f3d87a; }
+
+    .death-main-banner { background: linear-gradient(145deg, #251f42, #132554); border: 2px solid var(--gold); border-radius: 18px; padding: 14px 15px; margin-bottom: 14px; display: grid; gap: 12px; box-shadow: var(--box-3d); }
+    .death-main-item { background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%); border: 1.5px solid rgba(212, 175, 55, 0.56); border-radius: 16px; padding: 14px 15px; display: grid; gap: 6px; box-shadow: var(--box-3d); }
+    .clean-title { font-weight: 800; font-size: 1.05rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.28); }
+    .clean-line { font-size: 0.9rem; color: #e2e8f0; line-height: 1.45; }
+    .clean-line b { color: #f3d87a; margin-right: 4px; }
+    .clean-line.note { color: var(--muted); font-style: italic; }
+
+    .besna-box { background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(7, 24, 34, 0.9)); border: 1.5px solid rgba(34, 197, 94, 0.45); border-left: 4px solid var(--ok); border-radius: 12px; padding: 9px 11px; display: grid; gap: 3px; box-shadow: var(--box-3d-sm); }
+    .besna-head { font-weight: 800; font-size: 0.88rem; color: #86efac; }
+    .besna-line { font-size: 0.86rem; color: #e2e8f0; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .field-input, select { background: linear-gradient(180deg, #0d1c40, var(--card)); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-size: 0.94rem; width: 100%; box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 3px 0 rgba(2,6,23,0.88); }
+    .toolbar .field-input { flex: 1 1 200px; }
+    .toolbar select { flex: 0 1 180px; }
+    .date-row { display: flex; gap: 8px; align-items: center; }
+    .date-row .field-input { flex: 1; }
+
+    .btn-gold { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 800; cursor: pointer; font-size: 0.85rem; box-shadow: 0 4px 0 #7c5f10; }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-wa { background: linear-gradient(180deg, #22c55e, var(--wa)); color: #fff; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 4px 0 #14532d; }
+    .btn-photo { background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 4px 0 #1e3a8a; }
+    .btn-outline { background: linear-gradient(180deg, rgba(24,46,102,0.78), rgba(16,31,69,0.95)); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px; cursor: pointer; font-size: 0.85rem; box-shadow: var(--box-3d-sm); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+    .card { background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%); border: 1.5px solid rgba(212,175,55,0.5); border-radius: 16px; padding: 15px; display: grid; gap: 6px; box-shadow: var(--box-3d); }
+    .card.inactive-folder { opacity: 0.65; border-style: dashed; }
+    .card h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.25); }
+    .muted { color: var(--muted); font-size: 0.87rem; line-height: 1.45; }
+    .row-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+    .case-banner { grid-column: 1 / -1; background: linear-gradient(160deg, #1b3473, var(--navy-2)); border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px 15px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; box-shadow: var(--box-3d); }
+
+    .scheme-card { grid-column: 1 / -1; background: linear-gradient(160deg, #172d66, #0b1736); border: 2px solid var(--gold); border-radius: 20px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 20px 38px -12px rgba(0,0,0,0.8), 0 6px 0 rgba(2,6,23,0.96); }
+    .scheme-top { background: linear-gradient(180deg, rgba(27,52,115,0.75), rgba(11,23,54,0.85)); border: 1.5px solid rgba(212,175,55,0.45); border-radius: 15px; text-align: center; padding: 13px 14px; }
+    .scheme-top h2 { margin: 4px 0 0; color: var(--gold); font-size: 1.32rem; }
+    .scheme-highlight { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; border-radius: 14px; padding: 11px 14px; text-align: center; font-weight: 800; }
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+    .calc-item { background: linear-gradient(160deg, rgba(25,48,107,0.88), rgba(7,15,36,0.92)); border: 1.5px solid rgba(212,175,55,0.42); border-radius: 14px; padding: 12px 13px; }
+    .calc-item .k { font-size: 0.82rem; color: var(--muted); }
+    .calc-item .v { font-size: 1.16rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
+    .rules-box { background: linear-gradient(160deg, rgba(22,43,98,0.88), rgba(7,15,36,0.94)); border: 1.5px solid rgba(212,175,55,0.44); border-radius: 15px; padding: 12px 14px; display: grid; gap: 8px; }
+    .rules-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 0.92rem; }
+    .rules-list li { background: linear-gradient(160deg, rgba(27,52,115,0.75), rgba(10,22,52,0.9)); border: 1px solid rgba(212,175,55,0.32); border-left: 3px solid var(--gold); border-radius: 10px; padding: 8px 11px; }
+    .scheme-footer-banner { background: linear-gradient(180deg, rgba(34,197,94,0.26), rgba(22,163,74,0.14)); border: 1.5px solid rgba(34,197,94,0.58); border-radius: 14px; padding: 12px 14px; text-align: center; font-weight: 800; color: #dcfce7; }
+
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: linear-gradient(180deg, rgba(19, 37, 84, 0.98), rgba(7, 15, 36, 0.99)); border-top: 1.5px solid rgba(212, 175, 55, 0.48); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+    .bnav-btn { background: transparent; border: 1px solid transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 11px; font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+    .bnav-btn.active { color: var(--gold); background: rgba(212,175,55,0.18); border-color: rgba(212,175,55,0.45); }
+
+    .badge { padding: 4px 8px; border-radius: 9px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--border); background: rgba(212,175,55,0.18); color: var(--gold); text-align: center; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.76); backdrop-filter: blur(5px); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; background: linear-gradient(165deg, #1a316b, var(--navy-2)); border: 1.5px solid rgba(212,175,55,0.52); border-radius: 18px; padding: 18px; display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; }
+    .modal h3 { margin: 0 0 4px; color: var(--gold); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; padding: 6px 9px; border-radius: 10px; background: rgba(16,31,69,0.75); border: 1px solid rgba(212,175,55,0.25); }
+    .box-panel { background: linear-gradient(160deg, rgba(16,33,77,0.82), rgba(7,15,36,0.92)); border: 1.5px solid rgba(212,175,55,0.42); border-radius: 14px; padding: 11px 12px; display: grid; gap: 8px; }
+    .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border-radius: 10px; background: rgba(16,31,69,0.75); border: 1px solid rgba(212,175,55,0.24); gap: 8px; font-size: 0.85rem; }
+    .switch-btn { min-width: 64px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+    .switch-btn.on { background: linear-gradient(180deg, #22c55e, #15803d); color: #fff; border-color: #86efac; }
+    .switch-btn.off { background: rgba(255,255,255,0.08); color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(120px); background: var(--navy); color: var(--text); border: 1.5px solid var(--gold); border-radius: 13px; padding: 10px 16px; font-size: 0.88rem; z-index: 80; transition: transform 0.25s ease; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-color: var(--danger); color: #fecaca; }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-5">
-  <div class="max-w-6xl mx-auto space-y-4">
+<body>
+  <div id="splashScreen">
+    <img src="./icon-512.png" crossorigin="anonymous" alt="Logo" />
+    <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
+    <div class="muted">Parivar Suraksha Kavach</div>
+  </div>
 
-    <header class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 id="appTitle" class="text-xl sm:text-2xl font-extrabold text-amber-300">પરિવાર સુરક્ષા કવચ</h1>
-        <p class="text-xs sm:text-sm text-slate-300">શ્રી બેતાળીસ પંચાલ સેવા સમિતિ — પરદેશી ગ્રુપ (૪૨ ગામ)</p>
+  <div id="fullCaptureBox">
+    <header id="mainHeader">
+      <div class="brand-wrap">
+        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" crossorigin="anonymous" alt="Logo" />
+        <div class="brand">
+          <h1 id="appTitleText">પરિવાર સુરક્ષા કવચ</h1>
+          <p id="appSubText">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span id="roleBadge" class="px-2.5 py-1 rounded-full bg-slate-800 border border-amber-400/40 text-amber-200">GUEST</span>
-        <button onclick="toggleLang()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600">ગુજરાતી / EN</button>
-        <button id="btnAuth" onclick="handleAuthClick()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold">Gmail Login</button>
-        <button id="btnLockPin" onclick="lockPinSession()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/40">Lock PIN</button>
+      <div class="header-right" data-html2canvas-ignore="true">
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
+        <div id="menuDropdown" class="menu-dropdown">
+          <div id="authBadge" class="badge">View-Only</div>
+          <button id="langToggleBtn" type="button">🌐 Switch to English</button>
+          <button id="shareViewPhotoBtn" type="button">📷 ફોટો શેર</button>
+          <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
+          <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
+          <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
+          <button id="openChangePinBtn" type="button" style="display:none;">🔑 PIN બદલો</button>
+          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
+          <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
+          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
+          <button id="backupJsonBtn" type="button" style="display:none;">💾 Backup JSON</button>
+          <button id="restoreJsonBtn" type="button" style="display:none;">♻️ Restore JSON</button>
+          <button id="openCaseModalBtn" class="menu-3d-gold" type="button">+ અવસાન કેસ</button>
+          <button id="annualReportBtn" type="button">📊 હિસાબ (WhatsApp)</button>
+          <button id="logoutBtn" class="menu-3d-danger" type="button">Logout</button>
+        </div>
       </div>
     </header>
 
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="glass-card rounded-xl p-3"><div class="text-xs text-slate-400">સભ્યો</div><div id="statMembers" class="text-2xl font-bold text-amber-300">0</div></div>
-      <div class="glass-card rounded-xl p-3"><div class="text-xs text-slate-400">₹300 ભરેલા</div><div id="statFee300" class="text-2xl font-bold text-emerald-300">0</div></div>
-      <div class="glass-card rounded-xl p-3"><div class="text-xs text-slate-400">અવસાન કેસ</div><div id="statCases" class="text-2xl font-bold text-rose-300">0</div></div>
-      <div class="glass-card rounded-xl p-3"><div class="text-xs text-slate-400">₹100 કલેક્શન</div><div id="statCollection" class="text-2xl font-bold text-sky-300">₹0</div></div>
-    </section>
+    <input id="restoreFileInput" type="file" accept="application/json" style="display:none;" />
 
-    <nav class="glass-card rounded-xl p-2 flex flex-wrap gap-2 text-sm">
-      <button class="tab-btn active px-3 py-1.5 rounded-lg" data-tab="folders" onclick="switchTab('folders')">ગામ (Folders)</button>
-      <button class="tab-btn px-3 py-1.5 rounded-lg" data-tab="members" onclick="switchTab('members')">સભ્યો &amp; ₹300/₹100</button>
-      <button class="tab-btn px-3 py-1.5 rounded-lg" data-tab="cases" onclick="switchTab('cases')">કેસ &amp; બેસણું</button>
-      <button class="tab-btn px-3 py-1.5 rounded-lg" data-tab="yojana" onclick="switchTab('yojana')">યોજના (20/5/75)</button>
-      <button class="tab-btn px-3 py-1.5 rounded-lg" data-tab="admins" onclick="switchTab('admins')">Admins &amp; Backup</button>
-    </nav>
+    <main class="container">
+      <div id="captureArea">
+        <section class="stats">
+          <div class="stat-card"><div id="lblMembers" class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div><div id="statMembers" class="val">0</div></div>
+          <div class="stat-card"><div id="lblPaid" class="label">₹300 ફી ભરેલા</div><div id="statPaid" class="val">0</div></div>
+          <div class="stat-card"><div id="lblCases" class="label">અવસાન કેસ</div><div id="statCases" class="val">0</div></div>
+          <div class="stat-card"><div id="lblCol" class="label">અંદાજિત કલેક્શન</div><div id="statCollection" class="val">₹0</div></div>
+        </section>
 
-    <section id="tab-folders" class="tab-panel glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold text-amber-300">ગામના ફોલ્ડર (૪૨ ગામ)</h2>
-          <p class="text-xs text-slate-300">મૂળ ગામ મુજબ ફોલ્ડર; શહેર/સરનામું સભ્યના રેકોર્ડમાં અલગ રહેશે.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="text-xs flex items-center gap-1 cursor-pointer">
-            <input type="checkbox" id="toggleShowInactiveVillages" onchange="renderVillageFolders()">
-            <span>Inactive બતાવો</span>
-          </label>
-          <button id="btnAddVillageFolder" onclick="openVillageModal()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">+ નવું ગામ</button>
-          <button onclick="exportSectionPhoto('tab-folders', 'psk-villages.png')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40 text-sm">Photo Export</button>
-        </div>
+        <section class="tabs" data-html2canvas-ignore="true">
+          <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના</button>
+          <button class="tab-btn" data-tab="folders" type="button">📁 ગામ</button>
+          <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300</button>
+          <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100</button>
+          <button class="tab-btn" data-tab="cases" type="button">📜 કેસ</button>
+          <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ</button>
+          <button class="tab-btn" data-tab="sandesh" type="button">🕊️ સંદેશ</button>
+        </section>
+
+        <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
+
+        <section id="memberToolbar" class="toolbar" data-html2canvas-ignore="true" style="display:none;">
+          <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, મોબાઈલ શોધો" />
+          <select id="villageFilter"><option value="">બધા ગામ</option></select>
+          <select id="caseFilter" style="display:none;"></select>
+          <button id="addVillageBtn" class="btn-outline" type="button" style="display:none;">+ ગામ ફોલ્ડર</button>
+          <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ Member</button>
+        </section>
+
+        <section id="contentArea" class="grid"></section>
       </div>
-      <div id="villageFoldersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </section>
-
-    <section id="tab-members" class="tab-panel hidden glass-card rounded-2xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filterVillageSelect" data-village-select="true" onchange="renderMembers()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"></select>
-          <input id="searchMemberInput" oninput="renderMembers()" placeholder="નામ / શહેર શોધો..." class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">
-        </div>
-        <button id="btnAddMember" onclick="addMemberPrompt()" class="hidden px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-sm">+ સભ્ય ઉમેરો</button>
-      </div>
-      <div id="membersList" class="space-y-2"></div>
-    </section>
-
-    <section id="tab-cases" class="tab-panel hidden glass-card rounded-2xl p-4 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold text-amber-300">અવસાન કેસ &amp; બેસણું</h2>
-        <div class="flex gap-2">
-          <button id="btnAddCase" onclick="addCasePrompt()" class="hidden px-3 py-1.5 rounded-lg bg-rose-500 text-white font-bold text-sm">+ નવો કેસ</button>
-          <button onclick="exportSectionPhoto('tab-cases', 'psk-cases.png')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40 text-sm">Full Case Photo</button>
-        </div>
-      </div>
-      <div id="casesList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </section>
-
-    <section id="tab-yojana" class="tab-panel hidden glass-card rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-amber-300">યોજના &amp; વિતરણ નિયમો</h2>
-        <button onclick="exportSectionPhoto('tab-yojana', 'psk-yojana.png')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40 text-sm">Yojana Photo</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-400/30"><div class="text-2xl font-extrabold text-amber-300">20%</div><div class="text-xs text-slate-300">₹20,000 — તાત્કાલિક સહાય</div></div>
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-400/30"><div class="text-2xl font-extrabold text-emerald-300">5%</div><div class="text-xs text-slate-300">₹5,000 — વહીવટી / સેવા</div></div>
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-400/30"><div class="text-2xl font-extrabold text-sky-300">75%</div><div class="text-xs text-slate-300">₹75,000 — પરિવાર સુરક્ષા ફંડ</div></div>
-      </div>
-    </section>
-
-    <section id="tab-admins" class="tab-panel hidden glass-card rounded-2xl p-4 space-y-4">
-      <div id="superAdminGate" class="text-sm text-amber-200">આ વિભાગ માત્ર <strong>Super Admin</strong> (PIN unlocked) માટે છે.</div>
-      <div id="superAdminPanel" class="hidden space-y-4">
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-amber-300">JSON Backup &amp; Restore</h3>
-            <p class="text-xs text-slate-300">દર અઠવાડિયે કે મોટા ફેરફાર પછી Google Drive માં Backup સાચવો.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="downloadBackupJson()" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-sm">Download Backup JSON</button>
-            <label class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/40 text-sm cursor-pointer">
-              Restore JSON
-              <input type="file" accept="application/json" class="hidden" onchange="restoreBackupJson(event)">
-            </label>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 space-y-3">
-          <h3 class="font-bold text-amber-300">Admin ઉમેરો / અપડેટ કરો</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="adminEmailInput" type="email" placeholder="admin@gmail.com" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-            <select id="adminRoleInput" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
-              <option value="village_admin">Village Admin (1 ગામ)</option>
-              <option value="main_admin">Main Admin (ALL ગામ)</option>
-            </select>
-            <select id="adminVillageInput" data-village-select="true" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm"></select>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            <label class="flex items-center gap-2"><input type="checkbox" id="permCollect100" checked> ₹100 અવસાન ફાળો</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="permCollect300" checked> ₹300 ફી જમા</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="permAddMember"> સભ્ય ઉમેરો</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="permAddCase"> કેસ ઉમેરો</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="permManageVillages"> ગામના ફોલ્ડર બનાવો/Edit</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="permHideVillage"> ફોલ્ડર Hide/Activate</label>
-          </div>
-          <button onclick="saveAdminDoc()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Save Admin</button>
-        </div>
-        <div id="adminsList" class="space-y-2 text-sm"></div>
-      </div>
-    </section>
+    </main>
   </div>
 
-  <script>
-    const PSK_CONFIG = {
-      SUPER_ADMIN_EMAIL: "your-super-admin@gmail.com",
-      PIN_SESSION_KEY: "psk_pin_unlocked_v1",
-      firebase: {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
-      }
+  <nav class="bottom-nav" data-html2canvas-ignore="true">
+    <button class="bnav-btn active" data-tab="scheme" type="button"><span class="ico">📌</span><span id="bnScheme">યોજના</span></button>
+    <button class="bnav-btn" data-tab="folders" type="button"><span class="ico">📁</span><span id="bnFolders">ગામ</span></button>
+    <button class="bnav-btn" data-tab="cases" type="button"><span class="ico">📜</span><span id="bnCases">કેસ</span></button>
+    <button class="bnav-btn" data-tab="report" type="button"><span class="ico">📊</span><span id="bnReport">હિસાબ</span></button>
+    <button class="bnav-btn" data-tab="sandesh" type="button"><span class="ico">🕊️</span><span id="bnSandesh">સંદેશ</span></button>
+  </nav>
+
+  <!-- Case Modal -->
+  <div id="caseModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>અવસાન કેસ નોંધો</h3>
+      <input id="cName" class="field-input" type="text" placeholder="Late Member Name" />
+      <input id="cVillage" class="field-input" type="text" placeholder="Village" />
+      <input id="cDateText" class="field-input" type="text" placeholder="DD-MM-YYYY" />
+      <input id="cDate" class="field-input" type="date" />
+      <input id="cTime" class="field-input" type="text" placeholder="અવસાન સમય" />
+      <div id="besnaSectionBox" class="box-panel">
+        <input id="cBesnaDateText" class="field-input" type="text" placeholder="Besna Date (DD-MM-YYYY)" />
+        <input id="cBesnaDate" class="field-input" type="date" />
+        <input id="cBesnaTime" class="field-input" type="text" placeholder="Time" />
+        <input id="cBesnaAddress" class="field-input" type="text" placeholder="Address / Venue" />
+        <input id="cBesnaVillage" class="field-input" type="text" placeholder="Besna Village (ગામ)" />
+        <input id="cBesnaCity" class="field-input" type="text" placeholder="Besna City (શહેર)" />
+      </div>
+      <input id="cNote" class="field-input" type="text" placeholder="Note" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveCaseBtn" class="btn-gold" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Admin PIN</h3>
+      <input id="pinInput" class="field-input" type="password" inputmode="numeric" placeholder="4-digit PIN" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="verifyPinBtn" class="btn-gold" type="button">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change PIN Modal -->
+  <div id="changePinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Change Admin PIN</h3>
+      <input id="oldPinInput" class="field-input" type="password" inputmode="numeric" placeholder="Current PIN" />
+      <input id="newPinInput" class="field-input" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)" />
+      <input id="confirmPinInput" class="field-input" type="password" inputmode="numeric" placeholder="Confirm New PIN" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveNewPinBtn" class="btn-gold" type="button">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Modal -->
+  <div id="splitModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>20/5/75 Split Settings</h3>
+      <input id="sReservePct" class="field-input" type="number" min="0" max="100" placeholder="Reserve %" />
+      <input id="sExpensePct" class="field-input" type="number" min="0" max="100" placeholder="Expense %" />
+      <input id="sFamilyPct" class="field-input" type="number" min="0" max="100" placeholder="Family %" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveSplitBtn" class="btn-gold" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Admins Modal -->
+  <div id="manageAdminsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>👥 એડમિન અને પરમિશન મેનેજ કરો</h3>
+      <input id="admVillage" class="field-input" type="text" list="villageDatalist" placeholder="ગામ (દા.ત. સાચોદર અથવા ALL)" />
+      <datalist id="villageDatalist"></datalist>
+      <div class="date-row">
+        <input id="admIdentifier" class="field-input" type="email" list="memberEmailDatalist" placeholder="Gmail ID" />
+        <button id="fillFromMemberBtn" class="btn-outline" type="button">સભ્ય લો</button>
+      </div>
+      <datalist id="memberEmailDatalist"></datalist>
+      <input id="admName" class="field-input" type="text" placeholder="પ્રતિનિધિનું નામ" />
+      <select id="admRole" class="field-input">
+        <option value="village_collector">ગામ / Custom એડમિન</option>
+        <option value="superadmin">Super Admin</option>
+      </select>
+      <div class="box-panel">
+        <label class="check-row"><input id="admPerm100" type="checkbox" checked /><span>₹100 અવસાન ફાળો</span></label>
+        <label class="check-row"><input id="admPermMember" type="checkbox" /><span>સભ્ય ઉમેરો / Edit</span></label>
+        <label class="check-row"><input id="admPerm300" type="checkbox" /><span>₹300 ફી જમા</span></label>
+        <label class="check-row"><input id="admPermCase" type="checkbox" /><span>અવસાન કેસ</span></label>
+        <label class="check-row"><input id="admPermManageVillages" type="checkbox" /><span>ગામના ફોલ્ડર બનાવો / Edit</span></label>
+        <label class="check-row"><input id="admPermHideVillage" type="checkbox" /><span>ફોલ્ડર Hide / Activate</span></label>
+        <label class="check-row"><input id="admPermDelete" type="checkbox" /><span>Delete હક</span></label>
+        <label class="check-row"><input id="admPermReport" type="checkbox" checked /><span>રિપોર્ટ જુઓ</span></label>
+        <label class="check-row"><input id="admActive" type="checkbox" checked /><span>Active</span></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">બંધ કરો</button>
+        <button id="saveAdminPermBtn" class="btn-gold" type="button">એડમિન ઉમેરો / સાચવો</button>
+      </div>
+      <div id="adminsListBox" class="box-panel" style="max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H8qst1GHViE",
+      authDomain: "parivar-suraksha-kavach-24c58.firebaseapp.com",
+      projectId: "parivar-suraksha-kavach-24c58",
+      storageBucket: "parivar-suraksha-kavach-24c58.firebasestorage.app",
+      messagingSenderId: "458042839763",
+      appId: "1:458042839763:web:cf60c549a520fca3b9fa26",
+      measurementId: "G-5CT4EWT7CK"
     };
 
-    firebase.initializeApp(PSK_CONFIG.firebase);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    const DEFAULT_ADMIN_PIN = "1234";
+    const PIN_SESSION_KEY = "psk_pin_unlocked_v1";
+    const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
+    const PERM_DEFS = [
+      ["collect100", "₹100 અવસાન ફાળો"],
+      ["addMember", "સભ્ય ઉમેરો / Edit"],
+      ["collect300", "₹300 ફી જમા"],
+      ["addCase", "અવસાન કેસ"],
+      ["manageVillages", "ગામના ફોલ્ડર બનાવો / Edit"],
+      ["hideVillage", "ફોલ્ડર Hide / Activate"],
+      ["deleteRecords", "Delete હક"],
+      ["viewReports", "રિપોર્ટ જુઓ"]
+    ];
 
-    let currentUser = null, currentUserRole = "guest", currentAdminPerms = {}, currentAdminVillage = "";
-    let pinUnlocked = sessionStorage.getItem(PSK_CONFIG.PIN_SESSION_KEY) === "1";
-    let currentLang = "gu", villagesMaster = [], membersData = [], casesData = [], adminsData = [], unsubs = [];
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const state = {
+      lang: localStorage.getItem("psk_lang") || "gu",
+      tab: "scheme",
+      selectedVillage: "",
+      selectedCaseId: "",
+      search: "",
+      villages: [], members: [], cases: [], payments: [], adminsList: [],
+      user: null, isFirestoreAdmin: false, adminRole: "none", adminPerms: {}, adminPin: DEFAULT_ADMIN_PIN,
+      fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
+      pinUnlocked: false, editingCaseId: null
+    };
 
-    function handleAuthClick() {
-      if (currentUser) {
-        sessionStorage.removeItem(PSK_CONFIG.PIN_SESSION_KEY);
-        pinUnlocked = false;
-        auth.signOut();
-        return;
+    const $ = (id) => document.getElementById(id);
+    const normEmail = (v) => String(v || "").trim().toLowerCase();
+    const normVillage = (v) => String(v || "").trim().toLowerCase();
+    const cleanRole = (v) => String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
+    const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const stripSw = (name) => String(name || "-").replace(/^સ્વ\.\s*/u, "").trim() || "-";
+    const formatDateDMY = (d) => { if (!d) return "-"; const p = String(d).trim().split("-"); return p.length === 3 && p[0].length === 4 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
+    const isoToDmy = (iso) => { const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
+    const dmyToIso = (dmy) => { const m = String(dmy || "").trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : ""; };
+    const isMemberPaid300 = (m) => Boolean(m?.feePaid || m?.fee300Paid || String(m?.fee || "").toLowerCase() === "paid");
+
+    const I18N = {
+      gu: {
+        title: "પરિવાર સુરક્ષા કવચ", sub: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક",
+        toggle: "🌐 Switch to English", mLbl: "કુલ સભ્યો (લક્ષ્ય 1000)", pLbl: "₹300 ફી ભરેલા", cLbl: "અવસાન કેસ", colLbl: "અંદાજિત કલેક્શન",
+        scheme: "યોજના", folders: "ગામ", cases: "કેસ", report: "હિસાબ", sandesh: "સંદેશ",
+        date: "તારીખ", time: "સમય", address: "સરનામું", place: "ગામ / શહેર", village: "ગામ", besna: "બેસણું", note: "નોંધ",
+        open100: "₹100 લિસ્ટ ખોલો", editBesna: "Edit બેસણું", sharePhoto: "📷 ફોટો શેર", waShare: "📲 WhatsApp મોકલો",
+        searchPh: "નામ, ગામ, મોબાઈલ શોધો", allVillages: "બધા ગામ",
+        menuSharePhoto: "📷 ફોટો શેર", menuRules: "📌 યોજના અને નિયમો", menuLogin: "Gmail થી Login", menuLoginActive: "✅ Gmail સક્રિય",
+        menuPin: "🔐 Admin PIN Unlock", menuChangePin: "🔑 PIN બદલો", menuSplit: "⚙️ 20/5/75 સેટિંગ",
+        menuManageAdmins: "👥 એડમિન મેનેજ", menuAdminList: "📋 એડમિન લિસ્ટ", menuBackup: "💾 Backup JSON", menuRestore: "♻️ Restore JSON",
+        menuAddCase: "+ અવસાન કેસ", menuReport: "📊 હિસાબ (WhatsApp)", menuLogout: "Logout",
+        badgeView: "View-Only", badgeNotAdmin: "Admin નથી", badgePinPending: "PIN બાકી", badgeSuper: "Super Admin", badgeAdmin: "Admin"
+      },
+      en: {
+        title: "Parivar Suraksha Kavach", sub: "Shri Betalis Panchal Seva Samiti - Pardeshi Group • One for All, All for One",
+        toggle: "🌐 ગુજરાતીમાં જુઓ", mLbl: "Total Members (Goal 1000)", pLbl: "₹300 Paid", cLbl: "Death Cases", colLbl: "Est. Collection",
+        scheme: "Scheme", folders: "Villages", cases: "Cases", report: "Ledger", sandesh: "Message",
+        date: "Date", time: "Time", address: "Address", place: "Village / City", village: "Village", besna: "Prayer Meet", note: "Note",
+        open100: "Open ₹100 List", editBesna: "Edit Prayer Meet", sharePhoto: "📷 Share Photo", waShare: "📲 Share WhatsApp",
+        searchPh: "Search name, village, phone", allVillages: "All Villages",
+        menuSharePhoto: "📷 Share Photo", menuRules: "📌 Scheme & Rules", menuLogin: "Gmail Login", menuLoginActive: "✅ Gmail Active",
+        menuPin: "🔐 Admin PIN Unlock", menuChangePin: "🔑 Change PIN", menuSplit: "⚙️ 20/5/75 Split",
+        menuManageAdmins: "👥 Manage Admins", menuAdminList: "📋 Admin List", menuBackup: "💾 Backup JSON", menuRestore: "♻️ Restore JSON",
+        menuAddCase: "+ Add Death Case", menuReport: "📊 Report (WhatsApp)", menuLogout: "Logout",
+        badgeView: "View-Only", badgeNotAdmin: "Not Admin", badgePinPending: "PIN Pending", badgeSuper: "Super Admin", badgeAdmin: "Admin"
       }
-      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e) => alert("Login error: " + e.message));
+    };
+    const t = () => I18N[state.lang] || I18N.gu;
+
+    function setPinSession(email, unlocked) {
+      if (unlocked && email) sessionStorage.setItem(PIN_SESSION_KEY, JSON.stringify({ email: email.toLowerCase(), unlocked: true }));
+      else sessionStorage.removeItem(PIN_SESSION_KEY);
+    }
+    function hasValidPinSession(email) {
+      if (!email) return false;
+      try { const d = JSON.parse(sessionStorage.getItem(PIN_SESSION_KEY) || "null"); return d?.email === email.toLowerCase() && Boolean(d?.unlocked); }
+      catch { return false; }
+    }
+    function showToast(msg, isError = false) {
+      const el = $("toast"); el.textContent = msg; el.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => { el.className = "toast"; }, 3800);
+    }
+    window.closeModals = () => document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+
+    const isSuperAdmin = () => Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && cleanRole(state.adminRole) === "superadmin");
+    const hasPerm = (key) => isSuperAdmin() || Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && state.adminPerms?.[key]);
+    const hasPermCase = () => hasPerm("addCase");
+
+    function formatCaseDateTime(c, L) {
+      const d = escapeHtml(formatDateDMY(c.date));
+      const tm = String(c.time || "").trim();
+      return tm ? `<b>${escapeHtml(L.date)}:</b> ${d} <span class="muted">•</span> <b>${escapeHtml(L.time)}:</b> ${escapeHtml(tm)}` : `<b>${escapeHtml(L.date)}:</b> ${d}`;
     }
 
-    function lockPinSession() {
-      sessionStorage.removeItem(PSK_CONFIG.PIN_SESSION_KEY);
-      pinUnlocked = false;
-      resolveRole();
-    }
-
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      await resolveRole();
-      subscribeAll();
-    });
-
-    async function resolveRole() {
-      currentAdminPerms = {}; currentAdminVillage = "";
-      if (!currentUser) { currentUserRole = "guest"; updateAuthUI(); return; }
-      const email = (currentUser.email || "").toLowerCase();
-      if (email === PSK_CONFIG.SUPER_ADMIN_EMAIL.toLowerCase()) {
-        if (!pinUnlocked && prompt("Super Admin PIN દાખલ કરો:")) {
-          sessionStorage.setItem(PSK_CONFIG.PIN_SESSION_KEY, "1");
-          pinUnlocked = true;
-        }
-        currentUserRole = pinUnlocked ? "super_admin" : "guest";
-        currentAdminPerms = { collect100: true, collect300: true, addMember: true, addCase: true, manageVillages: true, hideVillage: true };
-        updateAuthUI(); return;
+    function syncSuperAdminMenu() {
+      const L = t();
+      const badge = $("authBadge");
+      if (badge) {
+        if (!state.user) badge.textContent = L.badgeView;
+        else if (!state.isFirestoreAdmin) badge.textContent = L.badgeNotAdmin;
+        else if (!state.pinUnlocked) badge.textContent = L.badgePinPending;
+        else badge.textContent = isSuperAdmin() ? L.badgeSuper : L.badgeAdmin;
       }
-      try {
-        const doc = await db.collection("admins").doc(email).get();
-        if (doc.exists && doc.data().active !== false) {
-          const d = doc.data();
-          currentUserRole = d.role || "village_admin";
-          currentAdminPerms = d.perms || {};
-          currentAdminVillage = d.village || "";
-        } else currentUserRole = "guest";
-      } catch (_) { currentUserRole = "guest"; }
-      updateAuthUI();
-    }
-
-    const canManageVillages = () => currentUserRole === "super_admin" || (currentUserRole === "main_admin" && !!currentAdminPerms.manageVillages);
-    const canHideVillage = () => currentUserRole === "super_admin" || (currentUserRole === "main_admin" && !!currentAdminPerms.hideVillage);
-    const canAddMember = () => currentUserRole === "super_admin" || (currentUserRole === "main_admin" && !!currentAdminPerms.addMember);
-    const canAddCase = () => currentUserRole === "super_admin" || (currentUserRole === "main_admin" && !!currentAdminPerms.addCase);
-    const canCollectVillage = (village) => currentUserRole === "super_admin" || currentUserRole === "main_admin" || (currentUserRole === "village_admin" && currentAdminVillage === village);
-
-    function updateAuthUI() {
-      const isSuper = currentUserRole === "super_admin";
-      document.getElementById("btnAuth").textContent = currentUser ? "Logout" : "Gmail Login";
-      document.getElementById("btnLockPin").classList.toggle("hidden", !isSuper);
-      document.getElementById("roleBadge").textContent = `${currentUserRole.toUpperCase()}${currentAdminVillage ? " • " + currentAdminVillage : ""}`;
-      document.getElementById("superAdminGate").classList.toggle("hidden", isSuper);
-      document.getElementById("superAdminPanel").classList.toggle("hidden", !isSuper);
-      document.getElementById("btnAddVillageFolder").classList.toggle("hidden", !canManageVillages());
-      document.getElementById("btnAddMember").classList.toggle("hidden", !canAddMember());
-      document.getElementById("btnAddCase").classList.toggle("hidden", !canAddCase());
-      renderVillageFolders(); renderMembers(); renderCases();
-    }
-
-    function subscribeAll() {
-      unsubs.forEach((u) => u && u()); unsubs = [];
-      unsubs.push(db.collection("villages").orderBy("order", "asc").onSnapshot((s) => {
-        villagesMaster = s.docs.map((d) => ({ id: d.id, ...d.data(), active: d.data().active !== false }));
-        renderVillageFolders(); syncVillageDropdowns();
-      }));
-      unsubs.push(db.collection("members").onSnapshot((s) => {
-        membersData = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderMembers(); renderVillageFolders(); updateStats();
-      }));
-      unsubs.push(db.collection("cases").onSnapshot((s) => {
-        casesData = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderCases(); updateStats();
-      }));
-      if (currentUserRole === "super_admin") {
-        unsubs.push(db.collection("admins").onSnapshot((s) => {
-          adminsData = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderAdmins();
-        }));
+      const loginBtn = $("gmailLoginBtn");
+      if (loginBtn) {
+        loginBtn.classList.remove("menu-3d-ok");
+        if (state.user?.email) { loginBtn.textContent = L.menuLoginActive; loginBtn.disabled = true; loginBtn.classList.add("menu-3d-ok"); }
+        else { loginBtn.textContent = L.menuLogin; loginBtn.disabled = false; }
       }
-    }
-
-    async function openVillageModal(villageId = null) {
-      if (!canManageVillages()) return alert("ફોલ્ડર બનાવવા/Edit કરવાનો હક નથી.");
-      const existing = villageId ? villagesMaster.find((v) => v.id === villageId) : null;
-      const nameGu = prompt(existing ? "નવું ગુજરાતી નામ:" : "ગામનું ગુજરાતી નામ:", existing?.nameGu || "");
-      if (!nameGu || !nameGu.trim()) return;
-      const nameEn = prompt("Village Name (English - optional):", existing?.nameEn || "") || "";
-      if (existing) await db.collection("villages").doc(existing.id).update({ nameGu: nameGu.trim(), nameEn: nameEn.trim() });
-      else await db.collection("villages").doc("v_" + Date.now()).set({ nameGu: nameGu.trim(), nameEn: nameEn.trim(), active: true, order: villagesMaster.length + 1 });
-    }
-
-    async function toggleVillageActive(id, nextActive) {
-      if (!canHideVillage()) return alert("Hide/Activate નો હક નથી.");
-      await db.collection("villages").doc(id).update({ active: !!nextActive });
-    }
-
-    function renderVillageFolders() {
-      const grid = document.getElementById("villageFoldersGrid");
-      const showInactive = document.getElementById("toggleShowInactiveVillages")?.checked;
-      const list = villagesMaster.filter((v) => showInactive || v.active);
-      if (!list.length) {
-        grid.innerHTML = `<div class="p-4 rounded-xl border border-amber-400/30 text-sm text-slate-300">હજુ કોઈ ગામનું ફોલ્ડર નથી. <strong>+ નવું ગામ</strong> દબાવીને શરૂઆત કરો.</div>`;
-        return;
-      }
-      grid.innerHTML = list.map((v) => {
-        const count = membersData.filter((m) => (m.village || "").trim() === v.nameGu).length;
-        const title = currentLang === "en" && v.nameEn ? v.nameEn : v.nameGu;
-        const sub = currentLang === "en" ? v.nameGu : v.nameEn;
-        return `
-          <div class="p-4 rounded-xl border ${v.active ? "border-amber-400/35 bg-slate-900/70" : "border-slate-700 bg-slate-950/50 opacity-65"}">
-            <div class="flex justify-between items-start gap-2">
-              <div><div class="font-bold text-base">${escapeHtml(title)}</div>${sub ? `<div class="text-xs text-slate-400">${escapeHtml(sub)}</div>` : ""}</div>
-              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">${count}</span>
-            </div>
-            <div class="mt-3 flex justify-between items-center text-xs gap-2">
-              <button onclick="openVillageMembers('${escapeHtml(v.nameGu)}')" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-200">ખોલો</button>
-              <div class="flex gap-1.5">
-                ${canManageVillages() ? `<button onclick="openVillageModal('${v.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-200">✏️ Edit</button>` : ""}
-                ${canHideVillage() ? `<button onclick="toggleVillageActive('${v.id}', ${!v.active})" class="px-2 py-1 rounded bg-slate-700">${v.active ? "Hide" : "Activate"}</button>` : ""}
-              </div>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    function openVillageMembers(villageGu) {
-      document.getElementById("filterVillageSelect").value = villageGu;
-      switchTab("members");
-      renderMembers();
-    }
-
-    function syncVillageDropdowns() {
-      const active = villagesMaster.filter((v) => v.active);
-      document.querySelectorAll("[data-village-select='true']").forEach((sel) => {
-        const prev = sel.value, isFilter = sel.id === "filterVillageSelect";
-        sel.innerHTML = (isFilter ? `<option value="">બધા ગામ (All)</option>` : `<option value="">ગામ પસંદ કરો</option>`) +
-          active.map((v) => `<option value="${escapeHtml(v.nameGu)}">${escapeHtml(v.nameGu)}</option>`).join("");
-        if (prev) sel.value = prev;
+      const isSuper = isSuperAdmin();
+      ["openChangePinBtn", "openSplitModalBtn", "openManageAdminsBtn", "openAdminListBtn", "backupJsonBtn", "restoreJsonBtn"].forEach((id) => {
+        if ($(id)) $(id).style.display = isSuper ? "" : "none";
       });
     }
 
-    async function addMemberPrompt() {
-      if (!canAddMember()) return;
-      const name = prompt("સભ્યનું પૂરું નામ:"); if (!name) return;
-      const village = document.getElementById("filterVillageSelect").value || prompt("મૂળ ગામ (ગુજરાતીમાં):"); if (!village) return;
-      const city = prompt("હાલનું શહેર / સરનામું:") || "";
-      await db.collection("members").add({ name: name.trim(), village: village.trim(), city: city.trim(), fee300Paid: false, case100Paid: {} });
+    function syncToolbar() {
+      const L = t();
+      const show = ["folders", "paid300", "death100", "cases"].includes(state.tab);
+      $("memberToolbar").style.display = show ? "flex" : "none";
+      $("searchInput").placeholder = L.searchPh;
+      $("addVillageBtn").style.display = state.tab === "folders" && hasPerm("manageVillages") ? "" : "none";
+      $("addMemberBtn").disabled = !hasPerm("addMember");
+
+      const villageNames = new Set([
+        ...state.villages.filter((v) => v.active !== false).map((v) => (v.nameGu || "").trim()).filter(Boolean),
+        ...state.members.map((m) => (m.village || "").trim()).filter(Boolean)
+      ]);
+      const villages = [...villageNames].sort();
+      const vSel = $("villageFilter");
+      const curV = state.selectedVillage;
+      vSel.innerHTML = `<option value="">${L.allVillages}</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      vSel.value = villages.includes(curV) ? curV : "";
+
+      const cSel = $("caseFilter");
+      if (state.tab === "death100") {
+        cSel.style.display = "";
+        if (!state.selectedCaseId && state.cases.length) state.selectedCaseId = state.cases[0].id;
+        cSel.innerHTML = state.cases.length ? state.cases.map((c, i) => `<option value="${c.id}">#${i + 1} ${escapeHtml(stripSw(c.memberName))}</option>`).join("") : `<option value="">-</option>`;
+        cSel.value = state.selectedCaseId;
+      } else cSel.style.display = "none";
     }
 
-    async function toggleFee300(member) {
-      if (!canCollectVillage(member.village) || (currentUserRole === "village_admin" && !currentAdminPerms.collect300)) return alert("હક નથી.");
-      await db.collection("members").doc(member.id).update({ fee300Paid: !member.fee300Paid });
+    function applyLanguage() {
+      const L = t();
+      $("appTitleText").textContent = L.title; $("appSubText").textContent = L.sub; $("langToggleBtn").textContent = L.toggle;
+      $("shareViewPhotoBtn").textContent = L.menuSharePhoto; $("openRulesBtn").textContent = L.menuRules; $("openPinBtn").textContent = L.menuPin;
+      $("openChangePinBtn").textContent = L.menuChangePin; $("openSplitModalBtn").textContent = L.menuSplit; $("openManageAdminsBtn").textContent = L.menuManageAdmins;
+      $("openAdminListBtn").textContent = L.menuAdminList; $("backupJsonBtn").textContent = L.menuBackup; $("restoreJsonBtn").textContent = L.menuRestore;
+      $("openCaseModalBtn").textContent = L.menuAddCase; $("annualReportBtn").textContent = L.menuReport; $("logoutBtn").textContent = L.menuLogout;
+      $("lblMembers").textContent = L.mLbl; $("lblPaid").textContent = L.pLbl; $("lblCases").textContent = L.cLbl; $("lblCol").textContent = L.colLbl;
+      $("bnScheme").textContent = L.scheme; $("bnFolders").textContent = L.folders; $("bnCases").textContent = L.cases; $("bnReport").textContent = L.report; $("bnSandesh").textContent = L.sandesh;
+      const tabMap = { scheme: `📌 ${L.scheme}`, folders: `📁 ${L.folders}`, paid300: "💳 ₹300", death100: "🕯️ ₹100", cases: `📜 ${L.cases}`, report: `📊 ${L.report}`, sandesh: `🕊️ ${L.sandesh}` };
+      document.querySelectorAll(".tab-btn").forEach((b) => { if (tabMap[b.dataset.tab]) b.textContent = tabMap[b.dataset.tab]; });
     }
 
-    async function toggleCase100(member, caseId) {
-      if (!canCollectVillage(member.village) || (currentUserRole === "village_admin" && !currentAdminPerms.collect100)) return alert("હક નથી.");
-      const next = !(member.case100Paid && member.case100Paid[caseId]);
-      await db.collection("members").doc(member.id).update({ [`case100Paid.${caseId}`]: next });
+    function renderBesnaBox(c, L) {
+      if (!(c.besnaDate || c.besnaTime || c.besnaAddress || c.besnaVillage || c.besnaCity)) return "";
+      const place = [c.besnaVillage, c.besnaCity].filter(Boolean).join(", ");
+      return `<div class="besna-box"><div class="besna-head">${escapeHtml(L.besna)}</div>${c.besnaDate ? `<div class="besna-line"><b>${escapeHtml(L.date)}:</b> ${escapeHtml(formatDateDMY(c.besnaDate))}</div>` : ""}${c.besnaTime ? `<div class="besna-line"><b>${escapeHtml(L.time)}:</b> ${escapeHtml(c.besnaTime)}</div>` : ""}${c.besnaAddress ? `<div class="besna-line"><b>${escapeHtml(L.address)}:</b> ${escapeHtml(c.besnaAddress)}</div>` : ""}${place ? `<div class="besna-line"><b>${escapeHtml(L.place)}:</b> ${escapeHtml(place)}</div>` : ""}</div>`;
     }
 
-    function renderMembers() {
-      const vFilter = document.getElementById("filterVillageSelect").value;
-      const q = (document.getElementById("searchMemberInput").value || "").toLowerCase();
-      const activeCase = casesData[0];
-      const rows = membersData.filter((m) => (!vFilter || m.village === vFilter) && (!q || `${m.name} ${m.village} ${m.city}`.toLowerCase().includes(q)));
-      document.getElementById("membersList").innerHTML = rows.map((m) => {
-        const paid100 = !!(activeCase && m.case100Paid && m.case100Paid[activeCase.id]);
-        const safe = JSON.stringify(m).replace(/'/g, "&#39;");
-        return `
-          <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
-            <div><div class="font-bold">${escapeHtml(m.name)}</div><div class="text-xs text-slate-400">ગામ: ${escapeHtml(m.village)} ${m.city ? "• " + escapeHtml(m.city) : ""}</div></div>
-            <div class="flex gap-2 text-xs">
-              <button onclick='toggleFee300(${safe})' class="px-2.5 py-1 rounded ${m.fee300Paid ? "bg-emerald-500 text-slate-950 font-bold" : "bg-slate-800 border border-slate-600"}">₹300 ${m.fee300Paid ? "✓" : ""}</button>
-              ${activeCase ? `<button onclick='toggleCase100(${safe},"${activeCase.id}")' class="px-2.5 py-1 rounded ${paid100 ? "bg-amber-400 text-slate-950 font-bold" : "bg-slate-800 border border-slate-600"}">₹100 ${paid100 ? "✓" : ""}</button>` : ""}
-            </div>
-          </div>`;
-      }).join("") || `<div class="text-sm text-slate-400">કોઈ સભ્ય મળ્યો નથી.</div>`;
-    }
-
-    async function addCasePrompt() {
-      if (!canAddCase()) return;
-      const title = prompt("સ્વ. નામ:"); if (!title) return;
-      const besnaDate = prompt("બેસણું તારીખ • સમય:") || "";
-      const besnaAddress = prompt("બેસણું સરનામું / શહેર:") || "";
-      await db.collection("cases").add({ title: title.trim(), besnaDate, besnaAddress, createdAt: Date.now() });
-    }
-
-    function renderCases() {
-      document.getElementById("casesList").innerHTML = casesData.map((c, i) => `
-        <div id="case-card-${c.id}" class="p-4 rounded-xl bg-slate-900/80 border border-amber-400/35 space-y-2">
-          <div class="flex justify-between items-start gap-2">
-            <div class="font-bold text-amber-300">#${i + 1} ${escapeHtml(c.title)}</div>
-            <button onclick="exportSectionPhoto('case-card-${c.id}', 'psk-case-${i+1}.png')" class="text-xs px-2 py-1 rounded bg-sky-500/20 text-sky-200">Card Photo</button>
+    function renderActiveDeathBanner() {
+      const L = t(), banner = $("activeDeathBanner");
+      const todayUtc = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+      const activeCases = state.cases.filter((c) => {
+        const m = String(c.date || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return false;
+        const diff = Math.floor((todayUtc - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000);
+        return diff >= 0 && diff <= 10;
+      });
+      if (!activeCases.length) { banner.style.display = "none"; return; }
+      banner.style.display = "grid";
+      banner.innerHTML = activeCases.map((c) => `
+        <div class="death-main-item" data-single-card="1">
+          <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
+          <div class="clean-line">${formatCaseDateTime(c, L)}</div>
+          <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+          ${renderBesnaBox(c, L)}
+          <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+            <button class="btn-photo" type="button" data-share-card="1">📷</button>
+            <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
           </div>
-          <div class="besna-box-3d text-xs space-y-1"><div class="font-bold">બેસણું</div><div>${escapeHtml(c.besnaDate || "-")}</div><div>${escapeHtml(c.besnaAddress || "-")}</div></div>
-        </div>`).join("") || `<div class="text-sm text-slate-400">કોઈ કેસ નોંધાયેલ નથી.</div>`;
-    }
-
-    async function saveAdminDoc() {
-      if (currentUserRole !== "super_admin") return;
-      const email = (document.getElementById("adminEmailInput").value || "").trim().toLowerCase(); if (!email) return;
-      const role = document.getElementById("adminRoleInput").value;
-      const village = role === "main_admin" ? "ALL" : document.getElementById("adminVillageInput").value;
-      await db.collection("admins").doc(email).set({
-        role, village, active: true,
-        perms: {
-          collect100: document.getElementById("permCollect100").checked,
-          collect300: document.getElementById("permCollect300").checked,
-          addMember: document.getElementById("permAddMember").checked,
-          addCase: document.getElementById("permAddCase").checked,
-          manageVillages: document.getElementById("permManageVillages").checked,
-          hideVillage: document.getElementById("permHideVillage").checked
-        }
-      });
-      alert("Admin saved.");
-    }
-
-    function renderAdmins() {
-      document.getElementById("adminsList").innerHTML = adminsData.map((a) => `
-        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center">
-          <div><strong>${escapeHtml(a.id)}</strong> • ${escapeHtml(a.role)} (${escapeHtml(a.village || "")})</div>
-          <button onclick="toggleAdminActive('${a.id}', ${!(a.active !== false)})" class="px-2 py-1 rounded bg-slate-800 text-xs">${a.active !== false ? "Active" : "Disabled"}</button>
         </div>`).join("");
+      banner.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
+      banner.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-card-hd.png")));
     }
 
-    async function toggleAdminActive(email, active) { await db.collection("admins").doc(email).update({ active }); }
-
-    function downloadBackupJson() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), villages: villagesMaster, members: membersData, cases: casesData }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `psk-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
+    function syncAdminSuggestions() {
+      const villages = [...new Set([...state.villages.map((v) => v.nameGu), ...state.members.map((m) => m.village)].map((x) => (x || "").trim()).filter(Boolean))].sort();
+      $("villageDatalist").innerHTML = `<option value="ALL"></option>` + villages.map((v) => `<option value="${escapeHtml(v)}"></option>`).join("");
+      const selV = normVillage($("admVillage")?.value);
+      const list = state.members.filter((m) => (!selV || selV === "all" || normVillage(m.village) === selV) && normEmail(m.email).includes("@"));
+      $("memberEmailDatalist").innerHTML = list.map((m) => `<option value="${escapeHtml(normEmail(m.email))}">${escapeHtml(m.name || "")}</option>`).join("");
     }
 
-    async function restoreBackupJson(event) {
-      if (currentUserRole !== "super_admin") return;
-      const file = event.target.files?.[0]; if (!file) return;
-      downloadBackupJson();
-      const data = JSON.parse(await file.text());
-      if (!confirm(`Restore ${data.members?.length || 0} members & ${data.villages?.length || 0} villages?`)) return;
-      for (const v of (data.villages || [])) await db.collection("villages").doc(v.id).set(v, { merge: true });
-      for (const m of (data.members || [])) await db.collection("members").doc(m.id).set(m, { merge: true });
-      for (const c of (data.cases || [])) await db.collection("cases").doc(c.id).set(c, { merge: true });
-      alert("Restore complete.");
-      event.target.value = "";
+    function renderAdminsListInModal() {
+      const box = $("adminsListBox");
+      if (!box) return;
+      if (!state.adminsList.length) { box.innerHTML = `<div class="muted">કોઈ એડમિન નથી.</div>`; return; }
+      box.innerHTML = state.adminsList.map((a) => {
+        const isSelf = a.id === normEmail(state.user?.email);
+        const roleClean = cleanRole(a.role);
+        const perms = a.perms || {};
+        const switchesHtml = PERM_DEFS.map(([key, label]) => {
+          const isOn = roleClean === "superadmin" ? true : Boolean(perms[key]);
+          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
+        }).join("");
+        return `<div class="box-panel" style="padding:9px 10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong style="color:var(--gold);">${escapeHtml(a.name || a.id)}</strong> <span class="muted">(${escapeHtml(a.village || "ALL")} • ${escapeHtml(a.id)})</span></div><button class="switch-btn ${a.active !== false ? "on" : "off"}" type="button" data-qactive="1" data-qid="${escapeHtml(a.id)}" ${isSelf ? "disabled" : ""}>${a.active !== false ? "ACTIVE" : "OFF"}</button></div><div style="display:grid;gap:5px;margin-top:4px;">${switchesHtml}</div>${!isSelf ? `<div class="row-actions" style="margin-top:4px;"><button class="btn-outline" type="button" style="color:#ef4444;border-color:#ef4444;" data-del-adm="${escapeHtml(a.id)}">Delete</button></div>` : ""}</div>`;
+      }).join("");
+      box.querySelectorAll("[data-qactive]").forEach((btn) => btn.addEventListener("click", async () => {
+        const cur = state.adminsList.find((x) => x.id === btn.dataset.qid); if (!cur) return;
+        await updateDoc(doc(db, "admins", cur.id), { active: !(cur.active !== false), updatedAt: serverTimestamp() }); showToast("Updated");
+      }));
+      box.querySelectorAll("[data-qperm]").forEach((btn) => btn.addEventListener("click", async () => {
+        const cur = state.adminsList.find((x) => x.id === btn.dataset.qid); const key = btn.dataset.qperm; if (!cur) return;
+        await setDoc(doc(db, "admins", cur.id), { perms: { [key]: !Boolean(cur.perms?.[key]) }, updatedAt: serverTimestamp() }, { merge: true }); showToast("Permission updated");
+      }));
+      box.querySelectorAll("[data-del-adm]").forEach((btn) => btn.addEventListener("click", async () => {
+        await deleteDoc(doc(db, "admins", btn.dataset.delAdm)); showToast("Admin deleted");
+      }));
     }
 
-    async function exportSectionPhoto(elId, filename) {
-      const el = document.getElementById(elId); if (!el) return;
-      el.classList.add("export-stage");
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: "#ffffff" });
-      el.classList.remove("export-stage");
-      const a = document.createElement("a"); a.download = filename; a.href = canvas.toDataURL("image/png"); a.click();
+    function openManageAdminsModal(scrollToListOnly = false) {
+      $("menuDropdown")?.classList.remove("open");
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      $("admIdentifier").value = ""; $("admName").value = ""; $("admVillage").value = ""; $("admRole").value = "village_collector";
+      syncAdminSuggestions(); renderAdminsListInModal(); $("manageAdminsModal").classList.add("open");
+      if (scrollToListOnly) setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth" }), 80);
     }
 
-    function updateStats() {
-      document.getElementById("statMembers").textContent = membersData.length;
-      document.getElementById("statFee300").textContent = membersData.filter((m) => m.fee300Paid).length;
-      document.getElementById("statCases").textContent = casesData.length;
-      let total100 = 0;
-      membersData.forEach((m) => { if (m.case100Paid) total100 += Object.values(m.case100Paid).filter(Boolean).length * 100; });
-      document.getElementById("statCollection").textContent = "₹" + total100.toLocaleString("en-IN");
+    function pagePhotoBanner(title, L) {
+      return `<div class="case-banner" data-html2canvas-ignore="true"><strong style="color:var(--gold);">${escapeHtml(title)}</strong><button class="btn-photo" type="button" data-page-photo="1">${L.sharePhoto}</button></div>`;
     }
+
+    function renderApp() {
+      applyLanguage(); syncSuperAdminMenu(); syncToolbar();
+      const L = t(), isEn = state.lang === "en", q = state.search.trim().toLowerCase();
+      const paid300 = state.members.filter((m) => isMemberPaid300(m)).length;
+      const deathSum = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
+      $("statMembers").textContent = String(state.members.length);
+      $("statPaid").textContent = String(paid300);
+      $("statCases").textContent = String(state.cases.length);
+      $("statCollection").textContent = `₹${(paid300 * 300 + deathSum).toLocaleString("en-IN")}`;
+      renderActiveDeathBanner();
+
+      const area = $("contentArea");
+      if (state.tab === "scheme") {
+        const s = state.fundSplit;
+        area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><div class="muted">${L.sub}</div><h2>${L.title}</h2></div><div class="scheme-highlight">${isEn ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div><div class="calc-grid"><div class="calc-item"><div class="k">${isEn ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}%)</div><div class="v">₹${(1000 * s.reservePct).toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}%)</div><div class="v">₹${(1000 * s.expensePct).toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}%)</div><div class="v">₹${(1000 * s.familyPct).toLocaleString("en-IN")}</div></div></div><div class="rules-box"><strong style="color:var(--gold);">${isEn ? "Rules" : "નિયમો"}</strong><ul class="rules-list"><li>${isEn ? "₹100 is mandatory on every death case." : "દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે."}</li><li>${isEn ? "Village representatives deposit online within 7 days." : "ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે."}</li><li>${isEn ? "Complete annual ledger is shared with all villages." : "દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે."}</li><li>${isEn ? "One-time ₹300 membership fee applies." : "સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે."}</li></ul></div><div class="scheme-footer-banner">${isEn ? "Family receives immediate support on prayer meet day." : "પરિવારને પ્રાર્થનાસભાના દિવસે તાત્કાલિક સહાય મળશે."}</div><div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-photo" type="button" id="sharePhotoBtn">${L.sharePhoto}</button><button class="btn-wa" type="button" id="shareWaBtn">${L.waShare}</button></div></div>`;
+        $("sharePhotoBtn")?.addEventListener("click", sharePhoto);
+        $("shareWaBtn")?.addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(`*${L.title}*\n${APP_URL}`)}`, "_blank", "noopener,noreferrer"));
+        return;
+      }
+
+      if (state.tab === "folders") {
+        const folders = state.villages.length
+          ? state.villages.map((v) => ({ id: v.id, nameGu: v.nameGu, nameEn: v.nameEn || "", active: v.active !== false }))
+          : [...new Set(state.members.map((m) => (m.village || "-").trim()).filter(Boolean))].sort().map((nameGu) => ({ id: null, nameGu, nameEn: "", active: true }));
+        const filtered = folders.filter((f) => (!state.selectedVillage || f.nameGu === state.selectedVillage) && (!q || `${f.nameGu} ${f.nameEn}`.toLowerCase().includes(q)));
+        area.innerHTML = pagePhotoBanner(L.folders, L) + (filtered.map((f) => {
+          const cnt = state.members.filter((m) => (m.village || "").trim() === f.nameGu).length;
+          const title = isEn && f.nameEn ? f.nameEn : f.nameGu;
+          return `<div class="card ${f.active ? "" : "inactive-folder"}"><h3>📁 ${escapeHtml(title)}</h3><div class="clean-line"><b>${L.village}:</b> ${cnt} ${!f.active ? "• Hidden" : ""}</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-outline" type="button" data-open-v="${escapeHtml(f.nameGu)}">ખોલો</button>${f.id && hasPerm("manageVillages") ? `<button class="btn-outline" type="button" data-edit-v="${f.id}">✏️ Edit</button>` : ""}${f.id && hasPerm("hideVillage") ? `<button class="btn-outline" type="button" data-hide-v="${f.id}" data-next-a="${!f.active}">${f.active ? "Hide" : "Activate"}</button>` : ""}</div></div>`;
+        }).join("") || `<div class="card"><div class="muted">No folders.</div></div>`);
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        area.querySelectorAll("[data-open-v]").forEach((btn) => btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openV; switchTab("paid300"); }));
+        area.querySelectorAll("[data-edit-v]").forEach((btn) => btn.addEventListener("click", () => editVillageFolder(btn.dataset.editV)));
+        area.querySelectorAll("[data-hide-v]").forEach((btn) => btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "villages", btn.dataset.hideV), { active: btn.dataset.nextA === "true", updatedAt: serverTimestamp() });
+          showToast("Folder updated");
+        }));
+        return;
+      }
+
+      if (state.tab === "cases") {
+        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
+        area.innerHTML = pagePhotoBanner(L.cases, L) + (list.map((c, idx) => `<div class="card" data-single-card="1"><h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3><div class="clean-line">${formatCaseDateTime(c, L)}</div><div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>${renderBesnaBox(c, L)}<div class="row-actions" data-html2canvas-ignore="true"><button class="btn-photo" type="button" data-share-card="1">📷</button>${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}<button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button></div></div>`).join("") || `<div class="card"><div class="muted">No cases.</div></div>`);
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        area.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-card-hd.png")));
+        area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
+          const item = state.cases.find((x) => x.id === btn.dataset.edit); if (!item) return;
+          state.editingCaseId = item.id; $("besnaSectionBox").style.display = "grid";
+          $("cName").value = item.memberName || ""; $("cVillage").value = item.village || ""; $("cDate").value = item.date || ""; $("cDateText").value = isoToDmy(item.date);
+          $("cTime").value = item.time || ""; $("cBesnaDate").value = item.besnaDate || ""; $("cBesnaDateText").value = isoToDmy(item.besnaDate);
+          $("cBesnaTime").value = item.besnaTime || ""; $("cBesnaAddress").value = item.besnaAddress || ""; $("cBesnaVillage").value = item.besnaVillage || ""; $("cBesnaCity").value = item.besnaCity || "";
+          $("cNote").value = item.note || ""; $("caseModal").classList.add("open");
+        }));
+        area.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
+        return;
+      }
+
+      if (state.tab === "paid300") {
+        const list = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (!q || `${m.name || ""} ${m.village || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
+        area.innerHTML = pagePhotoBanner("💳 ₹300", L) + (list.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="clean-line"><b>${L.village}:</b> ${escapeHtml(m.village || "-")}</div><div class="clean-line"><b>Status:</b> ${isMemberPaid300(m) ? "Paid ✓" : "Pending"}</div></div>`).join("") || `<div class="card"><div class="muted">No members.</div></div>`);
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        return;
+      }
+
+      if (state.tab === "report") {
+        const sum = state.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        area.innerHTML = pagePhotoBanner(L.report, L) + `<div class="card"><h3>📊 ${L.report}</h3><div class="clean-line"><b>Total:</b> ₹${sum.toLocaleString("en-IN")}</div></div>`;
+        area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        return;
+      }
+
+      const cObj = state.cases.find((x) => x.id === state.selectedCaseId) || state.cases[0];
+      const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id && (!state.selectedVillage || p.village === state.selectedVillage)) : [];
+      area.innerHTML = pagePhotoBanner("🕯️ ₹100", L) + `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
+      area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+    }
+
+    async function editVillageFolder(villageId) {
+      if (!hasPerm("manageVillages")) return showToast("Permission denied", true);
+      const cur = state.villages.find((v) => v.id === villageId); if (!cur) return;
+      const nameGu = prompt("ગામનું ગુજરાતી નામ:", cur.nameGu || ""); if (!nameGu?.trim()) return;
+      const nameEn = prompt("Village Name (English):", cur.nameEn || "") || "";
+      await updateDoc(doc(db, "villages", villageId), { nameGu: nameGu.trim(), nameEn: nameEn.trim(), updatedAt: serverTimestamp() });
+      showToast("Village updated");
+    }
+
+    async function shareElement(targetEl, filename = "parivar-suraksha-kavach-hd.png") {
+      if (typeof html2canvas !== "function" || !targetEl) return;
+      const isSingleCard = targetEl.matches("[data-single-card]");
+      const stage = document.createElement("div"); stage.className = "export-stage";
+      if (isSingleCard) stage.style.width = "560px";
+      const clone = targetEl.cloneNode(true);
+      clone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+      if (!isSingleCard && state.tab === "cases") clone.querySelector("#activeDeathBanner")?.remove();
+      const wm = document.createElement("div"); wm.style.cssText = "margin-top:12px;text-align:center;font-size:12px;color:#cbd5e1;";
+      wm.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
+      stage.appendChild(clone); stage.appendChild(wm); document.body.appendChild(stage);
+      const root = $("fullCaptureBox"); root.classList.add("capturing-hd");
+      try {
+        const canvas = await html2canvas(stage, { backgroundColor: "#070f24", scale: Math.min(2.5, Math.max(2, window.devicePixelRatio || 2)), useCORS: true, logging: false });
+        const blob = await new Promise((r) => canvas.toBlob(r, "image/png", 1.0)); if (!blob) return;
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+        else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
+      } finally { root.classList.remove("capturing-hd"); stage.remove(); }
+    }
+    const sharePhoto = () => shareElement($("fullCaptureBox"), "parivar-suraksha-kavach-hd.png");
 
     function switchTab(tab) {
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById("tab-" + tab)?.classList.remove("hidden");
-      document.querySelector(`.tab-btn[data-tab="${tab}"]`)?.classList.add("active");
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn, .bnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      renderApp();
     }
 
-    function toggleLang() {
-      currentLang = currentLang === "gu" ? "en" : "gu";
-      document.getElementById("appTitle").textContent = currentLang === "gu" ? "પરિવાર સુરક્ષા કવચ" : "Parivar Suraksha Kavach";
-      renderVillageFolders();
-    }
+    $("langToggleBtn").addEventListener("click", () => { state.lang = state.lang === "gu" ? "en" : "gu"; localStorage.setItem("psk_lang", state.lang); $("menuDropdown")?.classList.remove("open"); renderApp(); });
+    $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
+    document.addEventListener("click", (e) => { if (!$("menuDropdown")?.contains(e.target) && !$("menuBtn")?.contains(e.target)) $("menuDropdown")?.classList.remove("open"); });
+    $("shareViewPhotoBtn").addEventListener("click", sharePhoto);
+    $("openRulesBtn").addEventListener("click", () => switchTab("scheme"));
+    $("gmailLoginBtn").addEventListener("click", async () => { if (state.user) return; await authPersistenceReady; await signInWithPopup(auth, provider); });
+    $("logoutBtn").addEventListener("click", async () => { state.pinUnlocked = false; setPinSession(null, false); await signOut(auth); });
+    $("openPinBtn").addEventListener("click", () => { if (!state.user) return showToast("Gmail Login first", true); $("pinInput").value = ""; $("pinModal").classList.add("open"); });
+    $("verifyPinBtn").addEventListener("click", () => {
+      if ($("pinInput").value.trim() === state.adminPin) { state.pinUnlocked = true; setPinSession(state.user.email, true); window.closeModals(); syncSuperAdminMenu(); renderApp(); showToast("PIN Unlocked"); }
+      else showToast("Wrong PIN", true);
+    });
+    $("openChangePinBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); $("changePinModal").classList.add("open"); });
+    $("saveNewPinBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin() || $("oldPinInput").value.trim() !== state.adminPin) return showToast("Current PIN wrong", true);
+      const n = $("newPinInput").value.trim();
+      if (!/^\d{4,8}$/.test(n) || n !== $("confirmPinInput").value.trim()) return showToast("PIN 4-8 digits & match", true);
+      await setDoc(doc(db, "config", "adminPin"), { pin: n, updatedAt: serverTimestamp() });
+      state.adminPin = n; window.closeModals(); showToast("PIN changed");
+    });
+    $("openSplitModalBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); $("sReservePct").value = state.fundSplit.reservePct; $("sExpensePct").value = state.fundSplit.expensePct; $("sFamilyPct").value = state.fundSplit.familyPct; $("splitModal").classList.add("open"); });
+    $("saveSplitBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return;
+      const r = +$("sReservePct").value, e = +$("sExpensePct").value, f = +$("sFamilyPct").value;
+      if (r + e + f !== 100) return showToast("Total must be 100%", true);
+      await setDoc(doc(db, "config", "fundSplit"), { reservePct: r, expensePct: e, familyPct: f, updatedAt: serverTimestamp() });
+      state.fundSplit = { reservePct: r, expensePct: e, familyPct: f }; window.closeModals(); renderApp(); showToast("Split saved");
+    });
+    $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
+    $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
+    $("backupJsonBtn").addEventListener("click", () => {
+      $("menuDropdown")?.classList.remove("open");
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), villages: state.villages, members: state.members, cases: state.cases, payments: state.payments, admins: state.adminsList, fundSplit: state.fundSplit }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `psk-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); showToast("Backup downloaded");
+    });
+    $("restoreJsonBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); if (!isSuperAdmin()) return showToast("Super Admin only", true); $("restoreFileInput").value = ""; $("restoreFileInput").click(); });
+    $("restoreFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f || !isSuperAdmin()) return;
+      const raw = JSON.parse(await f.text());
+      const strip = (o) => { const c = { ...(o || {}) }; delete c.id; return c; };
+      for (const v of (raw.villages || [])) if (v.id) await setDoc(doc(db, "villages", v.id), { ...strip(v), restoredAt: serverTimestamp() }, { merge: true });
+      for (const m of (raw.members || [])) if (m.id) await setDoc(doc(db, "members", m.id), { ...strip(m), restoredAt: serverTimestamp() }, { merge: true });
+      for (const c of (raw.cases || [])) if (c.id) await setDoc(doc(db, "cases", c.id), { ...strip(c), restoredAt: serverTimestamp() }, { merge: true });
+      for (const p of (raw.payments || [])) if (p.id) await setDoc(doc(db, "payments", p.id), { ...strip(p), restoredAt: serverTimestamp() }, { merge: true });
+      if (raw.fundSplit) await setDoc(doc(db, "config", "fundSplit"), { ...raw.fundSplit, updatedAt: serverTimestamp() }, { merge: true });
+      showToast("Restore complete");
+    });
+
+    $("addVillageBtn").addEventListener("click", async () => {
+      if (!hasPerm("manageVillages")) return showToast("Permission denied", true);
+      const nameGu = prompt("ગામનું ગુજરાતી નામ:"); if (!nameGu?.trim()) return;
+      const nameEn = prompt("Village Name (English - optional):") || "";
+      await addDoc(collection(db, "villages"), { nameGu: nameGu.trim(), nameEn: nameEn.trim(), active: true, order: state.villages.length + 1, createdAt: serverTimestamp() });
+      showToast("ગામ ફોલ્ડર બન્યું");
+    });
+
+    $("addMemberBtn").addEventListener("click", async () => {
+      if (!hasPerm("addMember")) return showToast("Permission denied", true);
+      const name = prompt("સભ્યનું પૂરું નામ:"); if (!name?.trim()) return;
+      const village = state.selectedVillage || prompt("મૂળ ગામ:"); if (!village?.trim()) return;
+      const phone = prompt("મોબાઈલ નંબર:") || "";
+      const address = prompt("હાલનું શહેર / સરનામું:") || "";
+      await addDoc(collection(db, "members"), { name: name.trim(), village: village.trim(), phone: phone.trim(), address: address.trim(), feePaid: false, fee: "pending", createdAt: serverTimestamp() });
+      showToast("સભ્ય ઉમેરાયો");
+    });
+
+    $("admVillage").addEventListener("input", syncAdminSuggestions);
+    $("fillFromMemberBtn").addEventListener("click", () => {
+      const m = state.members.find((x) => normEmail(x.email) === normEmail($("admIdentifier").value));
+      if (!m) return showToast("Member Gmail not found", true);
+      $("admName").value = m.name || ""; $("admVillage").value = m.village || $("admVillage").value;
+    });
+    $("saveAdminPermBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      const email = normEmail($("admIdentifier").value); if (!email || !email.includes("@")) return showToast("Valid Gmail required", true);
+      const role = cleanRole($("admRole").value);
+      const village = role === "superadmin" ? "ALL" : (($("admVillage").value || "").trim() || "ALL");
+      const perms = role === "superadmin"
+        ? { collect100: true, addMember: true, collect300: true, addCase: true, manageVillages: true, hideVillage: true, deleteRecords: true, viewReports: true }
+        : { collect100: $("admPerm100").checked, addMember: $("admPermMember").checked, collect300: $("admPerm300").checked, addCase: $("admPermCase").checked, manageVillages: $("admPermManageVillages").checked, hideVillage: $("admPermHideVillage").checked, deleteRecords: $("admPermDelete").checked, viewReports: $("admPermReport").checked };
+      await setDoc(doc(db, "admins", email), { email, name: $("admName").value.trim(), village, role, active: $("admActive").checked, perms, updatedAt: serverTimestamp() }, { merge: true });
+      showToast(`✅ ${email} saved`); renderAdminsListInModal();
+    });
+
+    $("openCaseModalBtn").addEventListener("click", () => {
+      if (!hasPermCase()) return showToast("Admin + PIN required", true);
+      state.editingCaseId = null; $("besnaSectionBox").style.display = "none";
+      $("cName").value = ""; $("cVillage").value = ""; $("cDate").value = new Date().toISOString().slice(0,10); $("cDateText").value = isoToDmy($("cDate").value); $("cTime").value = ""; $("cNote").value = "";
+      $("caseModal").classList.add("open");
+    });
+    $("saveCaseBtn").addEventListener("click", async () => {
+      const name = $("cName").value.trim(), dateIso = dmyToIso($("cDateText").value) || $("cDate").value;
+      if (!name || !dateIso) return showToast("Name & Date required", true);
+      const payload = { memberName: name, village: $("cVillage").value.trim(), date: dateIso, time: $("cTime")?.value.trim() || "", note: $("cNote").value.trim() };
+      if (state.editingCaseId) await updateDoc(doc(db, "cases", state.editingCaseId), { ...payload, besnaDate: dmyToIso($("cBesnaDateText").value) || $("cBesnaDate").value, besnaTime: $("cBesnaTime").value.trim(), besnaAddress: $("cBesnaAddress").value.trim(), besnaVillage: $("cBesnaVillage").value.trim(), besnaCity: $("cBesnaCity").value.trim(), updatedAt: serverTimestamp() });
+      else await addDoc(collection(db, "cases"), { ...payload, amount: 100, createdAt: serverTimestamp() });
+      window.closeModals(); showToast("Saved"); switchTab("cases");
+    });
+
+    $("annualReportBtn").addEventListener("click", () => switchTab("report"));
+    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });
+    $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
+    $("caseFilter").addEventListener("change", (e) => { state.selectedCaseId = e.target.value; renderApp(); });
+    document.querySelectorAll(".tab-btn, .bnav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user || null; state.isFirestoreAdmin = false; state.adminRole = "none"; state.adminPerms = {};
+      if (user?.email) {
+        const pinSnap = await getDoc(doc(db, "config", "adminPin"));
+        if (pinSnap.exists() && pinSnap.data()?.pin) state.adminPin = String(pinSnap.data().pin).trim();
+        const splitSnap = await getDoc(doc(db, "config", "fundSplit"));
+        if (splitSnap.exists()) state.fundSplit = { ...state.fundSplit, ...splitSnap.data() };
+        const admSnap = await getDoc(doc(db, "admins", normEmail(user.email)));
+        if (admSnap.exists() && admSnap.data()?.active !== false) {
+          state.isFirestoreAdmin = true;
+          state.adminRole = cleanRole(admSnap.data()?.role);
+          state.adminPerms = admSnap.data()?.perms || {};
+          state.pinUnlocked = hasValidPinSession(user.email);
+        } else { state.pinUnlocked = false; setPinSession(null, false); }
+      } else { state.pinUnlocked = false; setPinSession(null, false); }
+      syncSuperAdminMenu(); renderApp();
+    });
+
+    onSnapshot(collection(db, "villages"), (s) => {
+      state.villages = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 999) - (b.order || 999) || String(a.nameGu || "").localeCompare(String(b.nameGu || ""), "gu"));
+      renderApp();
+    });
+    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) syncAdminSuggestions(); renderApp(); });
+    onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
+
+    setTimeout(() => { $("splashScreen")?.classList.add("hide"); setTimeout(() => $("splashScreen")?.remove(), 350); }, 900);
+    syncSuperAdminMenu(); renderApp();
   </script>
 </body>
 </html>

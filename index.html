@@ -84,36 +84,25 @@
     }
     .brand-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 62px;
-      height: 62px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       object-fit: cover;
       border: 2.5px solid var(--gold);
       box-shadow: 0 8px 18px rgba(0,0,0,0.55), 0 0 14px rgba(212,175,55,0.22);
       flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--gold); line-height: 1.18; }
-    .brand p { margin: 3px 0 0; font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+    .brand h1 { margin: 0; font-size: 1.24rem; color: var(--gold); line-height: 1.18; }
+    .brand p { margin: 3px 0 0; font-size: 0.76rem; color: var(--muted); line-height: 1.32; }
 
     .header-right { display: flex; align-items: center; gap: 7px; position: relative; flex-shrink: 0; }
-    .lang-btn {
-      background: linear-gradient(180deg, #e5c352, var(--gold));
-      color: #0b1736;
-      border: 0;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #7c5f10;
-    }
     .icon-btn {
       background: linear-gradient(180deg, #1a316b, var(--card));
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 1.1rem;
+      padding: 9px 13px;
+      font-size: 1.12rem;
       cursor: pointer;
       box-shadow: 0 3px 0 rgba(2,6,23,0.92);
     }
@@ -122,9 +111,9 @@
       display: none;
       position: fixed;
       right: 10px;
-      top: 72px;
-      width: min(62vw, 270px);
-      max-height: calc(100vh - 90px);
+      top: 74px;
+      width: min(65vw, 275px);
+      max-height: calc(100vh - 92px);
       overflow-y: auto;
       background: linear-gradient(180deg, #182e66, var(--navy-2));
       border: 1px solid rgba(212, 175, 55, 0.45);
@@ -139,9 +128,9 @@
       color: var(--text);
       border: 0;
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding: 10px 12px;
+      padding: 11px 13px;
       text-align: left;
-      font-size: 0.85rem;
+      font-size: 0.87rem;
       cursor: pointer;
     }
     .menu-dropdown button:hover:not(:disabled) { background: var(--gold-soft); }
@@ -277,7 +266,6 @@
     .rules-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.94rem; }
     .scheme-footer-banner { background: linear-gradient(180deg, rgba(34,197,94,0.2), rgba(22,163,74,0.12)); border: 1px solid rgba(34,197,94,0.5); border-radius: 13px; padding: 12px; text-align: center; font-weight: 700; color: #dcfce7; }
 
-    /* Native Bottom App Bar */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -338,10 +326,10 @@
         </div>
       </div>
       <div class="header-right" data-html2canvas-ignore="true">
-        <button id="langToggleBtn" class="lang-btn" type="button">EN</button>
         <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
         <div id="menuDropdown" class="menu-dropdown">
           <div id="authBadge" class="badge" style="margin:8px 10px 4px; display:inline-block;">View-Only</div>
+          <button id="langToggleBtn" type="button">🌐 Switch to English</button>
           <button id="shareViewPhotoBtn" type="button">📷 Share Photo</button>
           <button id="openRulesBtn" type="button">📌 Scheme & Rules</button>
           <button id="gmailLoginBtn" type="button">Gmail Login</button>
@@ -386,7 +374,6 @@
     </main>
   </div>
 
-  <!-- Native Bottom Nav -->
   <nav class="bottom-nav" data-html2canvas-ignore="true">
     <button class="bnav-btn active" data-tab="scheme" type="button"><span class="ico">📌</span><span id="bnScheme">યોજના</span></button>
     <button class="bnav-btn" data-tab="folders" type="button"><span class="ico">📁</span><span id="bnFolders">ગામ</span></button>
@@ -395,7 +382,6 @@
     <button class="bnav-btn" data-tab="sandesh" type="button"><span class="ico">🕊️</span><span id="bnSandesh">સંદેશ</span></button>
   </nav>
 
-  <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="caseModalTitle">અવસાન કેસ નોંધો</h3>
@@ -417,7 +403,6 @@
     </div>
   </div>
 
-  <!-- PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
       <h3>Admin PIN</h3>
@@ -453,7 +438,7 @@
       gu: {
         title: "પરિવાર સુરક્ષા કવચ",
         sub: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક",
-        toggle: "EN",
+        toggle: "🌐 Switch to English",
         mLbl: "કુલ સભ્યો (લક્ષ્ય 1000)", pLbl: "₹300 ફી ભરેલા", cLbl: "અવસાન કેસ", colLbl: "અંદાજિત કલેક્શન",
         scheme: "યોજના", folders: "ગામ", cases: "કેસ", report: "હિસાબ", sandesh: "સંદેશ",
         date: "તારીખ", village: "ગામ", besna: "બેસણું", note: "નોંધ", open100: "₹100 લિસ્ટ ખોલો",
@@ -462,7 +447,7 @@
       en: {
         title: "Parivar Suraksha Kavach",
         sub: "Shri Betalis Panchal Seva Samiti - Pardeshi Group • One for All, All for One",
-        toggle: "ગુજ",
+        toggle: "🌐 ગુજરાતીમાં જુઓ",
         mLbl: "Total Members (Goal 1000)", pLbl: "₹300 Paid", cLbl: "Death Cases", colLbl: "Est. Collection",
         scheme: "Scheme", folders: "Villages", cases: "Cases", report: "Ledger", sandesh: "Message",
         date: "Date", village: "Village", besna: "Prayer Meet", note: "Note", open100: "Open ₹100 List",
@@ -556,6 +541,7 @@
     function renderApp() {
       applyLanguage();
       const L = t();
+      const isEn = state.lang === "en";
       const paid300 = state.members.filter((m) => m.feePaid).length;
       const deathSum = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
       $("statMembers").textContent = String(state.members.length);
@@ -570,11 +556,11 @@
         area.innerHTML = `
           <div class="scheme-card">
             <div class="scheme-top"><h2>${L.title}</h2><div class="muted">${L.sub}</div></div>
-            <div class="scheme-highlight">${state.lang === "en" ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div>
+            <div class="scheme-highlight">${isEn ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div>
             <div class="calc-grid">
-              <div class="calc-item"><div class="k">${state.lang === "en" ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}%)</div><div class="v">₹${(1000 * s.reservePct).toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">${state.lang === "en" ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}%)</div><div class="v">₹${(1000 * s.expensePct).toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">${state.lang === "en" ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}%)</div><div class="v">₹${(1000 * s.familyPct).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">${isEn ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}%)</div><div class="v">₹${(1000 * s.reservePct).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">${isEn ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}%)</div><div class="v">₹${(1000 * s.expensePct).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">${isEn ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}%)</div><div class="v">₹${(1000 * s.familyPct).toLocaleString("en-IN")}</div></div>
             </div>
             <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
               <button class="btn-photo" type="button" id="sharePhotoBtn">${L.sharePhoto}</button>
@@ -583,9 +569,78 @@
           </div>`;
         $("sharePhotoBtn")?.addEventListener("click", sharePhoto);
         $("shareWaBtn")?.addEventListener("click", () => {
-          const msg = state.lang === "en"
+          const msg = isEn
             ? `*Parivar Suraksha Kavach*\n1 Member = ₹100 per case\nSplit: ${s.reservePct}% / ${s.expensePct}% / ${s.familyPct}%\n${APP_URL}`
             : `*પરિવાર સુરક્ષા કવચ*\n૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે\nવિભાજન: ${s.reservePct}% / ${s.expensePct}% / ${s.familyPct}%\n${APP_URL}`;
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        });
+        return;
+      }
+
+      if (state.tab === "sandesh") {
+        const timeline = isEn
+          ? [
+              ["20 yrs", "Still studying."], ["25 yrs", "Looking for a job."], ["30 yrs", "About to get married."],
+              ["35 yrs", "Kids are small."], ["40 yrs", "Let me settle down a bit."], ["45 yrs", "No time at all."],
+              ["50 yrs", "Kids are in 10th grade."], ["55 yrs", "Health isn't great."], ["60 yrs", "Need to get kids married."],
+              ["65–95 yrs", "Want to help, but knee pain has increased."], ["80 yrs", "Passed away... (along with the 15-day note from the original poster)"]
+            ]
+          : [
+              ["20 વર્ષ", "હજી અભ્યાસ ચાલુ છે."], ["25 વર્ષ", "નોકરીની શોધમાં છું."], ["30 વર્ષ", "લગ્ન કરવાના છે."],
+              ["35 વર્ષ", "બાળકો નાના છે."], ["40 વર્ષ", "થોડું \"સેટલ\" થવા દો."], ["45 વર્ષ", "સમય જ નથી મળતો."],
+              ["50 વર્ષ", "પુત્ર/પુત્રી 10મામાં છે."], ["55 વર્ષ", "તબિયત ઠીક નથી રહેતી."], ["60 વર્ષ", "બાળકોના લગ્ન કરાવવાના છે."],
+              ["65–95 વર્ષ", "ઈચ્છા તો ઘણી છે, પણ ઘૂંટણનો દુખાવો વધી ગયો છે."], ["80 વર્ષ", "મૃત્યુ... (15 દિવસની વાત સાથે આ નોંધ મૂળ પોસ્ટરમાં હતી)"]
+            ];
+
+        const rowsHtml = timeline.map(([age, txt]) => `
+          <div style="display:flex; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(212,175,55,0.18); align-items:baseline;">
+            <strong style="color:var(--gold); min-width:86px; flex-shrink:0;">${escapeHtml(age)}</strong>
+            <span style="font-size:0.92rem;">${escapeHtml(txt)}</span>
+          </div>
+        `).join("");
+
+        area.innerHTML = `
+          <div class="scheme-card">
+            <div class="scheme-top">
+              <div class="muted">${isEn ? "Parivar Suraksha Kavach • Awareness Message" : "પરિવાર સુરક્ષા કવચ • જાગૃતિ સંદેશ"}</div>
+              <h2>${isEn ? "When will you give time to society...?" : "સમાજને સમય ક્યારે આપશો...?"}</h2>
+            </div>
+            <div class="box-panel" style="padding:0; overflow:hidden;">${rowsHtml}</div>
+            <div class="calc-grid">
+              <div class="calc-item">
+                <div class="k" style="color:var(--gold); font-weight:700;">${isEn ? "A Lesson: The Broom" : "એક શીખ: સાવરણી"}</div>
+                <div class="muted" style="margin-top:4px;">${isEn ? "A broom cleans as long as it is tied together; once scattered, it becomes trash itself." : "સાવરણી જ્યાં સુધી બંધાયેલી રહે છે ત્યાં સુધી કચરો સાફ કરે છે; વિખેરાઈ જાય તો ખુદ કચરો બની જાય છે."}</div>
+              </div>
+              <div class="calc-item">
+                <div class="k" style="color:var(--gold); font-weight:700;">${isEn ? "15-Day Reality" : "15 દિવસની વાસ્તવિકતા"}</div>
+                <div class="muted" style="margin-top:4px;">${isEn ? "If we stay separated from family and community, our value drops below half." : "સમાજ અને પરિવારથી અલગ થઈ જઈએ તો કિંમત અડધીથી ઓછી થઈ જાય છે."}</div>
+              </div>
+            </div>
+            <div class="box-panel">
+              <strong style="color:var(--gold);">${isEn ? "Therefore..." : "તેથી..."}</strong>
+              <ul class="rules-list">
+                <li>${isEn ? "Stay united in the community." : "સમાજમાં એકજૂટ રહો."}</li>
+                <li>${isEn ? "Love and respect one another." : "એક-બીજાને પ્રેમ કરો અને સન્માન કરો."}</li>
+                <li>${isEn ? "Help each other." : "એક-બીજાની મદદ કરો."}</li>
+                <li>${isEn ? "Despite differences, always stay connected with family, organization, and society." : "ભલે કેટલાય મતભેદ હોય, કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો."}</li>
+              </ul>
+            </div>
+            <div class="scheme-footer-banner">${isEn ? "And give time to society." : "અને સમાજને સમય આપો."}</div>
+            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+              <button class="btn-photo" type="button" id="photoSandeshBtn">${L.sharePhoto}</button>
+              <button class="btn-wa" type="button" id="waSandeshBtn">${L.waShare}</button>
+            </div>
+          </div>`;
+        $("photoSandeshBtn")?.addEventListener("click", sharePhoto);
+        $("waSandeshBtn")?.addEventListener("click", () => {
+          const msg = [
+            isEn ? "*When will you give time to society...?*" : "*સમાજને સમય ક્યારે આપશો...?*",
+            ...timeline.map(([a, txt]) => `• ${a} — ${txt}`),
+            "",
+            isEn ? "*Lesson:* Stay united with family, organization, and society." : "*શીખ:* સાવરણી બંધાયેલી રહે ત્યાં સુધી સાફ કરે છે; કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.",
+            isEn ? "*And give time to society.*" : "*અને સમાજને સમય આપો.*",
+            APP_URL
+          ].join("\n");
           window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
         });
         return;
@@ -636,11 +691,6 @@
         return;
       }
 
-      if (state.tab === "sandesh") {
-        area.innerHTML = `<div class="scheme-card"><h2>${state.lang === "en" ? "Give Time to Society" : "સમાજને સમય ક્યારે આપશો...?"}</h2><div class="scheme-footer-banner">${state.lang === "en" ? "Stay united with family & community." : "કાયમ પરિવાર અને સમાજ સાથે જોડાયેલા રહો."}</div></div>`;
-        return;
-      }
-
       const cObj = state.cases.find((x) => x.id === state.selectedCaseId) || state.cases[0];
       const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id) : [];
       area.innerHTML = `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
@@ -663,7 +713,12 @@
       renderApp();
     }
 
-    $("langToggleBtn").addEventListener("click", () => { state.lang = state.lang === "gu" ? "en" : "gu"; localStorage.setItem("psk_lang", state.lang); renderApp(); });
+    $("langToggleBtn").addEventListener("click", () => {
+      state.lang = state.lang === "gu" ? "en" : "gu";
+      localStorage.setItem("psk_lang", state.lang);
+      $("menuDropdown")?.classList.remove("open");
+      renderApp();
+    });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
     document.addEventListener("click", () => $("menuDropdown")?.classList.remove("open"));
     $("shareViewPhotoBtn").addEventListener("click", sharePhoto);

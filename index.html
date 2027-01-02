@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>પરિવાર સુરક્ષા કવચ</title>
+  <title>પરિવાર સુરક્ષા કવચ • Parivar Suraksha Kavach</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0b1736" />
 
-  <!-- WhatsApp / Social Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="પરિવાર સુરક્ષા કવચ" />
   <meta property="og:description" content="શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક" />
   <meta property="og:url" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/" />
   <meta property="og:image" content="https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png" />
 
-  <!-- Live App View to PNG Photo -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
   <style>
@@ -27,7 +25,7 @@
       --card: #101f45;
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --border: rgba(212, 175, 55, 0.32);
+      --border: rgba(212, 175, 55, 0.34);
       --danger: #ef4444;
       --ok: #22c55e;
       --wa: #16a34a;
@@ -37,14 +35,13 @@
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.14), transparent 45%),
+        radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.16), transparent 45%),
         linear-gradient(180deg, var(--bg), #0d1a3a);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
     }
 
-    /* Splash Screen Logo */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -61,114 +58,78 @@
     }
     #splashScreen.hide { opacity: 0; pointer-events: none; }
     #splashScreen img {
-      width: 144px;
-      height: 144px;
+      width: 140px;
+      height: 140px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--gold);
-      box-shadow:
-        0 16px 34px rgba(0, 0, 0, 0.65),
-        0 6px 0 rgba(2, 6, 23, 0.9),
-        0 0 24px rgba(212, 175, 55, 0.25);
-      background: var(--navy-2);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.65), 0 0 24px rgba(212,175,55,0.28);
     }
 
     #fullCaptureBox { background: linear-gradient(180deg, var(--bg), #0d1a3a); }
 
-    /* Large Header */
     header {
       position: sticky;
       top: 0;
       z-index: 20;
       background: linear-gradient(180deg, rgba(19, 37, 84, 0.98), rgba(11, 23, 54, 0.96));
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border-bottom: 2px solid rgba(212, 175, 55, 0.45);
-      box-shadow:
-        0 12px 26px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      padding: 16px 18px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14);
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
     }
-    .brand-wrap { display: flex; align-items: center; gap: 15px; min-width: 0; flex: 1; }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .brand-logo {
-      width: 74px;
-      height: 74px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       object-fit: cover;
       border: 2.5px solid var(--gold);
-      box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.55),
-        0 3px 0 rgba(2, 6, 23, 0.9),
-        0 0 14px rgba(212, 175, 55, 0.22);
-      background: var(--navy-2);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55), 0 0 14px rgba(212,175,55,0.22);
       flex-shrink: 0;
     }
-    .brand { min-width: 0; }
-    .brand h1 {
-      margin: 0;
-      font-size: 1.34rem;
-      color: var(--gold);
-      line-height: 1.2;
-      text-shadow: 0 2px 0 rgba(2, 6, 23, 0.95), 0 5px 12px rgba(0, 0, 0, 0.65);
-    }
-    .brand p { margin: 4px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.34; }
-    @media (max-width: 480px) {
-      header { padding: 14px 14px; gap: 11px; }
-      .brand-logo { width: 66px; height: 66px; }
-      .brand h1 { font-size: 1.2rem; }
-      .brand p { font-size: 0.74rem; }
-    }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: var(--gold); line-height: 1.18; }
+    .brand p { margin: 3px 0 0; font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
 
-    .header-right { display: flex; align-items: center; gap: 8px; position: relative; flex-shrink: 0; }
-    .badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      border: 1px solid var(--border);
-      background: var(--gold-soft);
-      color: var(--gold);
-      white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    .header-right { display: flex; align-items: center; gap: 7px; position: relative; flex-shrink: 0; }
+    .lang-btn {
+      background: linear-gradient(180deg, #e5c352, var(--gold));
+      color: #0b1736;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #7c5f10;
     }
     .icon-btn {
       background: linear-gradient(180deg, #1a316b, var(--card));
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 1.12rem;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
       cursor: pointer;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 rgba(2, 6, 23, 0.92),
-        0 8px 16px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 3px 0 rgba(2,6,23,0.92);
     }
-    .icon-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(2, 6, 23, 0.92), 0 3px 6px rgba(0, 0, 0, 0.4);
-    }
+
     .menu-dropdown {
       display: none;
       position: fixed;
       right: 10px;
       top: 72px;
-      width: min(50vw, 260px);
-      min-width: 0;
-      max-height: calc(100vh - 88px);
+      width: min(62vw, 270px);
+      max-height: calc(100vh - 90px);
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
       background: linear-gradient(180deg, #182e66, var(--navy-2));
       border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 14px;
-      box-shadow:
-        0 18px 36px rgba(0, 0, 0, 0.72),
-        0 5px 0 rgba(2, 6, 23, 0.95),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 36px rgba(0,0,0,0.75);
       z-index: 40;
     }
     .menu-dropdown.open { display: block; }
@@ -181,44 +142,30 @@
       padding: 10px 12px;
       text-align: left;
       font-size: 0.85rem;
-      line-height: 1.3;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .menu-dropdown button:last-child { border-bottom: 0; }
     .menu-dropdown button:hover:not(:disabled) { background: var(--gold-soft); }
-    .menu-dropdown button:disabled { opacity: 0.92; cursor: default; }
 
-    .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
-    #captureArea { border-radius: 18px; padding: 4px; }
+    .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
+    #captureArea { border-radius: 18px; padding: 4px; animation: fadePage 0.22s ease; }
+    @keyframes fadePage { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .stats {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
-      align-items: stretch;
+      margin-bottom: 12px;
     }
     @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .stat-card {
       background: linear-gradient(165deg, #172c61, var(--card));
-      border: 1px solid rgba(212, 175, 55, 0.36);
+      border: 1px solid rgba(212, 175, 55, 0.38);
       border-radius: 14px;
       padding: 10px 12px;
-      min-height: 72px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow:
-        0 12px 24px -10px rgba(0, 0, 0, 0.65),
-        0 4px 0 rgba(2, 6, 23, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 10px 20px -10px rgba(0,0,0,0.65), 0 4px 0 rgba(2,6,23,0.92), inset 0 1px 0 rgba(255,255,255,0.14);
     }
-    .stat-card .label { font-size: 0.72rem; color: var(--muted); line-height: 1.22; }
-    .stat-card .val { font-size: 1.22rem; font-weight: 800; color: var(--gold); margin-top: 4px; line-height: 1.15; }
+    .stat-card .label { font-size: 0.74rem; color: var(--muted); }
+    .stat-card .val { font-size: 1.22rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .tab-btn {
@@ -227,45 +174,27 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 12px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 rgba(2, 6, 23, 0.9),
-        0 8px 16px -6px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-    }
-    .tab-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(2, 6, 23, 0.9), 0 2px 6px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 3px 0 rgba(2,6,23,0.9);
     }
     .tab-btn.active {
       background: linear-gradient(180deg, #e5c352, var(--gold));
       color: #0b1736;
       font-weight: 700;
-      border-color: #f3d87a;
-      box-shadow:
-        0 4px 0 #7c5f10,
-        0 10px 20px -6px rgba(212, 175, 55, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      box-shadow: 0 3px 0 #7c5f10;
     }
 
     .death-main-banner {
       background: linear-gradient(145deg, #251f42, #132554);
       border: 2px solid var(--gold);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 14px 15px;
       margin-bottom: 14px;
       display: grid;
       gap: 12px;
-      box-shadow:
-        0 16px 32px -12px rgba(0, 0, 0, 0.75),
-        0 5px 0 rgba(2, 6, 23, 0.95),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 32px -12px rgba(0,0,0,0.75), 0 5px 0 rgba(2,6,23,0.95);
     }
-
-    /* 3D Compact Card Style */
     .death-main-item {
       background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%);
       border: 1.5px solid rgba(212, 175, 55, 0.55);
@@ -273,174 +202,44 @@
       padding: 14px 15px;
       display: grid;
       gap: 6px;
-      box-shadow:
-        0 12px 24px -6px rgba(0, 0, 0, 0.72),
-        0 5px 0 rgba(2, 6, 23, 0.95),
-        0 0 18px rgba(212, 175, 55, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(212, 175, 55, 0.18);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 12px 24px -6px rgba(0,0,0,0.72), 0 5px 0 rgba(2,6,23,0.95), inset 0 1px 0 rgba(255,255,255,0.22);
     }
-    .clean-title {
-      font-weight: 800;
-      font-size: 1.06rem;
-      color: var(--gold);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
-    }
-    .clean-line {
-      font-size: 0.9rem;
-      color: #e2e8f0;
-      line-height: 1.45;
-    }
-    .clean-line b {
-      color: #f3d87a;
-      font-weight: 700;
-      margin-right: 4px;
-    }
-    .clean-line.besna {
-      color: #86efac;
-      background: rgba(34, 197, 94, 0.1);
-      border-left: 3px solid var(--ok);
-      padding: 6px 9px;
-      border-radius: 6px;
-      margin-top: 2px;
-    }
-    .clean-line.note {
-      color: var(--muted);
-      font-style: italic;
-    }
+    .clean-title { font-weight: 800; font-size: 1.05rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.28); }
+    .clean-line { font-size: 0.9rem; color: #e2e8f0; line-height: 1.45; }
+    .clean-line b { color: #f3d87a; margin-right: 4px; }
+    .clean-line.besna { color: #86efac; background: rgba(34,197,94,0.1); border-left: 3px solid var(--ok); padding: 6px 9px; border-radius: 6px; }
+    .clean-line.note { color: var(--muted); font-style: italic; }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .field-input, select {
       background: linear-gradient(180deg, #0d1c40, var(--card));
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       width: 100%;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.45),
-        0 2px 0 rgba(2, 6, 23, 0.7);
     }
     .toolbar .field-input { flex: 1 1 200px; }
-    .toolbar select { flex: 0 1 190px; }
+    .toolbar select { flex: 0 1 180px; }
 
-    .date-row { display: flex; gap: 8px; align-items: center; }
-    .date-row .field-input { flex: 1; }
-    .date-picker-mini {
-      width: 46px;
-      height: 42px;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      flex-shrink: 0;
-      cursor: pointer;
-      box-shadow: 0 3px 0 rgba(2, 6, 23, 0.85);
-    }
-
-    .btn-gold {
-      background: linear-gradient(180deg, #e5c352, var(--gold));
-      color: #0b1736;
-      border: 0;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 #7c5f10,
-        0 8px 16px -5px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.5);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-    }
-    .btn-gold:hover:not(:disabled) { filter: brightness(1.05); }
-    .btn-gold:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #7c5f10, 0 2px 6px rgba(0, 0, 0, 0.45); }
-    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-wa {
-      background: linear-gradient(180deg, #22c55e, var(--wa));
-      color: #ffffff;
-      border: 0;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 #14532d,
-        0 8px 16px -5px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-    }
-    .btn-wa:hover { filter: brightness(1.05); }
-    .btn-wa:active { transform: translateY(3px); box-shadow: 0 1px 0 #14532d, 0 2px 6px rgba(0, 0, 0, 0.45); }
-
-    .btn-photo {
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #ffffff;
-      border: 0;
-      border-radius: 11px;
-      padding: 9px 13px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 #1e3a8a,
-        0 8px 16px -5px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-    }
-    .btn-photo:hover { filter: brightness(1.05); }
-    .btn-photo:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a, 0 2px 6px rgba(0, 0, 0, 0.45); }
-
-    .btn-outline {
-      background: linear-gradient(180deg, rgba(24, 46, 102, 0.72), rgba(16, 31, 69, 0.92));
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 13px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transform: translateY(0);
-      box-shadow:
-        0 4px 0 rgba(2, 6, 23, 0.9),
-        0 7px 14px -5px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-    }
-    .btn-outline:hover { filter: brightness(1.06); }
-    .btn-outline:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(2, 6, 23, 0.9), 0 2px 5px rgba(0, 0, 0, 0.4); }
+    .btn-gold { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 #7c5f10; }
+    .btn-wa { background: linear-gradient(180deg, #22c55e, var(--wa)); color: #fff; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 #14532d; }
+    .btn-photo { background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 #1e3a8a; }
+    .btn-outline { background: linear-gradient(180deg, rgba(24,46,102,0.72), rgba(16,31,69,0.92)); color: var(--text); border: 1px solid var(--border); border-radius: 11px; padding: 9px 13px; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 rgba(2,6,23,0.9); }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
     .card {
       background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.48);
+      border: 1.5px solid rgba(212,175,55,0.48);
       border-radius: 16px;
       padding: 15px;
       display: grid;
       gap: 5px;
-      box-shadow:
-        0 14px 28px -10px rgba(0, 0, 0, 0.7),
-        0 4px 0 rgba(2, 6, 23, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 14px 28px -10px rgba(0,0,0,0.7), 0 4px 0 rgba(2,6,23,0.92), inset 0 1px 0 rgba(255,255,255,0.16);
     }
-    .card h3 {
-      margin: 0 0 4px;
-      font-size: 1.03rem;
-      color: var(--gold);
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-    }
-    .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+    .card h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--gold); padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,0.25); }
+    .muted { color: var(--muted); font-size: 0.87rem; line-height: 1.45; }
     .row-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
     .pill-ok { color: var(--ok); font-weight: 600; font-size: 0.88rem; }
     .pill-warn { color: #f59e0b; font-weight: 600; font-size: 0.88rem; }
@@ -456,10 +255,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      box-shadow:
-        0 14px 28px -10px rgba(0, 0, 0, 0.7),
-        0 4px 0 rgba(2, 6, 23, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .scheme-card {
@@ -470,189 +265,89 @@
       padding: 19px;
       display: grid;
       gap: 13px;
-      box-shadow:
-        0 20px 38px -12px rgba(0, 0, 0, 0.78),
-        0 6px 0 rgba(2, 6, 23, 0.96),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 38px -12px rgba(0,0,0,0.78), 0 6px 0 rgba(2,6,23,0.96);
     }
     .scheme-top { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 11px; }
-    .scheme-top h2 { margin: 4px 0; color: var(--gold); font-size: 1.38rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55); }
-    .scheme-highlight {
-      background: linear-gradient(180deg, #e5c352, var(--gold));
-      color: #0b1736;
-      border-radius: 13px;
-      padding: 11px 14px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 1.05rem;
-      box-shadow:
-        0 5px 0 #7c5f10,
-        0 10px 20px -6px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.55);
-    }
+    .scheme-top h2 { margin: 4px 0; color: var(--gold); font-size: 1.35rem; }
+    .scheme-highlight { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; border-radius: 13px; padding: 11px 14px; text-align: center; font-weight: 800; }
     .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; }
-    .calc-item {
-      background: rgba(7, 15, 36, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 13px;
-      box-shadow:
-        0 3px 0 rgba(2, 6, 23, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
+    .calc-item { background: rgba(7,15,36,0.72); border: 1px solid var(--border); border-radius: 13px; padding: 11px 13px; }
     .calc-item .k { font-size: 0.8rem; color: var(--muted); }
-    .calc-item .v { font-size: 1.16rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
-    .rules-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.94rem; line-height: 1.5; }
-    .scheme-footer-banner {
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.12));
-      border: 1px solid rgba(34, 197, 94, 0.5);
-      border-radius: 13px;
-      padding: 12px;
-      text-align: center;
-      font-weight: 700;
-      color: #dcfce7;
-      box-shadow:
-        0 4px 0 rgba(5, 46, 22, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
+    .calc-item .v { font-size: 1.14rem; font-weight: 800; color: var(--gold); margin-top: 3px; }
+    .rules-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.94rem; }
+    .scheme-footer-banner { background: linear-gradient(180deg, rgba(34,197,94,0.2), rgba(22,163,74,0.12)); border: 1px solid rgba(34,197,94,0.5); border-radius: 13px; padding: 12px; text-align: center; font-weight: 700; color: #dcfce7; }
 
-    .report-wrap { grid-column: 1 / -1; display: grid; gap: 12px; }
-    .table-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      overflow-x: auto;
-      box-shadow:
-        0 14px 28px -10px rgba(0, 0, 0, 0.7),
-        0 4px 0 rgba(2, 6, 23, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.9rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
-    th { background: var(--navy-2); color: var(--gold); font-weight: 700; }
-    tr:last-child td { border-bottom: 0; }
-
-    .modal-backdrop {
-      display: none;
+    /* Native Bottom App Bar */
+    .bottom-nav {
       position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.74);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      backdrop-filter: blur(3px);
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: linear-gradient(165deg, #1a316b, var(--navy-2));
-      border: 1.5px solid rgba(212, 175, 55, 0.5);
-      border-radius: 18px;
-      padding: 18px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
       display: grid;
-      gap: 10px;
-      max-height: 92vh;
-      overflow-y: auto;
-      box-shadow:
-        0 24px 48px rgba(0, 0, 0, 0.8),
-        0 6px 0 rgba(2, 6, 23, 0.96),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      grid-template-columns: repeat(5, 1fr);
+      background: linear-gradient(180deg, rgba(19, 37, 84, 0.98), rgba(7, 15, 36, 0.99));
+      backdrop-filter: blur(12px);
+      border-top: 1.5px solid rgba(212, 175, 55, 0.45);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.65);
     }
+    .bnav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 1.05rem; line-height: 1; }
+    .bnav-btn.active { color: var(--gold); background: rgba(212,175,55,0.14); }
+
+    .badge { padding: 5px 10px; border-radius: 999px; font-size: 0.76rem; border: 1px solid var(--border); background: var(--gold-soft); color: var(--gold); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.74); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; background: linear-gradient(165deg, #1a316b, var(--navy-2)); border: 1.5px solid rgba(212,175,55,0.5); border-radius: 18px; padding: 18px; display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 4px; color: var(--gold); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
-    .box-panel {
-      background: rgba(7, 15, 36, 0.62);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
-      display: grid;
-      gap: 8px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-    .field-label { font-size: 0.8rem; color: var(--muted); margin-bottom: -4px; }
-
-    .perm-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 6px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      gap: 10px;
-      font-size: 0.88rem;
-    }
-    .perm-row:last-child { border-bottom: 0; }
-    .switch-btn {
-      min-width: 66px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transform: translateY(0);
-      box-shadow: 0 3px 0 rgba(2, 6, 23, 0.85);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .switch-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(2, 6, 23, 0.85); }
-    .switch-btn.on { background: var(--ok); color: #052e16; border-color: var(--ok); }
-    .switch-btn.off { background: rgba(255,255,255,0.08); color: var(--muted); }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(120px);
-      background: linear-gradient(180deg, #162a5c, var(--navy));
-      color: var(--text);
-      border: 1.5px solid var(--gold);
-      border-radius: 13px;
-      padding: 11px 16px;
-      font-size: 0.9rem;
-      z-index: 80;
-      transition: transform 0.25s ease;
-      max-width: 92vw;
-      text-align: center;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7), 0 4px 0 rgba(2, 6, 23, 0.9);
-    }
+    .box-panel { background: rgba(7,15,36,0.62); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; display: grid; gap: 8px; }
+    .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(120px); background: var(--navy); color: var(--text); border: 1.5px solid var(--gold); border-radius: 13px; padding: 10px 16px; font-size: 0.88rem; z-index: 80; transition: transform 0.25s ease; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.error { border-color: var(--danger); color: #fecaca; }
   </style>
 </head>
 <body>
   <div id="splashScreen">
-    <img src="./icon-512.png" alt="પરિવાર સુરક્ષા કવચ" />
+    <img src="./icon-512.png" alt="Logo" />
     <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
-    <div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ</div>
+    <div class="muted">Parivar Suraksha Kavach</div>
   </div>
 
   <div id="fullCaptureBox">
     <header id="mainHeader">
       <div class="brand-wrap">
-        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" alt="લોગો" />
+        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" alt="Logo" />
         <div class="brand">
-          <h1>પરિવાર સુરક્ષા કવચ</h1>
-          <p>શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
+          <h1 id="appTitleText">પરિવાર સુરક્ષા કવચ</h1>
+          <p id="appSubText">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
         </div>
       </div>
       <div class="header-right" data-html2canvas-ignore="true">
+        <button id="langToggleBtn" class="lang-btn" type="button">EN</button>
         <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">⋮</button>
         <div id="menuDropdown" class="menu-dropdown">
           <div id="authBadge" class="badge" style="margin:8px 10px 4px; display:inline-block;">View-Only</div>
-          <button id="shareViewPhotoBtn" type="button">📷 ફોટો શેર</button>
-          <button id="openRulesBtn" type="button">📌 યોજના અને નિયમો</button>
-          <button id="gmailLoginBtn" type="button">Gmail થી Login</button>
+          <button id="shareViewPhotoBtn" type="button">📷 Share Photo</button>
+          <button id="openRulesBtn" type="button">📌 Scheme & Rules</button>
+          <button id="gmailLoginBtn" type="button">Gmail Login</button>
           <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
-          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change PIN</button>
-          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
-          <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
-          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
-          <button id="openCaseModalBtn" type="button">+ અવસાન કેસ</button>
-          <button id="annualReportBtn" type="button">📊 હિસાબ (WhatsApp)</button>
-          <button id="shareAppBtn" type="button">Share App</button>
-          <button id="installAppBtn" type="button">Install App</button>
+          <button id="openCaseModalBtn" type="button">+ Add Death Case</button>
+          <button id="annualReportBtn" type="button">📊 Report (WhatsApp)</button>
           <button id="logoutBtn" type="button">Logout</button>
         </div>
       </div>
@@ -661,41 +356,29 @@
     <main class="container">
       <div id="captureArea">
         <section class="stats">
-          <div class="stat-card">
-            <div class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div>
-            <div id="statMembers" class="val">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">₹300 ફી ભરેલા (1-Time)</div>
-            <div id="statPaid" class="val">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">અવસાન કેસ (₹100/7 દ.)</div>
-            <div id="statCases" class="val">0</div>
-          </div>
-          <div class="stat-card">
-            <div class="label">અંદાજિત કલેક્શન</div>
-            <div id="statCollection" class="val">₹0</div>
-          </div>
+          <div class="stat-card"><div id="lblMembers" class="label">કુલ સભ્યો (લક્ષ્ય 1000)</div><div id="statMembers" class="val">0</div></div>
+          <div class="stat-card"><div id="lblPaid" class="label">₹300 ફી ભરેલા</div><div id="statPaid" class="val">0</div></div>
+          <div class="stat-card"><div id="lblCases" class="label">અવસાન કેસ</div><div id="statCases" class="val">0</div></div>
+          <div class="stat-card"><div id="lblCol" class="label">અંદાજિત કલેક્શન</div><div id="statCollection" class="val">₹0</div></div>
         </section>
 
         <section class="tabs" data-html2canvas-ignore="true">
-          <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના અને નિયમો</button>
-          <button class="tab-btn" data-tab="folders" type="button">📁 ગામ વાઈઝ ફોલ્ડર્સ</button>
-          <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300 ભરેલા</button>
-          <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100 અવસાન લિસ્ટ</button>
-          <button class="tab-btn" data-tab="cases" type="button">📜 અવસાન રજિસ્ટર</button>
-          <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ / રિપોર્ટ</button>
+          <button class="tab-btn active" data-tab="scheme" type="button">📌 યોજના</button>
+          <button class="tab-btn" data-tab="folders" type="button">📁 ગામ</button>
+          <button class="tab-btn" data-tab="paid300" type="button">💳 ₹300</button>
+          <button class="tab-btn" data-tab="death100" type="button">🕯️ ₹100</button>
+          <button class="tab-btn" data-tab="cases" type="button">📜 કેસ</button>
+          <button class="tab-btn" data-tab="report" type="button">📊 હિસાબ</button>
           <button class="tab-btn" data-tab="sandesh" type="button">🕊️ સંદેશ</button>
         </section>
 
         <section id="activeDeathBanner" class="death-main-banner" style="display:none;"></section>
 
         <section id="memberToolbar" class="toolbar" data-html2canvas-ignore="true" style="display:none;">
-          <input id="searchInput" class="field-input" type="search" placeholder="નામ, ગામ, શહેર, સરનામું, મોબાઈલ શોધો" />
-          <select id="villageFilter"><option value="">બધા ગામ</option></select>
-          <select id="caseFilter" style="display:none;"><option value="">અવસાન કેસ પસંદ કરો</option></select>
-          <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ નવો સભ્ય</button>
+          <input id="searchInput" class="field-input" type="search" placeholder="Search name, village, phone" />
+          <select id="villageFilter"><option value="">All Villages</option></select>
+          <select id="caseFilter" style="display:none;"></select>
+          <button id="addMemberBtn" class="btn-gold" type="button" disabled>+ Member</button>
         </section>
 
         <section id="contentArea" class="grid"></section>
@@ -703,161 +386,45 @@
     </main>
   </div>
 
-  <!-- Member Modal -->
-  <div id="memberModal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="memberModalTitle">નવો સભ્ય ઉમેરો</h3>
-      <input id="mName" class="field-input" type="text" placeholder="સભ્યનું પૂરું નામ" />
-      <input id="mVillage" class="field-input" type="text" placeholder="ગામ" />
-      <input id="mCity" class="field-input" type="text" placeholder="શહેર" />
-      <input id="mAddress" class="field-input" type="text" placeholder="સરનામું" />
-      <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
-      <input id="mEmail" class="field-input" type="email" placeholder="Gmail ID (વૈકલ્પિક - દા.ત. name@gmail.com)" />
-      <div class="box-panel">
-        <label class="check-row"><input id="mFeePaid" type="checkbox" /><span>₹300 સભ્ય ફી ભરેલી છે (ફક્ત એક જ વખત)</span></label>
-        <select id="mDepositAction">
-          <option value="none">વધારાની જમા નોંધ નહીં</option>
-          <option value="300">₹300 એક વખત ફી જમા નોંધો</option>
-          <option value="100">₹100 અવસાન ફાળો જમા નોંધો (હાલના કેસ માટે)</option>
-          <option value="300_100">₹300 ફી + ₹100 અવસાન ફાળો બંને નોંધો</option>
-        </select>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
-        <button id="saveMemberBtn" class="btn-gold" type="button">સાચવો</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Guest ₹100 Modal -->
-  <div id="guest100Modal" class="modal-backdrop">
-    <div class="modal">
-      <h3>બિન-સભ્ય ₹100 અવસાન ફાળો નોંધો</h3>
-      <div class="muted">આ એન્ટ્રીથી કુલ સભ્યો કે ₹300 લિસ્ટ બદલાશે નહીં; માત્ર કલેક્શનમાં ₹100 ઉમેરાશે.</div>
-      <input id="gName" class="field-input" type="text" placeholder="દાતા/મહેમાનનું નામ" />
-      <input id="gVillage" class="field-input" type="text" placeholder="ગામ" />
-      <select id="gCaseSelect" class="field-input"></select>
-      <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
-        <button id="saveGuest100Btn" class="btn-gold" type="button">₹100 જમા કરો</button>
-      </div>
-    </div>
-  </div>
+  <!-- Native Bottom Nav -->
+  <nav class="bottom-nav" data-html2canvas-ignore="true">
+    <button class="bnav-btn active" data-tab="scheme" type="button"><span class="ico">📌</span><span id="bnScheme">યોજના</span></button>
+    <button class="bnav-btn" data-tab="folders" type="button"><span class="ico">📁</span><span id="bnFolders">ગામ</span></button>
+    <button class="bnav-btn" data-tab="cases" type="button"><span class="ico">📜</span><span id="bnCases">કેસ</span></button>
+    <button class="bnav-btn" data-tab="report" type="button"><span class="ico">📊</span><span id="bnReport">હિસાબ</span></button>
+    <button class="bnav-btn" data-tab="sandesh" type="button"><span class="ico">🕊️</span><span id="bnSandesh">સંદેશ</span></button>
+  </nav>
 
   <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
-      <h3 id="caseModalTitle">અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)</h3>
-      <input id="cName" class="field-input" type="text" placeholder="સ્વ. સભ્યનું નામ" />
-      <input id="cVillage" class="field-input" type="text" placeholder="ગામ" />
-      <div class="field-label">અવસાનની તારીખ (DD-MM-YYYY)</div>
-      <div class="date-row">
-        <input id="cDateText" class="field-input" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" />
-        <input id="cDate" class="date-picker-mini" type="date" />
-      </div>
+      <h3 id="caseModalTitle">અવસાન કેસ નોંધો</h3>
+      <input id="cName" class="field-input" type="text" placeholder="Late Member Name" />
+      <input id="cVillage" class="field-input" type="text" placeholder="Village" />
+      <input id="cDateText" class="field-input" type="text" placeholder="DD-MM-YYYY" />
+      <input id="cDate" class="field-input" type="date" />
       <div id="besnaSectionBox" class="box-panel">
-        <strong style="color:var(--gold); font-size:0.9rem;">🕯️ બેસણા / પ્રાર્થનાસભાની વિગત (Edit માં પછીથી ભરી શકાશે)</strong>
-        <div class="field-label">બેસણાની તારીખ (DD-MM-YYYY)</div>
-        <div class="date-row">
-          <input id="cBesnaDateText" class="field-input" type="text" inputmode="numeric" placeholder="DD-MM-YYYY" />
-          <input id="cBesnaDate" class="date-picker-mini" type="date" />
-        </div>
-        <input id="cBesnaTime" class="field-input" type="text" placeholder="સમય" />
-        <input id="cBesnaAddress" class="field-input" type="text" placeholder="બેસણાનું સરનામું / સ્થળ" />
+        <input id="cBesnaDateText" class="field-input" type="text" placeholder="Besna Date (DD-MM-YYYY)" />
+        <input id="cBesnaDate" class="field-input" type="date" />
+        <input id="cBesnaTime" class="field-input" type="text" placeholder="Time" />
+        <input id="cBesnaAddress" class="field-input" type="text" placeholder="Address / Venue" />
       </div>
-      <input id="cNote" class="field-input" type="text" placeholder="નોંધ / વિગત" />
+      <input id="cNote" class="field-input" type="text" placeholder="Note" />
       <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
-        <button id="saveCaseBtn" class="btn-gold" type="button">નોંધો</button>
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveCaseBtn" class="btn-gold" type="button">Save</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Split Percentage Modal -->
-  <div id="splitModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>રકમ વિભાજન ટકા સેટિંગ</h3>
-      <div class="muted">હાલનો નિયમ 20% / 5% / 75% છે. કુલ સરવાળો 100% રહેવો જોઈએ.</div>
-      <input id="sReservePct" class="field-input" type="number" min="0" max="100" placeholder="રિઝર્વ ફંડ % (20)" />
-      <input id="sExpensePct" class="field-input" type="number" min="0" max="100" placeholder="વહીવટી ખર્ચ % (5)" />
-      <input id="sFamilyPct" class="field-input" type="number" min="0" max="100" placeholder="પરિવારને સહાય % (75)" />
-      <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
-        <button id="saveSplitBtn" class="btn-gold" type="button">સાચવો</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Manage Admins & 1-Click Permissions Modal (Super Admin Only, Gmail Only) -->
-  <div id="manageAdminsModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>👥 એડમિન અને પરમિશન મેનેજ કરો</h3>
-      <div class="muted">Gmail ID નાખીને ગામ એડમિન બનાવો (સભ્યના રેકોર્ડમાં Gmail સેવ હોય તો "સભ્ય લો" થી ભરી શકાય). નીચે 1-click ON/OFF સ્વિચથી પરમિશન નિયંત્રિત કરો.</div>
-
-      <input id="admVillage" class="field-input" type="text" list="villageDatalist" placeholder="ગામ (દા.ત. સાપાવાડા અથવા ALL)" />
-      <datalist id="villageDatalist"></datalist>
-
-      <div class="date-row">
-        <input id="admIdentifier" class="field-input" type="email" list="memberEmailDatalist" placeholder="Gmail ID (દા.ત. abhay@gmail.com)" />
-        <button id="fillFromMemberBtn" class="btn-outline" type="button">સભ્ય લો</button>
-      </div>
-      <datalist id="memberEmailDatalist"></datalist>
-
-      <input id="admName" class="field-input" type="text" placeholder="પ્રતિનિધિનું નામ" />
-
-      <select id="admRole" class="field-input">
-        <option value="village_collector">ગામ / Custom એડમિન</option>
-        <option value="superadmin">Super Admin (પૂર્ણ અધિકાર)</option>
-      </select>
-
-      <div class="box-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong style="color:var(--gold); font-size:0.86rem;">નવા એડમિન માટે શરૂઆતની પરમિશન:</strong>
-          <div class="row-actions" style="margin:0;">
-            <button id="admSelectAllBtn" class="btn-outline" type="button" style="padding:4px 8px; font-size:0.76rem;">બધી ON</button>
-            <button id="admClearAllBtn" class="btn-outline" type="button" style="padding:4px 8px; font-size:0.76rem;">બધી OFF</button>
-          </div>
-        </div>
-        <label class="check-row"><input id="admPerm100" type="checkbox" checked /><span>₹100 અવસાન ફાળો</span></label>
-        <label class="check-row"><input id="admPermMember" type="checkbox" /><span>સભ્ય ઉમેરો / Edit</span></label>
-        <label class="check-row"><input id="admPerm300" type="checkbox" /><span>₹300 ફી જમા</span></label>
-        <label class="check-row"><input id="admPermCase" type="checkbox" /><span>અવસાન કેસ</span></label>
-        <label class="check-row"><input id="admPermDelete" type="checkbox" /><span>Delete હક</span></label>
-        <label class="check-row"><input id="admPermReport" type="checkbox" checked /><span>રિપોર્ટ જુઓ</span></label>
-        <label class="check-row"><input id="admActive" type="checkbox" checked /><span>Active (ચાલુ)</span></label>
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">બંધ કરો</button>
-        <button id="saveAdminPermBtn" class="btn-gold" type="button">એડમિન ઉમેરો / સાચવો</button>
-      </div>
-
-      <div id="adminsListBox" class="box-panel" style="max-height:300px; overflow-y:auto;"></div>
     </div>
   </div>
 
   <!-- PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
-      <h3>Admin PIN દાખલ કરો</h3>
+      <h3>Admin PIN</h3>
       <input id="pinInput" class="field-input" type="password" inputmode="numeric" placeholder="4-digit PIN" />
       <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
         <button id="verifyPinBtn" class="btn-gold" type="button">Unlock</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Change PIN Modal -->
-  <div id="changePinModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Admin PIN બદલો</h3>
-      <input id="oldPinInput" class="field-input" type="password" inputmode="numeric" placeholder="હાલનો Admin PIN" />
-      <input id="newPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN (4 થી 8 અંક)" />
-      <input id="confirmPinInput" class="field-input" type="password" inputmode="numeric" placeholder="નવો PIN ફરી લખો" />
-      <div class="modal-footer">
-        <button class="btn-outline" type="button" onclick="closeModals()">રદ કરો</button>
-        <button id="saveNewPinBtn" class="btn-gold" type="button">PIN બદલો</button>
       </div>
     </div>
   </div>
@@ -866,14 +433,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut,
-      onAuthStateChanged, setPersistence, browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, addDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H8qst1GHViE",
@@ -886,18 +447,28 @@
     };
 
     const DEFAULT_ADMIN_PIN = "1234";
-    const PIN_SESSION_KEY = "psk_pin_unlocked_v1";
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
-    const LOGO_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/icon-512.png";
 
-    const PERM_DEFS = [
-      ["collect100", "₹100 અવસાન ફાળો"],
-      ["addMember", "સભ્ય ઉમેરો / Edit"],
-      ["collect300", "₹300 ફી જમા"],
-      ["addCase", "અવસાન કેસ"],
-      ["deleteRecords", "Delete હક"],
-      ["viewReports", "રિપોર્ટ જુઓ"]
-    ];
+    const I18N = {
+      gu: {
+        title: "પરિવાર સુરક્ષા કવચ",
+        sub: "શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક",
+        toggle: "EN",
+        mLbl: "કુલ સભ્યો (લક્ષ્ય 1000)", pLbl: "₹300 ફી ભરેલા", cLbl: "અવસાન કેસ", colLbl: "અંદાજિત કલેક્શન",
+        scheme: "યોજના", folders: "ગામ", cases: "કેસ", report: "હિસાબ", sandesh: "સંદેશ",
+        date: "તારીખ", village: "ગામ", besna: "બેસણું", note: "નોંધ", open100: "₹100 લિસ્ટ ખોલો",
+        editBesna: "Edit બેસણું", sharePhoto: "📷 ફોટો શેર", waShare: "📲 WhatsApp મોકલો"
+      },
+      en: {
+        title: "Parivar Suraksha Kavach",
+        sub: "Shri Betalis Panchal Seva Samiti - Pardeshi Group • One for All, All for One",
+        toggle: "ગુજ",
+        mLbl: "Total Members (Goal 1000)", pLbl: "₹300 Paid", cLbl: "Death Cases", colLbl: "Est. Collection",
+        scheme: "Scheme", folders: "Villages", cases: "Cases", report: "Ledger", sandesh: "Message",
+        date: "Date", village: "Village", besna: "Prayer Meet", note: "Note", open100: "Open ₹100 List",
+        editBesna: "Edit Prayer Meet", sharePhoto: "📷 Share Photo", waShare: "📲 Share WhatsApp"
+      }
+    };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -905,954 +476,244 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    let deferredInstallPrompt = null;
-    let cachedLogoDataUrl = "";
-
     const state = {
+      lang: localStorage.getItem("psk_lang") || "gu",
       tab: "scheme",
       selectedVillage: "",
       selectedCaseId: "",
-      deathSubFilter: "all",
       search: "",
-      members: [],
-      cases: [],
-      payments: [],
-      adminsList: [],
-      user: null,
-      isFirestoreAdmin: false,
-      adminRole: "none",
-      adminVillage: "",
-      adminPerms: { collect100: false, addMember: false, collect300: false, addCase: false, deleteRecords: false, viewReports: false },
-      adminPin: DEFAULT_ADMIN_PIN,
+      members: [], cases: [], payments: [],
+      user: null, isFirestoreAdmin: false, adminRole: "none", adminPin: DEFAULT_ADMIN_PIN,
       fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
-      pinUnlocked: false,
-      editingMemberId: null,
-      editingCaseId: null
+      pinUnlocked: false, editingCaseId: null
     };
 
     const $ = (id) => document.getElementById(id);
-
-    function cleanRole(v) { return String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase(); }
-    function normEmail(v) { return String(v || "").trim().toLowerCase(); }
-    function normVillage(v) { return String(v || "").trim().toLowerCase(); }
-    function escapeHtml(v) {
-      return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function stripSw(name) {
-      return String(name || "-").replace(/^સ્વ\.\s*/u, "").trim() || "-";
-    }
-    function formatDateDMY(dateStr) {
-      if (!dateStr) return "-";
-      const p = String(dateStr).trim().split("-");
-      return (p.length === 3 && p[0].length === 4) ? `${p[2]}-${p[1]}-${p[0]}` : dateStr;
-    }
-    function isoToDmy(iso) {
-      if (!iso) return "";
-      const m = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return m ? `${m[3]}-${m[2]}-${m[1]}` : String(iso).trim();
-    }
-    function dmyToIso(dmy) {
-      const s = String(dmy || "").trim();
-      if (!s) return "";
-      const m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
-      if (!m) return null;
-      const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-      const dt = new Date(`${iso}T00:00:00`);
-      if (Number.isNaN(dt.getTime())) return null;
-      const chk = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-      return chk === iso ? iso : null;
-    }
-
-    function bindDatePair(textId, pickerId) {
-      const txt = $(textId), pic = $(pickerId);
-      if (!txt || !pic) return;
-      pic.addEventListener("change", () => { txt.value = isoToDmy(pic.value); });
-      txt.addEventListener("blur", () => {
-        const iso = dmyToIso(txt.value);
-        if (iso) { pic.value = iso; txt.value = isoToDmy(iso); }
-      });
-    }
-    bindDatePair("cDateText", "cDate");
-    bindDatePair("cBesnaDateText", "cBesnaDate");
+    const t = () => I18N[state.lang] || I18N.gu;
+    const normEmail = (v) => String(v || "").trim().toLowerCase();
+    const cleanRole = (v) => String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
+    const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const stripSw = (name) => String(name || "-").replace(/^સ્વ\.\s*/u, "").trim() || "-";
+    const formatDateDMY = (d) => { if (!d) return "-"; const p = String(d).trim().split("-"); return p.length === 3 && p[0].length === 4 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
+    const isoToDmy = (iso) => { const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
+    const dmyToIso = (dmy) => { const m = String(dmy || "").trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : ""; };
 
     function showToast(msg, isError = false) {
-      const t = $("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.className = "toast show" + (isError ? " error" : "");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => { t.className = "toast"; }, 4200);
+      const el = $("toast"); el.textContent = msg; el.className = "toast show" + (isError ? " error" : "");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => { el.className = "toast"; }, 3800);
     }
-    function closeModals() { document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open")); }
-    window.closeModals = closeModals;
+    window.closeModals = () => document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
 
-    function setPinSession(email, unlocked) {
-      if (unlocked && email) sessionStorage.setItem(PIN_SESSION_KEY, JSON.stringify({ email: email.toLowerCase(), unlocked: true }));
-      else sessionStorage.removeItem(PIN_SESSION_KEY);
-    }
-    function hasValidPinSession(email) {
-      if (!email) return false;
-      try {
-        const d = JSON.parse(sessionStorage.getItem(PIN_SESSION_KEY) || "null");
-        return d?.email === email.toLowerCase() && Boolean(d?.unlocked);
-      } catch { return false; }
+    function hasPermCase() {
+      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
     }
 
-    function isSuperAdmin() {
-      const r = cleanRole(state.adminRole);
-      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && r === "superadmin");
-    }
-    function hasPerm(key, village = "") {
-      if (!state.user || !state.isFirestoreAdmin || !state.pinUnlocked) return false;
-      if (cleanRole(state.adminRole) === "superadmin") return true;
-      if (!state.adminPerms?.[key]) return false;
-      const vAdmin = normVillage(state.adminVillage);
-      if (!village || !vAdmin || vAdmin === "all") return true;
-      return vAdmin === normVillage(village);
-    }
-
-    function updateAuthUI() {
-      const badge = $("authBadge");
-      const r = cleanRole(state.adminRole);
-      if (badge) {
-        if (!state.user) badge.textContent = "View-Only";
-        else if (!state.isFirestoreAdmin) badge.textContent = "Not Admin";
-        else if (!state.pinUnlocked) badge.textContent = "PIN બાકી";
-        else badge.textContent = r === "superadmin" ? "Super Admin" : `Admin (${state.adminVillage || "ALL"})`;
-      }
-      const loginBtn = $("gmailLoginBtn");
-      if (loginBtn) {
-        if (state.user && state.user.email) {
-          loginBtn.textContent = "✅ Gmail Active";
-          loginBtn.title = state.user.email;
-          loginBtn.style.color = "var(--ok)";
-          loginBtn.disabled = true;
-        } else {
-          loginBtn.textContent = "Gmail થી Login";
-          loginBtn.title = "";
-          loginBtn.style.color = "";
-          loginBtn.disabled = false;
-        }
-      }
-      const addBtn = $("addMemberBtn");
-      if (addBtn) addBtn.disabled = !hasPerm("addMember", state.selectedVillage);
-      const isSuper = isSuperAdmin();
-      $("openChangePinBtn").style.display = isSuper ? "" : "none";
-      $("openSplitModalBtn").style.display = isSuper ? "" : "none";
-      $("openManageAdminsBtn").style.display = isSuper ? "" : "none";
-      $("openAdminListBtn").style.display = isSuper ? "" : "none";
-    }
-
-    async function loadAdminPin() {
-      try {
-        const snap = await getDoc(doc(db, "config", "adminPin"));
-        state.adminPin = snap.exists() && snap.data()?.pin ? String(snap.data().pin).trim() : DEFAULT_ADMIN_PIN;
-      } catch { state.adminPin = DEFAULT_ADMIN_PIN; }
-    }
-
-    async function loadFundSplit() {
-      try {
-        const snap = await getDoc(doc(db, "config", "fundSplit"));
-        if (snap.exists()) {
-          const d = snap.data();
-          const r = Number(d.reservePct ?? 20), e = Number(d.expensePct ?? 5), f = Number(d.familyPct ?? 75);
-          if ([r, e, f].every((n) => !Number.isNaN(n) && n >= 0 && n <= 100) && r + e + f === 100) {
-            state.fundSplit = { reservePct: r, expensePct: e, familyPct: f };
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function loadAdminRole(user) {
-      state.isFirestoreAdmin = false;
-      state.adminRole = "none";
-      state.adminVillage = "";
-      state.adminPerms = { collect100: false, addMember: false, collect300: false, addCase: false, deleteRecords: false, viewReports: false };
-      if (!user?.email) { updateAuthUI(); return; }
-      try {
-        const snap = await getDoc(doc(db, "admins", normEmail(user.email)));
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data.active !== false) {
-            state.isFirestoreAdmin = true;
-            state.adminRole = cleanRole(data.role) || "village_collector";
-            state.adminVillage = data.village || "ALL";
-            const isFull = state.adminRole === "superadmin" || state.adminRole === "admin";
-            state.adminPerms = {
-              collect100: Boolean(data.perms?.collect100 ?? true),
-              addMember: Boolean(data.perms?.addMember ?? isFull),
-              collect300: Boolean(data.perms?.collect300 ?? isFull),
-              addCase: Boolean(data.perms?.addCase ?? isFull),
-              deleteRecords: Boolean(data.perms?.deleteRecords ?? isFull),
-              viewReports: Boolean(data.perms?.viewReports ?? true)
-            };
-          }
-        }
-      } catch (err) { console.error("Admin check error:", err); }
-      updateAuthUI();
-    }
-
-    function calcCaseSplit(totalAmount) {
-      const total = Number(totalAmount) || 0;
-      const { reservePct, expensePct, familyPct } = state.fundSplit;
-      const reserve = Math.round(total * (reservePct / 100));
-      const expense = Math.round(total * (expensePct / 100));
-      const family = Math.max(0, total - reserve - expense);
-      return { total, reserve, expense, family, reservePct, expensePct, familyPct };
-    }
-
-    function getCaseDeadlineInfo(dateStr) {
-      if (!dateStr) return { deadlineDisplay: "-", daysLeftText: "7 દિવસમાં જમા" };
-      const base = new Date(`${dateStr}T00:00:00`);
-      if (Number.isNaN(base.getTime())) return { deadlineDisplay: formatDateDMY(dateStr), daysLeftText: "7 દિવસમાં જમા" };
-      const due = new Date(base.getTime() + 7 * 86400000);
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const diff = Math.ceil((due - today) / 86400000);
-      const dmy = formatDateDMY(due.toISOString().slice(0, 10));
-      if (diff > 0) return { deadlineDisplay: dmy, daysLeftText: `${diff} દિવસ બાકી` };
-      if (diff === 0) return { deadlineDisplay: dmy, daysLeftText: "આજે છેલ્લો દિવસ" };
-      return { deadlineDisplay: dmy, daysLeftText: `${Math.abs(diff)} દિવસ વીતી ગયા` };
-    }
-
-    function getActiveBannerCases(daysFrom = 0, daysTo = 10) {
-      const today = new Date();
-      const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-      return state.cases.filter((c) => {
-        const m = String(c.date || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (!m) return false;
-        const diff = Math.floor((todayUtc - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000);
-        return diff >= daysFrom && diff <= daysTo;
-      });
+    function applyLanguage() {
+      const L = t();
+      $("appTitleText").textContent = L.title;
+      $("appSubText").textContent = L.sub;
+      $("langToggleBtn").textContent = L.toggle;
+      $("lblMembers").textContent = L.mLbl; $("lblPaid").textContent = L.pLbl; $("lblCases").textContent = L.cLbl; $("lblCol").textContent = L.colLbl;
+      $("bnScheme").textContent = L.scheme; $("bnFolders").textContent = L.folders; $("bnCases").textContent = L.cases; $("bnReport").textContent = L.report; $("bnSandesh").textContent = L.sandesh;
+      const tabMap = { scheme: `📌 ${L.scheme}`, folders: `📁 ${L.folders}`, paid300: "💳 ₹300", death100: "🕯️ ₹100", cases: `📜 ${L.cases}`, report: `📊 ${L.report}`, sandesh: `🕊️ ${L.sandesh}` };
+      document.querySelectorAll(".tab-btn").forEach((b) => { if (tabMap[b.dataset.tab]) b.textContent = tabMap[b.dataset.tab]; });
     }
 
     function buildBesnaLine(c) {
-      if (!c.besnaDate && !c.besnaTime && !c.besnaAddress) return "";
-      return [c.besnaDate ? `તા. ${formatDateDMY(c.besnaDate)}` : "", c.besnaTime ? `સમય: ${c.besnaTime}` : "", c.besnaAddress ? `સ્થળ: ${c.besnaAddress}` : ""].filter(Boolean).join(" • ");
+      return [c.besnaDate ? `${formatDateDMY(c.besnaDate)}` : "", c.besnaTime || "", c.besnaAddress || ""].filter(Boolean).join(" • ");
     }
 
     function renderActiveDeathBanner() {
+      const L = t();
       const banner = $("activeDeathBanner");
-      const activeCases = getActiveBannerCases(0, 10);
-      if (!activeCases.length) { banner.style.display = "none"; banner.innerHTML = ""; return; }
+      const todayUtc = Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+      const activeCases = state.cases.filter((c) => {
+        const m = String(c.date || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return false;
+        const diff = Math.floor((todayUtc - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000);
+        return diff >= 0 && diff <= 10;
+      });
+      if (!activeCases.length) { banner.style.display = "none"; return; }
       banner.style.display = "grid";
-      banner.innerHTML =
-        `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="color:var(--gold);">🕯️ અવસાન શ્રદ્ધાંજલિ નોંધ (10 દિવસ સુધી)</strong><span class="muted">11મા દિવસે આપમેળે હટશે; રજિસ્ટરમાં કાયમ રહેશે</span></div>` +
-        activeCases.map((c) => {
-          const besnaTxt = buildBesnaLine(c);
-          return `
-            <div class="death-main-item">
-              <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
-              <div class="clean-line"><b>તારીખ:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
-              <div class="clean-line"><b>ગામ:</b> ${escapeHtml(c.village || "-")}</div>
-              ${besnaTxt ? `<div class="clean-line besna"><b>બેસણું:</b> ${escapeHtml(besnaTxt)}</div>` : ""}
-              ${c.note ? `<div class="clean-line note"><b>નોંધ:</b> ${escapeHtml(c.note)}</div>` : ""}
-              <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end; margin-top:8px;">
-                <button class="btn-gold" type="button" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      banner.querySelectorAll("[data-banner-case]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.bannerCase; switchTab("death100"); }));
-    }
-
-    async function getLogoDataUrl() {
-      if (cachedLogoDataUrl) return cachedLogoDataUrl;
-      try {
-        const resp = await fetch("./icon-512.png", { cache: "no-store" });
-        if (!resp.ok) return "";
-        const blob = await resp.blob();
-        cachedLogoDataUrl = await new Promise((res) => { const r = new FileReader(); r.onloadend = () => res(r.result); r.readAsDataURL(blob); });
-        return cachedLogoDataUrl;
-      } catch { return ""; }
-    }
-
-    async function shareCurrentViewAsPhoto(label = "view") {
-      $("menuDropdown")?.classList.remove("open");
-      if (typeof html2canvas !== "function") return showToast("ફોટો જનરેટર લોડ થયું નથી.", true);
-      let stage = null;
-      try {
-        const logoDataUrl = await getLogoDataUrl();
-        const isSandesh = state.tab === "sandesh";
-        const stageWidth = isSandesh ? 640 : Math.min(Math.max(document.documentElement.clientWidth || 390, 540), 900);
-        stage = document.createElement("div");
-        stage.style.cssText = `position:fixed;left:-99999px;top:0;width:${stageWidth}px;background:#070f24;color:#f8fafc;`;
-        const hClone = $("mainHeader").cloneNode(true);
-        hClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
-        if (hClone.querySelector("img") && logoDataUrl) hClone.querySelector("img").src = logoDataUrl;
-        const aClone = $("captureArea").cloneNode(true);
-        aClone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
-        if (isSandesh) {
-          aClone.querySelector(".stats")?.remove();
-          aClone.querySelector("#activeDeathBanner")?.remove();
-        }
-        stage.appendChild(hClone); stage.appendChild(aClone);
-        document.body.appendChild(stage);
-        const canvas = await html2canvas(stage, { backgroundColor: "#070f24", scale: isSandesh ? 1.25 : 1.35, useCORS: true });
-        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
-        if (!blob) return showToast("ફોટો ફાઈલ બની શકી નહીં.", true);
-
-        const file = new File([blob], `psk-${state.tab}-${label}.png`, { type: "image/png" });
-        let shared = false;
-        if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          try {
-            await navigator.share({ title: "પરિવાર સુરક્ષા કવચ", files: [file] });
-            shared = true;
-          } catch (shareErr) {
-            if (shareErr?.name === "AbortError") return;
-          }
-        }
-        if (!shared) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = file.name;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1200);
-          showToast("ફોટો ડાઉનલોડ થઈ ગયો.");
-        }
-      } catch (err) {
-        if (err?.name !== "AbortError") showToast("ફોટો ભૂલ: " + (err?.message || ""), true);
-      } finally { stage?.remove(); }
-    }
-
-    async function shareToWhatsAppWithLogo(message) {
-      if (navigator.share && navigator.canShare) {
-        try {
-          const resp = await fetch(LOGO_URL, { cache: "no-store" });
-          if (resp.ok) {
-            const file = new File([await resp.blob()], "logo.png", { type: "image/png" });
-            if (navigator.canShare({ text: message, files: [file] })) {
-              await navigator.share({ text: message, files: [file] });
-              return;
-            }
-          }
-        } catch (err) { if (err?.name === "AbortError") return; }
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-    }
-
-    function buildSchemeShareText() {
-      const s = calcCaseSplit(100000);
-      return [
-        "*શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ*",
-        "ના સથવારે *પરિવાર સુરક્ષા કવચ*",
-        "♥ એક માટે સૌ, સૌ માટે એક ♥",
-        "👉 *૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે*",
-        "",
-        "*એક અવસાન વખતે સહાય (૧૦૦૦ સભ્ય હોય તો):*",
-        "• કુલ ભેગું થશે (૧૦૦૦ x ૧૦૦): ₹૧,૦૦,૦૦૦/-",
-        `• રિઝર્વ ફંડ (${s.reservePct}% ભવિષ્ય માટે): ₹${s.reserve.toLocaleString("en-IN")}/-`,
-        `• ખર્ચ (${s.expensePct}% વહીવટી ખર્ચ): ₹${s.expense.toLocaleString("en-IN")}/-`,
-        `• પરિવારને સહાય (${s.familyPct}%): *₹${s.family.toLocaleString("en-IN")}/-*`,
-        `👉 પરિવારને પ્રાર્થનાસભાના દિવસે *₹${s.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય* મળશે.`,
-        "",
-        "*નિયમો:*",
-        "૧. દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.",
-        "૨. ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.",
-        "૩. દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.",
-        "૪. સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.",
-        "",
-        "*લક્ષ્ય - ૧૦૦૦ સભ્યો*",
-        APP_URL
-      ].join("\n");
-    }
-
-    function buildAnnualReportText() {
-      const fee300Rows = state.payments.filter((p) => p.type === "fee300");
-      const deathRows = state.payments.filter((p) => p.type === "death");
-
-      const paidMemberIds = new Set(fee300Rows.map((p) => p.memberId).filter(Boolean));
-      const fallbackFeeMembers = state.members.filter((m) => m.feePaid && !paidMemberIds.has(m.id));
-
-      const fee300Entries = [
-        ...fee300Rows.map((p) => ({ amount: Number(p.amount) || 300, name: p.memberName || "-", village: (p.village || "").trim() })),
-        ...fallbackFeeMembers.map((m) => ({ amount: 300, name: m.name || "-", village: (m.village || "").trim() }))
-      ];
-
-      const deathEntries = deathRows.map((p) => ({ amount: Number(p.amount) || 100, name: p.memberName || "-", village: (p.village || "").trim() }));
-
-      const fee300Total = fee300Entries.reduce((s, x) => s + x.amount, 0);
-      const deathTotal = deathEntries.reduce((s, x) => s + x.amount, 0);
-      const grandTotal = fee300Total + deathTotal;
-
-      const fmtEntries = (entries) =>
-        entries.length ? entries.map((x) => `₹${String(x.amount).padStart(4, " ")} | ${x.name}${x.village ? ` (${x.village})` : ""}`) : ["કોઈ નોંધ નથી."];
-
-      const activeCase = state.cases.find((c) => c.id === state.selectedCaseId) || state.cases[0];
-      const sp = calcCaseSplit(deathTotal);
-
-      return [
-        "*પરિવાર સુરક્ષા કવચ - હિસાબ લિસ્ટ*",
-        activeCase ? `કેસ: સ્વ. ${stripSw(activeCase.memberName)} (${formatDateDMY(activeCase.date)})` : "",
-        "",
-        "*₹300 ફી લિસ્ટ (1-Time)*",
-        "------------------------------------",
-        ...fmtEntries(fee300Entries),
-        `*કુલ ₹300 ફી: ₹${fee300Total.toLocaleString("en-IN")}/-*`,
-        "",
-        "*₹100 અવસાન ફાળો લિસ્ટ*",
-        "------------------------------------",
-        ...fmtEntries(deathEntries),
-        `*કુલ ₹100 ફાળો: ₹${deathTotal.toLocaleString("en-IN")}/-*`,
-        "------------------------------------",
-        `*કુલ જમા (₹300 + ₹100): ₹${grandTotal.toLocaleString("en-IN")}/-*`,
-        `વિભાજન (${sp.reservePct}/${sp.expensePct}/${sp.familyPct}%): ₹${sp.reserve} / ₹${sp.expense} / ₹${sp.family}`,
-        APP_URL
-      ].filter((line) => line !== "").join("\n");
-    }
-
-    /* Manage Admins & 1-Click Switches (Gmail Only) */
-    function syncAdminMemberSuggestions() {
-      const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
-      $("villageDatalist").innerHTML = `<option value="ALL"></option>` + villages.map((v) => `<option value="${escapeHtml(v)}"></option>`).join("");
-      const selV = normVillage($("admVillage")?.value);
-      const list = state.members.filter((m) => (!selV || selV === "all" || normVillage(m.village) === selV) && normEmail(m.email).includes("@"));
-      $("memberEmailDatalist").innerHTML = list
-        .map((m) => `<option value="${escapeHtml(normEmail(m.email))}">${escapeHtml(m.name || "")} (${escapeHtml(m.village || "")})</option>`).join("");
-    }
-
-    function renderAdminsListInModal() {
-      const box = $("adminsListBox");
-      if (!box) return;
-      const rows = state.adminsList;
-      if (!rows.length) { box.innerHTML = `<div class="muted">હજુ કોઈ એડમિન નથી.</div>`; return; }
-
-      box.innerHTML = rows.map((a) => {
-        const isSelf = a.id === normEmail(state.user?.email);
-        const roleClean = cleanRole(a.role);
-        const perms = a.perms || {};
-        const switchesHtml = PERM_DEFS.map(([key, label]) => {
-          const isOn = roleClean === "superadmin" ? true : Boolean(perms[key]);
-          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
-        }).join("");
-
+      banner.innerHTML = activeCases.map((c) => {
+        const b = buildBesnaLine(c);
         return `
-          <div style="border-bottom:1px solid rgba(255,255,255,0.12); padding:8px 0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div>
-                <strong style="color:var(--gold);">${escapeHtml(a.name || a.id)}</strong>
-                <span class="muted">(${escapeHtml(a.village || "ALL")} • ${escapeHtml(a.id)})</span>
-              </div>
-              <button class="switch-btn ${a.active !== false ? "on" : "off"}" type="button" data-qactive="1" data-qid="${escapeHtml(a.id)}" ${isSelf ? "disabled" : ""}>${a.active !== false ? "ACTIVE" : "OFF"}</button>
-            </div>
-            <div style="margin-top:6px;">${switchesHtml}</div>
-            <div class="row-actions" style="margin-top:6px;">
-              ${!isSelf ? `<button class="btn-outline" type="button" style="color:#ef4444; border-color:#ef4444;" data-del-adm="${escapeHtml(a.id)}">Delete</button>` : ""}
+          <div class="death-main-item">
+            <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
+            <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+            <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+            ${b ? `<div class="clean-line besna"><b>${L.besna}:</b> ${escapeHtml(b)}</div>` : ""}
+            ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
+            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+              <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
             </div>
           </div>
         `;
       }).join("");
-
-      box.querySelectorAll("[data-qactive]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.qid;
-          const cur = state.adminsList.find((x) => x.id === id);
-          if (!cur) return;
-          const next = !(cur.active !== false);
-          try {
-            await updateDoc(doc(db, "admins", id), { active: next, updatedAt: serverTimestamp() });
-            showToast(`${id} ${next ? "ACTIVE" : "OFF"}`);
-          } catch (err) {
-            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
-          }
-        });
-      });
-
-      box.querySelectorAll("[data-qperm]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const id = btn.dataset.qid;
-          const key = btn.dataset.qperm;
-          const cur = state.adminsList.find((x) => x.id === id);
-          if (!cur) return;
-          const next = !Boolean(cur.perms?.[key]);
-          try {
-            await setDoc(doc(db, "admins", id), { perms: { [key]: next }, updatedAt: serverTimestamp() }, { merge: true });
-            showToast(`${key}: ${next ? "ON" : "OFF"}`);
-          } catch (err) {
-            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
-          }
-        });
-      });
-
-      box.querySelectorAll("[data-del-adm]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          try {
-            await deleteDoc(doc(db, "admins", btn.dataset.delAdm));
-            showToast("એડમિન હટાવી દેવાયો.");
-          } catch (err) {
-            showToast(`❌ ${err?.code || err?.message || "Permission error"}`, true);
-          }
-        });
-      });
-    }
-
-    function openManageAdminsModal(scrollToListOnly = false) {
-      $("menuDropdown")?.classList.remove("open");
-      if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન મેનેજ કરી શકે.", true);
-      $("admIdentifier").value = ""; $("admName").value = ""; $("admVillage").value = ""; $("admRole").value = "village_collector";
-      syncAdminMemberSuggestions(); renderAdminsListInModal(); $("manageAdminsModal").classList.add("open");
-      if (scrollToListOnly) setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-    }
-
-    function hasCase100Paid(caseId, memberId) { return state.payments.some((p) => p.type === "death" && p.caseId === caseId && p.memberId === memberId); }
-
-    function updateStats() {
-      const paid300Count = state.members.filter((m) => m.feePaid).length;
-      const deathTotal = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
-      $("statMembers").textContent = String(state.members.length);
-      $("statPaid").textContent = String(paid300Count);
-      $("statCases").textContent = String(state.cases.length);
-      $("statCollection").textContent = `₹${(paid300Count * 300 + deathTotal).toLocaleString("en-IN")}`;
-    }
-
-    function syncDropdowns() {
-      const vSel = $("villageFilter"), vCur = vSel.value;
-      const villages = [...new Set(state.members.map((m) => (m.village || "અન્ય").trim()).filter(Boolean))].sort();
-      vSel.innerHTML = `<option value="">બધા ગામ</option>` + villages.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
-      vSel.value = villages.includes(vCur) ? vCur : "";
-      const cSel = $("caseFilter");
-      if (state.tab === "death100") {
-        cSel.style.display = "";
-        if (!state.selectedCaseId && state.cases.length) state.selectedCaseId = state.cases[0].id;
-        cSel.innerHTML = state.cases.length ? state.cases.map((c, i) => `<option value="${c.id}">કેસ #${i + 1}: ${escapeHtml(stripSw(c.memberName))}</option>`).join("") : `<option value="">કોઈ કેસ નથી</option>`;
-        cSel.value = state.selectedCaseId;
-      } else { cSel.style.display = "none"; }
-    }
-
-    function switchTab(tabName) {
-      state.tab = tabName;
-      if (tabName === "folders") state.selectedVillage = "";
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-      $("memberToolbar").style.display = ["scheme", "report", "sandesh"].includes(tabName) ? "none" : "flex";
-      renderApp();
+      banner.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
     }
 
     function renderApp() {
-      updateStats(); syncDropdowns(); renderActiveDeathBanner();
-      const area = $("contentArea"), q = state.search.trim().toLowerCase();
+      applyLanguage();
+      const L = t();
+      const paid300 = state.members.filter((m) => m.feePaid).length;
+      const deathSum = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
+      $("statMembers").textContent = String(state.members.length);
+      $("statPaid").textContent = String(paid300);
+      $("statCases").textContent = String(state.cases.length);
+      $("statCollection").textContent = `₹${(paid300 * 300 + deathSum).toLocaleString("en-IN")}`;
+      renderActiveDeathBanner();
 
-      if (state.tab === "sandesh") {
-        const timeline = [
-          ["20 વર્ષ", "હજી અભ્યાસ ચાલુ છે."], ["25 વર્ષ", "નોકરીની શોધમાં છું."], ["30 વર્ષ", "લગ્ન કરવાના છે."],
-          ["35 વર્ષ", "બાળકો નાના છે."], ["40 વર્ષ", "થોડું \"સેટલ\" થવા દો."], ["45 વર્ષ", "સમય જ નથી મળતો."],
-          ["50 વર્ષ", "પુત્ર/પુત્રી 10મામાં છે."], ["55 વર્ષ", "તબિયત ઠીક નથી રહેતી."], ["60 વર્ષ", "બાળકોના લગ્ન કરાવવાના છે."],
-          ["65–95 વર્ષ", "ઈચ્છા તો ઘણી છે, પણ ઘૂંટણનો દુખાવો વધી ગયો છે."], ["80 વર્ષ", "મૃત્યુ... (15 દિવસની વાત સાથે આ નોંધ મૂળ પોસ્ટરમાં હતી)"]
-        ];
-        const rowsHtml = timeline.map(([age, txt]) => `<div style="display:flex; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(212,175,55,0.18); align-items:baseline;"><strong style="color:var(--gold); min-width:86px; flex-shrink:0;">${escapeHtml(age)}</strong><span style="font-size:0.92rem;">${escapeHtml(txt)}</span></div>`).join("");
-        area.innerHTML = `
-          <div class="scheme-card">
-            <div class="scheme-top"><div class="muted">પરિવાર સુરક્ષા કવચ • જાગૃતિ સંદેશ</div><h2>સમાજને સમય ક્યારે આપશો...?</h2></div>
-            <div class="box-panel" style="padding:0; overflow:hidden;">${rowsHtml}</div>
-            <div class="calc-grid">
-              <div class="calc-item"><div class="k" style="color:var(--gold); font-weight:700;">એક શીખ: સાવરણી</div><div class="muted" style="margin-top:4px;">સાવરણી જ્યાં સુધી બંધાયેલી રહે છે ત્યાં સુધી કચરો સાફ કરે છે; વિખેરાઈ જાય તો ખુદ કચરો બની જાય છે.</div></div>
-              <div class="calc-item"><div class="k" style="color:var(--gold); font-weight:700;">15 દિવસની વાસ્તવિકતા</div><div class="muted" style="margin-top:4px;">સમાજ અને પરિવારથી અલગ થઈ જઈએ તો કિંમત અડધીથી ઓછી થઈ જાય છે.</div></div>
-            </div>
-            <div class="box-panel">
-              <strong style="color:var(--gold);">તેથી...</strong>
-              <ul class="rules-list">
-                <li>સમાજમાં એકજૂટ રહો.</li>
-                <li>એક-બીજાને પ્રેમ કરો અને સન્માન કરો.</li>
-                <li>એક-બીજાની મદદ કરો.</li>
-                <li>ભલે કેટલાય મતભેદ હોય, કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.</li>
-              </ul>
-            </div>
-            <div class="scheme-footer-banner">અને સમાજને સમય આપો.</div>
-            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
-              <button class="btn-photo" type="button" id="photoSandeshBtn">📷 ફોટો શેર</button>
-              <button class="btn-wa" type="button" id="waSandeshBtn">📲 WhatsApp ટેક્સ્ટ</button>
-            </div>
-          </div>`;
-        $("photoSandeshBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("sandesh"));
-        $("waSandeshBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(["*સમાજને સમય ક્યારે આપશો...?*", ...timeline.map(([a, t]) => `• ${a} — ${t}`), "", "*શીખ:* સાવરણી બંધાયેલી રહે ત્યાં સુધી સાફ કરે છે; કાયમ પરિવાર, સંગઠન અને સમાજ સાથે જોડાયેલા રહો.", "*અને સમાજને સમય આપો.*", APP_URL].join("\n")));
-        return;
-      }
-
+      const area = $("contentArea");
       if (state.tab === "scheme") {
-        const s = calcCaseSplit(100000);
+        const s = state.fundSplit;
         area.innerHTML = `
           <div class="scheme-card">
-            <div class="scheme-top"><div class="muted">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ ના સથવારે</div><h2>પરિવાર સુરક્ષા કવચ</h2><div class="pill-ok">♥ એક માટે સૌ, સૌ માટે એક ♥</div></div>
-            <div class="scheme-highlight">૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે</div>
+            <div class="scheme-top"><h2>${L.title}</h2><div class="muted">${L.sub}</div></div>
+            <div class="scheme-highlight">${state.lang === "en" ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div>
             <div class="calc-grid">
-              <div class="calc-item"><div class="k">કુલ ભેગું થશે (૧૦૦૦ × ૧૦૦)</div><div class="v">₹૧,૦૦,૦૦૦/-</div></div>
-              <div class="calc-item"><div class="k">રિઝર્વ ફંડ (${s.reservePct}% ભવિષ્ય માટે)</div><div class="v">₹${s.reserve.toLocaleString("en-IN")}/-</div></div>
-              <div class="calc-item"><div class="k">ખર્ચ (${s.expensePct}% વહીવટી ખર્ચ)</div><div class="v">₹${s.expense.toLocaleString("en-IN")}/-</div></div>
-              <div class="calc-item"><div class="k">પરિવારને સહાય (${s.familyPct}%)</div><div class="v">₹${s.family.toLocaleString("en-IN")}/-</div></div>
+              <div class="calc-item"><div class="k">${state.lang === "en" ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}%)</div><div class="v">₹${(1000 * s.reservePct).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">${state.lang === "en" ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}%)</div><div class="v">₹${(1000 * s.expensePct).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">${state.lang === "en" ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}%)</div><div class="v">₹${(1000 * s.familyPct).toLocaleString("en-IN")}</div></div>
             </div>
-            <div class="scheme-footer-banner">પરિવારને પ્રાર્થનાસભાના દિવસે ₹${s.family.toLocaleString("en-IN")}/- તાત્કાલિક સહાય મળશે</div>
-            <div class="box-panel">
-              <strong style="color:var(--gold);">📋 નિયમો:</strong>
-              <ol class="rules-list">
-                <li>દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે.</li>
-                <li>ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે.</li>
-                <li>દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે.</li>
-                <li>સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે.</li>
-              </ol>
-            </div>
-            <div class="row-actions" style="justify-content:space-between;">
-              <div class="pill-ok">એકતા સેવા સંકલ્પ • લક્ષ્ય - ૧૦૦૦ સભ્યો</div>
-              <div class="row-actions" data-html2canvas-ignore="true" style="margin:0;">
-                <button class="btn-photo" type="button" id="photoSchemeBtn">📷 ફોટો શેર</button>
-                <button class="btn-wa" type="button" id="waSchemeBtn">📲 WhatsApp મોકલો</button>
-              </div>
+            <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
+              <button class="btn-photo" type="button" id="sharePhotoBtn">${L.sharePhoto}</button>
+              <button class="btn-wa" type="button" id="shareWaBtn">${L.waShare}</button>
             </div>
           </div>`;
-        $("photoSchemeBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("scheme"));
-        $("waSchemeBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildSchemeShareText()));
-        return;
-      }
-
-      if (state.tab === "report") {
-        if (!hasPerm("viewReports") && state.user) {
-          area.innerHTML = `<div class="card"><div class="muted">તમને રિપોર્ટ જોવાની પરમિશન નથી.</div></div>`;
-          return;
-        }
-        const deathPayments = state.payments.filter((p) => p.type === "death");
-        const caseRows = state.cases.map((c, i) => {
-          const cPays = deathPayments.filter((p) => p.caseId === c.id);
-          const sp = calcCaseSplit(cPays.reduce((s, p) => s + (Number(p.amount) || 100), 0));
-          return `<tr><td>#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</td><td>${escapeHtml(formatDateDMY(c.date))}</td><td>₹${sp.total} • ${sp.reservePct}%: ₹${sp.reserve} | ${sp.expensePct}%: ₹${sp.expense} | ${sp.familyPct}%: <strong>₹${sp.family}</strong></td></tr>`;
-        }).join("");
-        const paymentRows = state.payments.map((p, i) => `<tr><td>#${i + 1} ${escapeHtml(p.memberName || "-")} (${escapeHtml(p.village || "-")})</td><td>₹${Number(p.amount) || 0}</td><td>${hasPerm("deleteRecords", p.village) ? `<button class="btn-outline" type="button" data-del-pay="${p.id}" style="color:#ef4444;border-color:#ef4444;">Delete</button>` : "લોક"}</td></tr>`).join("");
-        area.innerHTML = `<div class="report-wrap"><div class="case-banner"><strong style="color:var(--gold);">📊 હિસાબ / રિપોર્ટ</strong><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="btn-photo" type="button" id="photoReportBtn">📷 ફોટો શેર</button><button class="btn-wa" type="button" id="waAnnualBtn">📲 WhatsApp</button></div></div><div class="table-box"><table><thead><tr><th>કેસ</th><th>તારીખ</th><th>કુલ & વિભાજન</th></tr></thead><tbody>${caseRows || `<tr><td colspan="3">કોઈ કેસ નથી.</td></tr>`}</tbody></table></div><div class="table-box"><table><thead><tr><th>પેમેન્ટ</th><th>રકમ</th><th>ક્રિયા</th></tr></thead><tbody>${paymentRows || `<tr><td colspan="3">કોઈ પેમેન્ટ નથી.</td></tr>`}</tbody></table></div></div>`;
-        $("photoReportBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("report"));
-        $("waAnnualBtn")?.addEventListener("click", () => shareToWhatsAppWithLogo(buildAnnualReportText()));
-        area.querySelectorAll("[data-del-pay]").forEach((btn) => btn.addEventListener("click", async () => { await deleteDoc(doc(db, "payments", btn.dataset.delPay)); showToast("પેમેન્ટ ડિલીટ થયું."); }));
+        $("sharePhotoBtn")?.addEventListener("click", sharePhoto);
+        $("shareWaBtn")?.addEventListener("click", () => {
+          const msg = state.lang === "en"
+            ? `*Parivar Suraksha Kavach*\n1 Member = ₹100 per case\nSplit: ${s.reservePct}% / ${s.expensePct}% / ${s.familyPct}%\n${APP_URL}`
+            : `*પરિવાર સુરક્ષા કવચ*\n૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે\nવિભાજન: ${s.reservePct}% / ${s.expensePct}% / ${s.familyPct}%\n${APP_URL}`;
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        });
         return;
       }
 
       if (state.tab === "cases") {
-        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
-        area.innerHTML = `<div class="case-banner"><div><strong style="color:var(--gold);">📜 અવસાન રજિસ્ટર (કાયમી રેકોર્ડ)</strong><div class="muted">${state.fundSplit.reservePct}% રિઝર્વ • ${state.fundSplit.expensePct}% ખર્ચ • ${state.fundSplit.familyPct}% સહાય</div></div><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="btn-photo" type="button" id="photoCasesBtn">📷 ફોટો શેર</button>${hasPerm("addCase") ? `<button class="btn-gold" type="button" id="addCaseInlineBtn">+ અવસાન કેસ</button>` : ""}</div></div>` +
-          list.map((c, idx) => {
-            const cPays = state.payments.filter((p) => p.type === "death" && p.caseId === c.id);
-            const guests = cPays.filter((p) => p.isGuest).length;
-            const sp = calcCaseSplit(cPays.reduce((s, p) => s + (Number(p.amount) || 100), 0));
-            const due = getCaseDeadlineInfo(c.date);
-            const besnaTxt = buildBesnaLine(c);
-            const namesHtml = cPays.length ? cPays.map((p, i) => `${i + 1}. ${escapeHtml(p.memberName || "-")}${p.isGuest ? " (બિન-સભ્ય)" : ""}`).join("<br>") : "હજુ કોઈ ₹100 નથી.";
-            return `
-              <div class="card">
-                <h3>કેસ #${idx + 1}: સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
-                <div class="clean-line"><b>તારીખ:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
-                <div class="clean-line"><b>ગામ:</b> ${escapeHtml(c.village || "-")}</div>
-                <div class="clean-line"><b>મુદત:</b> <span class="pill-warn">${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</span></div>
-                ${besnaTxt ? `<div class="clean-line besna"><b>બેસણું:</b> ${escapeHtml(besnaTxt)}</div>` : `<div class="clean-line note"><b>બેસણું:</b> પછીથી Edit માં ભરી શકાશે</div>`}
-                ${c.note ? `<div class="clean-line note"><b>નોંધ:</b> ${escapeHtml(c.note)}</div>` : ""}
-                <div class="box-panel" style="margin-top:8px;">
-                  <div style="color:var(--gold);font-weight:700;">કુલ: ₹${sp.total.toLocaleString("en-IN")} (${cPays.length - guests} સભ્ય + ${guests} બિન-સભ્ય)</div>
-                  <div class="muted">• રિઝર્વ (${sp.reservePct}%): ₹${sp.reserve}<br>• ખર્ચ (${sp.expensePct}%): ₹${sp.expense}<br>• સહાય (${sp.familyPct}%): <strong style="color:var(--ok);">₹${sp.family}</strong></div>
-                  <details><summary class="muted" style="cursor:pointer;color:var(--gold);">કાયમી લિસ્ટ (${cPays.length})</summary><div class="muted" style="margin-top:6px;">${namesHtml}</div></details>
-                </div>
-                <div class="row-actions" data-html2canvas-ignore="true">
-                  ${hasPerm("addCase") ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}
-                  <button class="btn-gold" type="button" data-open-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
-                </div>
+        area.innerHTML = state.cases.map((c, idx) => {
+          const b = buildBesnaLine(c);
+          return `
+            <div class="card">
+              <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
+              <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+              <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+              ${b ? `<div class="clean-line besna"><b>${L.besna}:</b> ${escapeHtml(b)}</div>` : `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
+              ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
+              <div class="row-actions" data-html2canvas-ignore="true">
+                ${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}
+                <button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button>
               </div>
-            `;
-          }).join("");
-        $("photoCasesBtn")?.addEventListener("click", () => shareCurrentViewAsPhoto("cases"));
-        $("addCaseInlineBtn")?.addEventListener("click", () => openCaseModal(null));
-        area.querySelectorAll("[data-open-case]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.openCase; switchTab("death100"); }));
-        area.querySelectorAll("[data-edit-case]").forEach((btn) => btn.addEventListener("click", () => { const item = state.cases.find((x) => x.id === btn.dataset.editCase); if (item) openCaseModal(item); }));
-        return;
-      }
-
-      if (state.tab === "death100") {
-        const activeCase = state.cases.find((c) => c.id === state.selectedCaseId) || state.cases[0];
-        if (!activeCase) { area.innerHTML = `<div class="card"><div class="muted">કોઈ અવસાન કેસ નથી.</div></div>`; return; }
-        const baseMembers = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (!q || `${m.name || ""} ${m.village || ""}`.toLowerCase().includes(q)));
-        const paidList = baseMembers.filter((m) => hasCase100Paid(activeCase.id, m.id));
-        const unpaidList = baseMembers.filter((m) => !hasCase100Paid(activeCase.id, m.id));
-        const shown = state.deathSubFilter === "paid" ? paidList : state.deathSubFilter === "unpaid" ? unpaidList : baseMembers;
-        area.innerHTML = `<div class="case-banner"><div><strong style="color:var(--gold);">₹100 લિસ્ટ: સ્વ. ${escapeHtml(stripSw(activeCase.memberName))}</strong><div class="muted">ભરેલા: ${paidList.length} • બાકી: ${unpaidList.length}</div></div><div class="row-actions" data-html2canvas-ignore="true" style="margin:0;"><button class="${state.deathSubFilter === "all" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="all">બધા</button><button class="${state.deathSubFilter === "paid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="paid">ભરેલા</button><button class="${state.deathSubFilter === "unpaid" ? "btn-gold" : "btn-outline"}" type="button" data-dfilter="unpaid">બાકી</button>${hasPerm("collect100", state.selectedVillage) ? `<button class="btn-outline" type="button" id="openGuest100Btn">+ બિન-સભ્ય ₹100</button>` : ""}</div></div>` +
-          shown.map((m) => {
-            const isPaid = hasCase100Paid(activeCase.id, m.id);
-            const canPay100 = hasPerm("collect100", m.village);
-            return `
-              <div class="card">
-                <h3>${escapeHtml(m.name || "-")}</h3>
-                <div class="clean-line"><b>ગામ:</b> ${escapeHtml(m.village || "-")}</div>
-                ${m.city ? `<div class="clean-line"><b>શહેર:</b> ${escapeHtml(m.city)}</div>` : ""}
-                <div class="clean-line"><b>મોબાઈલ:</b> ${escapeHtml(m.phone || "-")}</div>
-                <div class="clean-line"><b>સ્થિતિ:</b> <span class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : "₹100 બાકી"}</span></div>
-                ${!isPaid && canPay100 ? `<div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}
-              </div>
-            `;
-          }).join("");
-        $("openGuest100Btn")?.addEventListener("click", openGuest100Modal);
-        area.querySelectorAll("[data-dfilter]").forEach((btn) => btn.addEventListener("click", () => { state.deathSubFilter = btn.dataset.dfilter; renderApp(); }));
-        area.querySelectorAll("[data-pay100]").forEach((btn) => btn.addEventListener("click", async () => {
-          const m = state.members.find((x) => x.id === btn.dataset.pay100);
-          if (!m || !hasPerm("collect100", m.village)) return;
-          if (hasCase100Paid(activeCase.id, m.id)) return showToast("પહેલેથી જમા છે.", true);
-          await addDoc(collection(db, "payments"), { caseId: activeCase.id, caseName: activeCase.memberName || "", memberId: m.id, memberName: m.name || "", village: m.village || "", type: "death", amount: 100, createdAt: serverTimestamp() });
-          showToast(`${m.name} ના ₹100 જમા.`);
+            </div>
+          `;
+        }).join("") || `<div class="card"><div class="muted">No cases.</div></div>`;
+        area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => {
+          const item = state.cases.find((x) => x.id === btn.dataset.edit);
+          if (!item) return;
+          state.editingCaseId = item.id;
+          $("besnaSectionBox").style.display = "grid";
+          $("cName").value = item.memberName || ""; $("cVillage").value = item.village || "";
+          $("cDate").value = item.date || ""; $("cDateText").value = isoToDmy(item.date);
+          $("cBesnaDate").value = item.besnaDate || ""; $("cBesnaDateText").value = isoToDmy(item.besnaDate);
+          $("cBesnaTime").value = item.besnaTime || ""; $("cBesnaAddress").value = item.besnaAddress || ""; $("cNote").value = item.note || "";
+          $("caseModal").classList.add("open");
         }));
+        area.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
         return;
       }
 
-      if (state.tab === "folders" && !state.selectedVillage && !q) {
+      if (state.tab === "folders") {
         const map = new Map();
-        state.members.forEach((m) => { const v = (m.village || "અન્ય").trim(); map.set(v, (map.get(v) || 0) + 1); });
-        area.innerHTML = `<div class="case-banner"><strong style="color:var(--gold);">📁 ગામ વાઈઝ ફોલ્ડર્સ</strong></div>` + [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="clean-line"><b>સભ્યો:</b> ${count}</div><div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("");
-        area.querySelectorAll("[data-open-village]").forEach((btn) => btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openVillage; $("villageFilter").value = state.selectedVillage; renderApp(); }));
+        state.members.forEach((m) => { const v = (m.village || "-").trim(); map.set(v, (map.get(v) || 0) + 1); });
+        area.innerHTML = [...map.entries()].map(([v, cnt]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="clean-line"><b>${L.village}:</b> ${cnt}</div></div>`).join("") || `<div class="card"><div class="muted">No members.</div></div>`;
         return;
       }
 
-      const filtered = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (state.tab !== "paid300" || Boolean(m.feePaid)) && (!q || `${m.name || ""} ${m.village || ""} ${m.city || ""} ${m.address || ""} ${m.phone || ""} ${m.email || ""}`.toLowerCase().includes(q)));
-      area.innerHTML = filtered.map((m) => `
-        <div class="card">
-          <h3>${escapeHtml(m.name || "-")}</h3>
-          <div class="clean-line"><b>ગામ:</b> ${escapeHtml(m.village || "-")}</div>
-          ${m.city ? `<div class="clean-line"><b>શહેર:</b> ${escapeHtml(m.city)}</div>` : ""}
-          ${m.address ? `<div class="clean-line"><b>સરનામું:</b> ${escapeHtml(m.address)}</div>` : ""}
-          <div class="clean-line"><b>મોબાઈલ:</b> ${escapeHtml(m.phone || "-")}</div>
-          ${m.email ? `<div class="clean-line"><b>Gmail:</b> ${escapeHtml(m.email)}</div>` : ""}
-          <div class="clean-line"><b>₹300 ફી:</b> <span class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "ભરેલ" : "બાકી"}</span></div>
-          <div class="row-actions" data-html2canvas-ignore="true">
-            ${!m.feePaid && hasPerm("collect300", m.village) ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300</button>` : ""}
-            ${hasPerm("addMember", m.village) ? `<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>` : ""}
-            ${hasPerm("deleteRecords", m.village) ? `<button class="btn-outline" type="button" data-del="${m.id}" style="color:#ef4444;border-color:#ef4444;">Delete</button>` : ""}
-          </div>
-        </div>
-      `).join("") || `<div class="card"><div class="muted">કોઈ સભ્ય મળ્યો નથી.</div></div>`;
-      area.querySelectorAll("[data-pay300]").forEach((btn) => btn.addEventListener("click", async () => { const m = state.members.find((x) => x.id === btn.dataset.pay300); if (!m) return; await updateDoc(doc(db, "members", m.id), { feePaid: true }); await addDoc(collection(db, "payments"), { memberId: m.id, memberName: m.name || "", village: m.village || "", type: "fee300", amount: 300, createdAt: serverTimestamp() }); showToast("₹300 જમા."); }));
-      area.querySelectorAll("[data-edit]").forEach((btn) => btn.addEventListener("click", () => { const m = state.members.find((x) => x.id === btn.dataset.edit); if (m) openMemberModal(m); }));
-      area.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", async () => { await deleteDoc(doc(db, "members", btn.dataset.del)); showToast("સભ્ય ડિલીટ થયો."); }));
+      if (state.tab === "report") {
+        const sum = state.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        area.innerHTML = `<div class="card"><h3>📊 ${L.report}</h3><div class="clean-line"><b>Total:</b> ₹${sum.toLocaleString("en-IN")}</div></div>`;
+        return;
+      }
+
+      if (state.tab === "sandesh") {
+        area.innerHTML = `<div class="scheme-card"><h2>${state.lang === "en" ? "Give Time to Society" : "સમાજને સમય ક્યારે આપશો...?"}</h2><div class="scheme-footer-banner">${state.lang === "en" ? "Stay united with family & community." : "કાયમ પરિવાર અને સમાજ સાથે જોડાયેલા રહો."}</div></div>`;
+        return;
+      }
+
+      const cObj = state.cases.find((x) => x.id === state.selectedCaseId) || state.cases[0];
+      const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id) : [];
+      area.innerHTML = `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
     }
 
-    /* Events */
+    async function sharePhoto() {
+      if (typeof html2canvas !== "function") return;
+      const canvas = await html2canvas($("fullCaptureBox"), { backgroundColor: "#070f24", scale: 1.25 });
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      if (!blob) return;
+      const file = new File([blob], "parivar-suraksha-kavach.png", { type: "image/png" });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".bnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      renderApp();
+    }
+
+    $("langToggleBtn").addEventListener("click", () => { state.lang = state.lang === "gu" ? "en" : "gu"; localStorage.setItem("psk_lang", state.lang); renderApp(); });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
-    document.addEventListener("click", (e) => { if (!$("menuDropdown")?.contains(e.target) && !$("menuBtn")?.contains(e.target)) $("menuDropdown")?.classList.remove("open"); });
-    $("shareViewPhotoBtn").addEventListener("click", () => shareCurrentViewAsPhoto("menu"));
-    $("openRulesBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); switchTab("scheme"); });
-    $("gmailLoginBtn").addEventListener("click", async () => {
-      if (state.user) return;
-      $("menuDropdown")?.classList.remove("open");
-      await authPersistenceReady;
-      await signInWithPopup(auth, provider);
+    document.addEventListener("click", () => $("menuDropdown")?.classList.remove("open"));
+    $("shareViewPhotoBtn").addEventListener("click", sharePhoto);
+    $("openRulesBtn").addEventListener("click", () => switchTab("scheme"));
+    $("gmailLoginBtn").addEventListener("click", async () => { await authPersistenceReady; await signInWithPopup(auth, provider); });
+    $("logoutBtn").addEventListener("click", async () => { state.pinUnlocked = false; await signOut(auth); });
+    $("openPinBtn").addEventListener("click", () => { if (!state.user) return showToast("Gmail Login first", true); $("pinInput").value = ""; $("pinModal").classList.add("open"); });
+    $("verifyPinBtn").addEventListener("click", () => {
+      if ($("pinInput").value.trim() === state.adminPin) { state.pinUnlocked = true; window.closeModals(); renderApp(); showToast("PIN Unlocked"); }
+      else showToast("Wrong PIN", true);
     });
-    $("logoutBtn").addEventListener("click", async () => { $("menuDropdown")?.classList.remove("open"); state.pinUnlocked = false; setPinSession(null, false); await signOut(auth); });
-    $("openPinBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); if (!state.user) return showToast("પહેલા Gmail Login કરો.", true); $("pinInput").value = ""; $("pinModal").classList.add("open"); });
-    $("verifyPinBtn").addEventListener("click", async () => {
-      await loadAdminPin();
-      if (($("pinInput").value || "").trim() === state.adminPin) { state.pinUnlocked = true; setPinSession(state.user.email, true); closeModals(); updateAuthUI(); renderApp(); showToast("PIN Unlock."); }
-      else showToast("ખોટો PIN.", true);
-    });
-    $("openChangePinBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); $("changePinModal").classList.add("open"); });
-    $("saveNewPinBtn").addEventListener("click", async () => {
-      if (!isSuperAdmin()) return;
-      await loadAdminPin();
-      if ($("oldPinInput").value.trim() !== state.adminPin) return showToast("હાલનો PIN ખોટો છે.", true);
-      const n = $("newPinInput").value.trim();
-      if (!/^\d{4,8}$/.test(n) || n !== $("confirmPinInput").value.trim()) return showToast("PIN 4-8 અંકનો અને સરખો હોવો જોઈએ.", true);
-      await setDoc(doc(db, "config", "adminPin"), { pin: n, updatedAt: serverTimestamp() });
-      state.adminPin = n; closeModals(); showToast("PIN બદલાઈ ગયો.");
-    });
-    $("openSplitModalBtn").addEventListener("click", () => {
-      $("menuDropdown")?.classList.remove("open");
-      $("sReservePct").value = state.fundSplit.reservePct; $("sExpensePct").value = state.fundSplit.expensePct; $("sFamilyPct").value = state.fundSplit.familyPct;
-      $("splitModal").classList.add("open");
-    });
-    $("saveSplitBtn").addEventListener("click", async () => {
-      if (!isSuperAdmin()) return;
-      const r = +$("sReservePct").value, e = +$("sExpensePct").value, f = +$("sFamilyPct").value;
-      if (r + e + f !== 100) return showToast("સરવાળો 100% હોવો જોઈએ.", true);
-      await setDoc(doc(db, "config", "fundSplit"), { reservePct: r, expensePct: e, familyPct: f, updatedAt: serverTimestamp() });
-      state.fundSplit = { reservePct: r, expensePct: e, familyPct: f }; closeModals(); renderApp(); showToast("ટકા સાચવાયા.");
-    });
-    $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
-    $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
-    $("admVillage").addEventListener("input", syncAdminMemberSuggestions);
-    $("fillFromMemberBtn").addEventListener("click", () => {
-      const email = normEmail($("admIdentifier").value);
-      const m = email ? state.members.find((x) => normEmail(x.email) === email) : null;
-      if (!m) return showToast("સભ્ય લિસ્ટમાં Gmail સાથેનો સભ્ય મળ્યો નથી.", true);
-      $("admName").value = m.name || ""; $("admVillage").value = m.village || $("admVillage").value; $("admIdentifier").value = normEmail(m.email);
-      showToast(`${m.name} ની વિગત ભરાઈ.`);
-    });
-    const setAdmPerms = (v) => ["admPerm100", "admPermMember", "admPerm300", "admPermCase", "admPermDelete", "admPermReport"].forEach((id) => { $(id).checked = v; });
-    $("admSelectAllBtn").addEventListener("click", () => setAdmPerms(true));
-    $("admClearAllBtn").addEventListener("click", () => setAdmPerms(false));
-    $("saveAdminPermBtn").addEventListener("click", async () => {
-      if (!isSuperAdmin()) return showToast("માત્ર Super Admin જ એડમિન સાચવી શકે.", true);
-      const email = normEmail($("admIdentifier").value);
-      if (!email || !email.includes("@")) return showToast("સાચું Gmail ID લખો.", true);
-      const role = cleanRole($("admRole").value);
-      const village = role === "superadmin" ? "ALL" : (($("admVillage").value || "").trim() || "ALL");
-      const perms = role === "superadmin"
-        ? { collect100: true, addMember: true, collect300: true, addCase: true, deleteRecords: true, viewReports: true }
-        : {
-            collect100: $("admPerm100").checked, addMember: $("admPermMember").checked,
-            collect300: $("admPerm300").checked, addCase: $("admPermCase").checked,
-            deleteRecords: $("admPermDelete").checked, viewReports: $("admPermReport").checked
-          };
-      const payload = { email, name: ($("admName").value || "").trim(), village, role, active: $("admActive").checked, perms, updatedBy: normEmail(state.user?.email), updatedAt: serverTimestamp() };
-      try {
-        await setDoc(doc(db, "admins", email), payload, { merge: true });
-        showToast(`✅ ${email} સેવ થયો.`);
-        renderAdminsListInModal();
-        $("adminsListBox")?.scrollIntoView({ behavior: "smooth", block: "end" });
-      } catch (err) {
-        showToast(`❌ Save fail: ${err?.code || err?.message || "Permission error"}`, true);
-      }
-    });
-
-    function openMemberModal(m = null) {
-      state.editingMemberId = m ? m.id : null;
-      $("memberModalTitle").textContent = m ? "સભ્ય સુધારો" : "નવો સભ્ય";
-      $("mName").value = m?.name || ""; $("mVillage").value = m?.village || state.selectedVillage || "";
-      $("mCity").value = m?.city || ""; $("mAddress").value = m?.address || ""; $("mPhone").value = m?.phone || "";
-      $("mEmail").value = m?.email || ""; $("mFeePaid").checked = Boolean(m?.feePaid); $("mDepositAction").value = "none";
-      $("memberModal").classList.add("open");
-    }
-    $("addMemberBtn").addEventListener("click", () => openMemberModal(null));
-    $("saveMemberBtn").addEventListener("click", async () => {
-      const act = $("mDepositAction").value;
-      const want300 = act === "300" || act === "300_100", want100 = act === "100" || act === "300_100";
-      const emailRaw = normEmail($("mEmail").value);
-      if (emailRaw && !emailRaw.includes("@")) return showToast("Gmail ID સાચું લખો અથવા ખાલી રાખો.", true);
-      const payload = {
-        name: $("mName").value.trim(), village: $("mVillage").value.trim(), city: $("mCity").value.trim(),
-        address: $("mAddress").value.trim(), phone: $("mPhone").value.trim(), email: emailRaw,
-        feePaid: $("mFeePaid").checked || want300, updatedAt: serverTimestamp()
-      };
-      if (!payload.name || !payload.village) return showToast("નામ અને ગામ ફરજિયાત છે.", true);
-      let id = state.editingMemberId;
-      if (id) await updateDoc(doc(db, "members", id), payload);
-      else { const ref = await addDoc(collection(db, "members"), { ...payload, createdAt: serverTimestamp() }); id = ref.id; }
-      if (want300) await addDoc(collection(db, "payments"), { memberId: id, memberName: payload.name, village: payload.village, type: "fee300", amount: 300, createdAt: serverTimestamp() });
-      const activeCaseId = state.selectedCaseId || state.cases[0]?.id || "";
-      if (want100 && activeCaseId && !hasCase100Paid(activeCaseId, id)) {
-        const cObj = state.cases.find((c) => c.id === activeCaseId);
-        await addDoc(collection(db, "payments"), { caseId: activeCaseId, caseName: cObj?.memberName || "", memberId: id, memberName: payload.name, village: payload.village, type: "death", amount: 100, createdAt: serverTimestamp() });
-      }
-      closeModals(); showToast("સાચવાયું.");
-    });
-
-    function openGuest100Modal() {
-      $("gCaseSelect").innerHTML = state.cases.map((c, i) => `<option value="${c.id}">#${i + 1} ${escapeHtml(stripSw(c.memberName))}</option>`).join("");
-      $("gName").value = ""; $("gVillage").value = state.selectedVillage || "";
-      $("guest100Modal").classList.add("open");
-    }
-    $("saveGuest100Btn").addEventListener("click", async () => {
-      const caseId = $("gCaseSelect").value || state.cases[0]?.id;
-      const cObj = state.cases.find((c) => c.id === caseId);
-      await addDoc(collection(db, "payments"), { caseId, caseName: cObj?.memberName || "", memberId: null, isGuest: true, memberName: ($("gName").value || "").trim() || "બિન-સભ્ય દાતા", village: ($("gVillage").value || "").trim() || "અન્ય", type: "death", amount: 100, createdAt: serverTimestamp() });
-      closeModals(); showToast("બિન-સભ્ય ₹100 જમા.");
-    });
-
-    function openCaseModal(c = null) {
-      state.editingCaseId = c ? c.id : null;
-      const isEdit = Boolean(c);
-      $("caseModalTitle").textContent = isEdit ? "બેસણા / કેસ વિગત સુધારો" : "અવસાન કેસ નોંધો (7 દિવસમાં ₹100 લિસ્ટ)";
-      $("besnaSectionBox").style.display = isEdit ? "grid" : "none";
-      $("cName").value = c?.memberName || ""; $("cVillage").value = c?.village || state.selectedVillage || "";
-      const dIso = c?.date || new Date().toISOString().slice(0, 10);
-      $("cDate").value = dIso; $("cDateText").value = isoToDmy(dIso);
-      const bIso = c?.besnaDate || "";
-      $("cBesnaDate").value = bIso; $("cBesnaDateText").value = isoToDmy(bIso);
-      $("cBesnaTime").value = c?.besnaTime || ""; $("cBesnaAddress").value = c?.besnaAddress || ""; $("cNote").value = c?.note || "";
+    $("openCaseModalBtn").addEventListener("click", () => {
+      if (!hasPermCase()) return showToast("Admin + PIN required", true);
+      state.editingCaseId = null; $("besnaSectionBox").style.display = "none";
+      $("cName").value = ""; $("cVillage").value = ""; $("cDate").value = new Date().toISOString().slice(0,10); $("cDateText").value = isoToDmy($("cDate").value); $("cNote").value = "";
       $("caseModal").classList.add("open");
-    }
-    $("openCaseModalBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); if (!hasPerm("addCase")) return showToast("કેસ નોંધવાની પરમિશન નથી.", true); openCaseModal(null); });
-    $("saveCaseBtn").addEventListener("click", async () => {
-      const btn = $("saveCaseBtn");
-      const name = ($("cName").value || "").trim();
-      const village = ($("cVillage").value || "").trim();
-      const rawDateText = ($("cDateText").value || "").trim();
-      const pickerVal = ($("cDate").value || "").trim();
-      const dateIso = rawDateText
-        ? (dmyToIso(rawDateText) || (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : ""))
-        : (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : "");
-
-      const existingCase = state.editingCaseId ? state.cases.find((x) => x.id === state.editingCaseId) : null;
-      const rawBesnaText = ($("cBesnaDateText").value || "").trim();
-      const besnaPickerVal = ($("cBesnaDate").value || "").trim();
-      const besnaIso = state.editingCaseId
-        ? (rawBesnaText ? (dmyToIso(rawBesnaText) || (/^\d{4}-\d{2}-\d{2}$/.test(besnaPickerVal) ? besnaPickerVal : "")) : (/^\d{4}-\d{2}-\d{2}$/.test(besnaPickerVal) ? besnaPickerVal : ""))
-        : (existingCase?.besnaDate || "");
-
-      if (!name) return showToast("સ્વ. સભ્યનું નામ જરૂરી છે.", true);
-      if (!dateIso) return showToast("અવસાનની તારીખ DD-MM-YYYY માં સાચી લખો.", true);
-      if (!state.user) return showToast("પહેલા Gmail થી Login કરો.", true);
-      if (!hasPerm("addCase")) return showToast("કેસ નોંધવાની પરમિશન નથી (PIN Unlock / Admin perms તપાસો).", true);
-
-      const payload = {
-        memberName: name,
-        village,
-        date: dateIso,
-        besnaDate: besnaIso,
-        besnaTime: state.editingCaseId ? ($("cBesnaTime").value || "").trim() : (existingCase?.besnaTime || ""),
-        besnaAddress: state.editingCaseId ? ($("cBesnaAddress").value || "").trim() : (existingCase?.besnaAddress || ""),
-        note: ($("cNote").value || "").trim()
-      };
-
-      try {
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "સાચવી રહ્યા છે...";
-        }
-        if (state.editingCaseId) {
-          await updateDoc(doc(db, "cases", state.editingCaseId), { ...payload, updatedAt: serverTimestamp() });
-        } else {
-          const ref = await addDoc(collection(db, "cases"), { ...payload, amount: 100, createdAt: serverTimestamp() });
-          state.selectedCaseId = ref.id;
-        }
-        closeModals();
-        showToast(state.editingCaseId ? "બેસણા / કેસ વિગત અપડેટ થઈ." : "અવસાન કેસ સાચવાયો.");
-        switchTab("cases");
-      } catch (err) {
-        console.error("saveCase error:", err);
-        showToast(`❌ સેવ થયું નથી: ${err?.code || err?.message || "Firestore Error"}`, true);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "નોંધો";
-        }
-      }
     });
-
-    $("annualReportBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); shareToWhatsAppWithLogo(buildAnnualReportText()); });
-    $("shareAppBtn").addEventListener("click", async () => { $("menuDropdown")?.classList.remove("open"); if (navigator.share) await navigator.share({ title: "પરિવાર સુરક્ષા કવચ", url: APP_URL }); else { await navigator.clipboard?.writeText(APP_URL); showToast("લિંક કોપી થઈ."); } });
-    $("installAppBtn").addEventListener("click", async () => { $("menuDropdown")?.classList.remove("open"); if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; } else showToast("Chrome માં Install app દબાવો."); });
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
-
-    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderApp(); });
-    $("villageFilter").addEventListener("change", (e) => { state.selectedVillage = e.target.value; renderApp(); });
-    $("caseFilter").addEventListener("change", (e) => { state.selectedCaseId = e.target.value; renderApp(); });
-    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    $("saveCaseBtn").addEventListener("click", async () => {
+      const name = $("cName").value.trim();
+      const dateIso = dmyToIso($("cDateText").value) || $("cDate").value;
+      if (!name || !dateIso) return showToast("Name & Date required", true);
+      const payload = { memberName: name, village: $("cVillage").value.trim(), date: dateIso, note: $("cNote").value.trim() };
+      if (state.editingCaseId) {
+        await updateDoc(doc(db, "cases", state.editingCaseId), { ...payload, besnaDate: dmyToIso($("cBesnaDateText").value) || $("cBesnaDate").value, besnaTime: $("cBesnaTime").value.trim(), besnaAddress: $("cBesnaAddress").value.trim(), updatedAt: serverTimestamp() });
+      } else {
+        await addDoc(collection(db, "cases"), { ...payload, amount: 100, createdAt: serverTimestamp() });
+      }
+      window.closeModals(); showToast("Saved"); switchTab("cases");
+    });
+    $("annualReportBtn").addEventListener("click", () => switchTab("report"));
+    document.querySelectorAll(".tab-btn, .bnav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
     onAuthStateChanged(auth, async (user) => {
-      state.user = user || null;
-      if (!state.user) { state.pinUnlocked = false; setPinSession(null, false); await loadAdminRole(null); }
-      else {
-        await Promise.all([loadAdminPin(), loadFundSplit(), loadAdminRole(state.user)]);
-        state.pinUnlocked = Boolean(state.isFirestoreAdmin && hasValidPinSession(state.user.email));
+      state.user = user || null; state.isFirestoreAdmin = false;
+      if (user?.email) {
+        const pinSnap = await getDoc(doc(db, "config", "adminPin"));
+        if (pinSnap.exists() && pinSnap.data()?.pin) state.adminPin = String(pinSnap.data().pin).trim();
+        const splitSnap = await getDoc(doc(db, "config", "fundSplit"));
+        if (splitSnap.exists()) state.fundSplit = { ...state.fundSplit, ...splitSnap.data() };
+        const admSnap = await getDoc(doc(db, "admins", normEmail(user.email)));
+        if (admSnap.exists() && admSnap.data()?.active !== false) { state.isFirestoreAdmin = true; state.adminRole = cleanRole(admSnap.data()?.role); }
       }
-      updateAuthUI(); renderApp();
-    });
-
-    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => {
-      state.members = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      if ($("manageAdminsModal").classList.contains("open")) syncAdminMemberSuggestions();
       renderApp();
     });
+
+    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
-    onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const splash = $("splashScreen");
-      if (!splash) return;
-      setTimeout(() => { splash.classList.add("hide"); setTimeout(() => splash.remove(), 400); }, 1100);
-    });
-
-    Promise.all([loadAdminPin(), loadFundSplit()]);
-    updateAuthUI();
+    setTimeout(() => { $("splashScreen")?.classList.add("hide"); setTimeout(() => $("splashScreen")?.remove(), 350); }, 900);
     renderApp();
   </script>
 </body>

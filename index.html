@@ -448,7 +448,7 @@
   <!-- Split Modal -->
   <div id="splitModal" class="modal-backdrop">
     <div class="modal">
-      <h3>20/5/75 Split Settings</h3>
+      <h3>20/5/75 Split Settings (₹100 ફાળા પર)</h3>
       <input id="sReservePct" class="field-input" type="number" min="0" max="100" placeholder="Reserve %" />
       <input id="sExpensePct" class="field-input" type="number" min="0" max="100" placeholder="Expense %" />
       <input id="sFamilyPct" class="field-input" type="number" min="0" max="100" placeholder="Family %" />
@@ -556,7 +556,22 @@
 
     const deathPaymentId = (caseId, memberId) => `death_${caseId}_${memberId}`;
     const hasPaidDeath100 = (caseId, memberId) =>
-      state.payments.some((p) => p.type === "death" && p.caseId === caseId && p.memberId === memberId && (Number(p.amount) || 100) > 0);
+      state.payments.some((p) =>
+        p.type === "death" &&
+        String(p.caseId || "").trim() === String(caseId || "").trim() &&
+        String(p.memberId || "").trim() === String(memberId || "").trim() &&
+        (Number(p.amount) || 100) > 0
+      );
+
+    const calcSplit100 = (deathSum, split) => {
+      const base = Math.max(0, Number(deathSum) || 0);
+      return {
+        base,
+        reserve: Math.round(base * (Number(split.reservePct) || 0) / 100),
+        expense: Math.round(base * (Number(split.expensePct) || 0) / 100),
+        family: Math.round(base * (Number(split.familyPct) || 0) / 100)
+      };
+    };
 
     const I18N = {
       gu: {
@@ -694,7 +709,7 @@
       if (!activeCases.length) { banner.style.display = "none"; return; }
       banner.style.display = "grid";
       banner.innerHTML = activeCases.map((c) => {
-        const paidCnt = state.payments.filter((p) => p.type === "death" && p.caseId === c.id).length;
+        const paidCnt = state.payments.filter((p) => p.type === "death" && String(p.caseId || "").trim() === String(c.id || "").trim()).length;
         const amt = paidCnt * 100;
         return `
           <div class="death-main-item" data-single-card="1">
@@ -833,7 +848,8 @@
       const area = $("contentArea");
       if (state.tab === "scheme") {
         const s = state.fundSplit;
-        area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><div class="muted">${L.sub}</div><h2>${L.title}</h2></div><div class="scheme-highlight">${isEn ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div><div class="calc-grid"><div class="calc-item"><div class="k">${isEn ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}%)</div><div class="v">₹${(1000 * s.reservePct).toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}%)</div><div class="v">₹${(1000 * s.expensePct).toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}%)</div><div class="v">₹${(1000 * s.familyPct).toLocaleString("en-IN")}</div></div></div><div class="rules-box"><strong style="color:var(--gold);">${isEn ? "Rules" : "નિયમો"}</strong><ul class="rules-list"><li>${isEn ? "₹100 is mandatory on every death case." : "દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે."}</li><li>${isEn ? "Village representatives deposit online within 7 days." : "ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે."}</li><li>${isEn ? "Complete annual ledger is shared with all villages." : "દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે."}</li><li>${isEn ? "One-time ₹300 membership fee applies." : "સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે."}</li></ul></div><div class="scheme-footer-banner">${isEn ? "Family receives immediate support on prayer meet day." : "પરિવારને પ્રાર્થનાસભાના દિવસે તાત્કાલિક સહાય મળશે."}</div><div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-photo" type="button" id="sharePhotoBtn">${L.sharePhoto}</button><button class="btn-wa" type="button" id="shareWaBtn">${L.waShare}</button></div></div>`;
+        const idealSplit = calcSplit100(1000 * 100, s);
+        area.innerHTML = `<div class="scheme-card"><div class="scheme-top"><div class="muted">${L.sub}</div><h2>${L.title}</h2></div><div class="scheme-highlight">${isEn ? "1 Member = ₹100 on Every Death Case" : "૧ સભ્ય = ₹૧૦૦/- દરેક અવસાન પ્રસંગે"}</div><div class="calc-grid"><div class="calc-item"><div class="k">${isEn ? "Reserve Fund" : "રિઝર્વ ફંડ"} (${s.reservePct}% of ₹100)</div><div class="v">₹${idealSplit.reserve.toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Admin Expense" : "વહીવટી ખર્ચ"} (${s.expensePct}% of ₹100)</div><div class="v">₹${idealSplit.expense.toLocaleString("en-IN")}</div></div><div class="calc-item"><div class="k">${isEn ? "Family Support" : "પરિવારને સહાય"} (${s.familyPct}% of ₹100)</div><div class="v">₹${idealSplit.family.toLocaleString("en-IN")}</div></div></div><div class="rules-box"><strong style="color:var(--gold);">${isEn ? "Rules" : "નિયમો"}</strong><ul class="rules-list"><li>${isEn ? "₹100 is mandatory on every death case." : "દરેક અવસાન પ્રસંગે ₹૧૦૦/- આપવા ફરજિયાત છે."}</li><li>${isEn ? "Village representatives deposit online within 7 days." : "ગામના પ્રતિનિધિ ૭ દિવસમાં રકમ ઓનલાઈન જમા કરાવશે."}</li><li>${isEn ? "Complete annual ledger is shared with all villages." : "દર વર્ષે સંપૂર્ણ હિસાબ બધા ગામને મોકલાશે."}</li><li>${isEn ? "One-time ₹300 membership fee applies." : "સભ્ય બનવા માટે એક વખત ₹૩૦૦/- સભ્ય ફી રહેશે."}</li></ul></div><div class="scheme-footer-banner">${isEn ? "Family receives immediate support on prayer meet day." : "પરિવારને પ્રાર્થનાસભાના દિવસે તાત્કાલિક સહાય મળશે."}</div><div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-photo" type="button" id="sharePhotoBtn">${L.sharePhoto}</button><button class="btn-wa" type="button" id="shareWaBtn">${L.waShare}</button></div></div>`;
         $("sharePhotoBtn")?.addEventListener("click", sharePhoto);
         $("shareWaBtn")?.addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(`*${L.title}*\n${APP_URL}`)}`, "_blank", "noopener,noreferrer"));
         return;
@@ -888,7 +904,7 @@
         const list = state.cases.filter((c) => (!state.selectedVillage || normVillage(c.village) === normVillage(state.selectedVillage)) && (!q || `${c.memberName || ""} ${c.village || ""} ${c.note || ""}`.toLowerCase().includes(q)));
         const canEditCase = hasPermCase();
         area.innerHTML = pagePhotoBanner(L.cases, L) + (list.map((c, idx) => {
-          const paidCnt = deathPayments.filter((p) => p.caseId === c.id).length;
+          const paidCnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
           const amt = paidCnt * 100;
           return `<div class="card" data-single-card="1">
             <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
@@ -952,11 +968,11 @@
         const membersList = state.members.filter((m) => (!state.selectedVillage || normVillage(m.village) === normVillage(state.selectedVillage)) && (!q || `${m.name || ""} ${m.village || ""}`.toLowerCase().includes(q)));
 
         const perCaseSummary = state.cases.map((c, i) => {
-          const cnt = deathPayments.filter((p) => p.caseId === c.id && (!state.selectedVillage || normVillage(p.village) === normVillage(state.selectedVillage))).length;
+          const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim() && (!state.selectedVillage || normVillage(p.village) === normVillage(state.selectedVillage))).length;
           return `<div class="calc-item"><div class="k">#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</div><div class="v">${cnt} Paid • ₹${(cnt * 100).toLocaleString("en-IN")}</div></div>`;
         }).join("");
 
-        const view100Sum = activeCases.reduce((sum, c) => sum + deathPayments.filter((p) => p.caseId === c.id && (!state.selectedVillage || normVillage(p.village) === normVillage(state.selectedVillage))).length * 100, 0);
+        const view100Sum = activeCases.reduce((sum, c) => sum + deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim() && (!state.selectedVillage || normVillage(p.village) === normVillage(state.selectedVillage))).length * 100, 0);
 
         const summaryBanner = `
           <div class="scheme-card" style="padding:14px;">
@@ -1005,8 +1021,9 @@
       if (state.tab === "report") {
         const s = state.fundSplit;
         const grandTotal = fee300Total + deathSum;
+        const split100 = calcSplit100(deathSum, s);
         const caseRows = state.cases.map((c, i) => {
-          const cnt = deathPayments.filter((p) => p.caseId === c.id).length;
+          const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
           return `<div class="calc-item"><div class="k">#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</div><div class="v">${cnt} × ₹100 = ₹${(cnt * 100).toLocaleString("en-IN")}</div></div>`;
         }).join("");
         area.innerHTML = `
@@ -1015,13 +1032,13 @@
             <div class="calc-grid">
               <div class="calc-item"><div class="k">₹300 One-time ફી (${paid300} સભ્યો)</div><div class="v">₹${fee300Total.toLocaleString("en-IN")}</div></div>
               <div class="calc-item"><div class="k">₹100 અવસાન ફાળો (${deathPayments.length} એન્ટ્રી)</div><div class="v">₹${deathSum.toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Grand Total</div><div class="v">₹${grandTotal.toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">Grand Total (300+100)</div><div class="v">₹${grandTotal.toLocaleString("en-IN")}</div></div>
             </div>
             ${caseRows ? `<div class="calc-grid">${caseRows}</div>` : ""}
             <div class="calc-grid">
-              <div class="calc-item"><div class="k">Reserve (${s.reservePct}%)</div><div class="v">₹${Math.round(grandTotal * s.reservePct / 100).toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Expense (${s.expensePct}%)</div><div class="v">₹${Math.round(grandTotal * s.expensePct / 100).toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Family (${s.familyPct}%)</div><div class="v">₹${Math.round(grandTotal * s.familyPct / 100).toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">Reserve (${s.reservePct}% of ₹100)</div><div class="v">₹${split100.reserve.toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">Expense (${s.expensePct}% of ₹100)</div><div class="v">₹${split100.expense.toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">Family (${s.familyPct}% of ₹100)</div><div class="v">₹${split100.family.toLocaleString("en-IN")}</div></div>
             </div>
             <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
               <button class="btn-photo" type="button" id="repPhotoBtn">${L.sharePhoto}</button>
@@ -1032,13 +1049,14 @@
         $("repWaBtn")?.addEventListener("click", () => {
           const lines = [
             `*${L.title} — હિસાબ*`,
-            `• ₹300 ફી (${paid300} સભ્યો): ₹${fee300Total.toLocaleString("en-IN")}`,
-            `• ₹100 ફાળો (${deathPayments.length} એન્ટ્રી): ₹${deathSum.toLocaleString("en-IN")}`,
+            `• ₹300 One-time ફી (${paid300} સભ્યો): ₹${fee300Total.toLocaleString("en-IN")}`,
+            `• ₹100 અવસાન ફાળો (${deathPayments.length} એન્ટ્રી): ₹${deathSum.toLocaleString("en-IN")}`,
             ...state.cases.map((c, i) => {
-              const cnt = deathPayments.filter((p) => p.caseId === c.id).length;
+              const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
               return `  - #${i + 1} સ્વ. ${stripSw(c.memberName)}: ${cnt} Paid (₹${(cnt * 100).toLocaleString("en-IN")})`;
             }),
-            `*કુલ: ₹${grandTotal.toLocaleString("en-IN")}*`,
+            `• ₹100 ફાળા પર (${s.reservePct}/${s.expensePct}/${s.familyPct}%): Reserve ₹${split100.reserve.toLocaleString("en-IN")} | Expense ₹${split100.expense.toLocaleString("en-IN")} | Family ₹${split100.family.toLocaleString("en-IN")}`,
+            `*કુલ (300+100): ₹${grandTotal.toLocaleString("en-IN")}*`,
             APP_URL
           ];
           window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");

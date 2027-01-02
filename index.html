@@ -265,6 +265,22 @@
     <button class="bnav-btn" data-tab="sandesh" type="button"><span class="ico">🕊️</span><span id="bnSandesh">સંદેશ</span></button>
   </nav>
 
+  <!-- Member Edit Modal -->
+  <div id="memberModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>✏️ સભ્યની વિગત સુધારો</h3>
+      <input id="mName" class="field-input" type="text" placeholder="સભ્યનું પૂરું નામ" />
+      <input id="mVillage" class="field-input" type="text" list="villageDatalist" placeholder="મૂળ ગામ" />
+      <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
+      <input id="mAddress" class="field-input" type="text" placeholder="હાલનું શહેર / સરનામું" />
+      <label class="check-row"><input id="mFeePaid" type="checkbox" /><span>₹300 સભ્ય ફી ભરેલી છે</span></label>
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveMemberEditBtn" class="btn-gold" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
@@ -411,7 +427,7 @@
       villages: [], members: [], cases: [], payments: [], adminsList: [],
       user: null, isFirestoreAdmin: false, adminRole: "none", adminPerms: {}, adminPin: DEFAULT_ADMIN_PIN,
       fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
-      pinUnlocked: false, editingCaseId: null
+      pinUnlocked: false, editingCaseId: null, editingMemberId: null
     };
 
     const $ = (id) => document.getElementById(id);
@@ -616,6 +632,19 @@
       if (scrollToListOnly) setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth" }), 80);
     }
 
+    function openMemberEditModal(memberId) {
+      if (!hasPerm("addMember")) return showToast("Permission denied", true);
+      const m = state.members.find((x) => x.id === memberId); if (!m) return;
+      state.editingMemberId = m.id;
+      syncAdminSuggestions();
+      $("mName").value = m.name || "";
+      $("mVillage").value = m.village || "";
+      $("mPhone").value = m.phone || "";
+      $("mAddress").value = m.address || "";
+      $("mFeePaid").checked = isMemberPaid300(m);
+      $("memberModal").classList.add("open");
+    }
+
     function pagePhotoBanner(title, L) {
       return `<div class="case-banner" data-html2canvas-ignore="true"><strong style="color:var(--gold);">${escapeHtml(title)}</strong><button class="btn-photo" type="button" data-page-photo="1">${L.sharePhoto}</button></div>`;
     }
@@ -646,7 +675,7 @@
           : [...new Set(state.members.map((m) => (m.village || "-").trim()).filter(Boolean))].sort().map((nameGu) => ({ id: null, nameGu, nameEn: "", active: true }));
         const filtered = folders.filter((f) => (!state.selectedVillage || f.nameGu === state.selectedVillage) && (!q || `${f.nameGu} ${f.nameEn}`.toLowerCase().includes(q)));
         area.innerHTML = pagePhotoBanner(L.folders, L) + (filtered.map((f) => {
-          const cnt = state.members.filter((m) => (m.village || "").trim() === f.nameGu).length;
+          const cnt = state.members.filter((m) => normVillage(m.village) === normVillage(f.nameGu)).length;
           const title = isEn && f.nameEn ? f.nameEn : f.nameGu;
           return `<div class="card ${f.active ? "" : "inactive-folder"}"><h3>📁 ${escapeHtml(title)}</h3><div class="clean-line"><b>${L.village}:</b> ${cnt} ${!f.active ? "• Hidden" : ""}</div><div class="row-actions" data-html2canvas-ignore="true"><button class="btn-outline" type="button" data-open-v="${escapeHtml(f.nameGu)}">ખોલો</button>${f.id && hasPerm("manageVillages") ? `<button class="btn-outline" type="button" data-edit-v="${f.id}">✏️ Edit</button>` : ""}${f.id && hasPerm("hideVillage") ? `<button class="btn-outline" type="button" data-hide-v="${f.id}" data-next-a="${!f.active}">${f.active ? "Hide" : "Activate"}</button>` : ""}</div></div>`;
         }).join("") || `<div class="card"><div class="muted">No folders.</div></div>`);
@@ -661,7 +690,7 @@
       }
 
       if (state.tab === "cases") {
-        const list = state.cases.filter((c) => (!state.selectedVillage || c.village === state.selectedVillage) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
+        const list = state.cases.filter((c) => (!state.selectedVillage || normVillage(c.village) === normVillage(state.selectedVillage)) && (!q || `${c.memberName || ""} ${c.village || ""}`.toLowerCase().includes(q)));
         area.innerHTML = pagePhotoBanner(L.cases, L) + (list.map((c, idx) => `<div class="card" data-single-card="1"><h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3><div class="clean-line">${formatCaseDateTime(c, L)}</div><div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>${renderBesnaBox(c, L)}<div class="row-actions" data-html2canvas-ignore="true"><button class="btn-photo" type="button" data-share-card="1">📷</button>${hasPermCase() ? `<button class="btn-outline" type="button" data-edit="${c.id}">${L.editBesna}</button>` : ""}<button class="btn-gold" type="button" data-open-100="${c.id}">${L.open100}</button></div></div>`).join("") || `<div class="card"><div class="muted">No cases.</div></div>`);
         area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
         area.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-card-hd.png")));
@@ -678,9 +707,28 @@
       }
 
       if (state.tab === "paid300") {
-        const list = state.members.filter((m) => (!state.selectedVillage || m.village === state.selectedVillage) && (!q || `${m.name || ""} ${m.village || ""} ${m.phone || ""}`.toLowerCase().includes(q)));
-        area.innerHTML = pagePhotoBanner("💳 ₹300", L) + (list.map((m) => `<div class="card"><h3>${escapeHtml(m.name || "-")}</h3><div class="clean-line"><b>${L.village}:</b> ${escapeHtml(m.village || "-")}</div><div class="clean-line"><b>Status:</b> ${isMemberPaid300(m) ? "Paid ✓" : "Pending"}</div></div>`).join("") || `<div class="card"><div class="muted">No members.</div></div>`);
+        const list = state.members.filter((m) => (!state.selectedVillage || normVillage(m.village) === normVillage(state.selectedVillage)) && (!q || `${m.name || ""} ${m.village || ""} ${m.phone || ""} ${m.address || ""}`.toLowerCase().includes(q)));
+        area.innerHTML = pagePhotoBanner("💳 ₹300", L) + (list.map((m) => {
+          const paid = isMemberPaid300(m);
+          return `<div class="card">
+            <h3>${escapeHtml(m.name || "-")}</h3>
+            <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(m.village || "-")}</div>
+            <div class="clean-line"><b>મોબાઈલ:</b> ${escapeHtml(m.phone || "-")}</div>
+            ${m.address ? `<div class="clean-line"><b>${L.address}:</b> ${escapeHtml(m.address)}</div>` : ""}
+            <div class="clean-line"><b>Status:</b> ${paid ? "Paid ✓" : "Pending"}</div>
+            <div class="row-actions" data-html2canvas-ignore="true">
+              ${hasPerm("addMember") ? `<button class="btn-outline" type="button" data-edit-m="${m.id}">✏️ Edit</button>` : ""}
+              ${hasPerm("collect300") ? `<button class="${paid ? "btn-outline" : "btn-wa"}" type="button" data-toggle-300="${m.id}" data-next-paid="${!paid}">${paid ? "Pending કરો" : "₹300 Paid"}</button>` : ""}
+            </div>
+          </div>`;
+        }).join("") || `<div class="card"><div class="muted">No members.</div></div>`);
         area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
+        area.querySelectorAll("[data-edit-m]").forEach((btn) => btn.addEventListener("click", () => openMemberEditModal(btn.dataset.editM)));
+        area.querySelectorAll("[data-toggle-300]").forEach((btn) => btn.addEventListener("click", async () => {
+          const nextPaid = btn.dataset.nextPaid === "true";
+          await updateDoc(doc(db, "members", btn.dataset.toggle300), { feePaid: nextPaid, fee: nextPaid ? "paid" : "pending", updatedAt: serverTimestamp() });
+          showToast(nextPaid ? "₹300 Paid" : "Pending");
+        }));
         return;
       }
 
@@ -692,7 +740,7 @@
       }
 
       const cObj = state.cases.find((x) => x.id === state.selectedCaseId) || state.cases[0];
-      const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id && (!state.selectedVillage || p.village === state.selectedVillage)) : [];
+      const pays = cObj ? state.payments.filter((p) => p.type === "death" && p.caseId === cObj.id && (!state.selectedVillage || normVillage(p.village) === normVillage(state.selectedVillage))) : [];
       area.innerHTML = pagePhotoBanner("🕯️ ₹100", L) + `<div class="card"><h3>🕯️ ${escapeHtml(cObj ? stripSw(cObj.memberName) : "₹100")}</h3><div class="clean-line"><b>Paid:</b> ${pays.length}</div></div>`;
       area.querySelector("[data-page-photo]")?.addEventListener("click", sharePhoto);
     }
@@ -799,6 +847,23 @@
       const address = prompt("હાલનું શહેર / સરનામું:") || "";
       await addDoc(collection(db, "members"), { name: name.trim(), village: village.trim(), phone: phone.trim(), address: address.trim(), feePaid: false, fee: "pending", createdAt: serverTimestamp() });
       showToast("સભ્ય ઉમેરાયો");
+    });
+
+    $("saveMemberEditBtn").addEventListener("click", async () => {
+      if (!hasPerm("addMember") || !state.editingMemberId) return;
+      const name = $("mName").value.trim(), village = $("mVillage").value.trim();
+      if (!name || !village) return showToast("નામ અને ગામ જરૂરી છે", true);
+      const paid = $("mFeePaid").checked;
+      await updateDoc(doc(db, "members", state.editingMemberId), {
+        name, village,
+        phone: $("mPhone").value.trim(),
+        address: $("mAddress").value.trim(),
+        feePaid: paid,
+        fee: paid ? "paid" : "pending",
+        updatedAt: serverTimestamp()
+      });
+      window.closeModals();
+      showToast("વિગત અપડેટ થઈ");
     });
 
     $("admVillage").addEventListener("input", syncAdminSuggestions);

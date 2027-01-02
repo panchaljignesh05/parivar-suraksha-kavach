@@ -631,6 +631,7 @@
       <input id="cVillage" class="field-input" type="text" placeholder="Village" />
       <input id="cDateText" class="field-input" type="text" placeholder="DD-MM-YYYY" />
       <input id="cDate" class="field-input" type="date" />
+      <input id="cTime" class="field-input" type="text" placeholder="અવસાન સમય (દા.ત. સવારે ૮:૩૦ / 08:30 AM)" />
       <div id="besnaSectionBox" class="box-panel">
         <input id="cBesnaDateText" class="field-input" type="text" placeholder="Besna Date (DD-MM-YYYY)" />
         <input id="cBesnaDate" class="field-input" type="date" />
@@ -843,6 +844,13 @@
       return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
     }
 
+    function formatCaseDateTime(c, L) {
+      const d = escapeHtml(formatDateDMY(c.date));
+      const tm = String(c.time || "").trim();
+      if (!tm) return `<b>${escapeHtml(L.date)}:</b> ${d}`;
+      return `<b>${escapeHtml(L.date)}:</b> ${d} <span class="muted">•</span> <b>${escapeHtml(L.time)}:</b> ${escapeHtml(tm)}`;
+    }
+
     function syncSuperAdminMenu() {
       const L = t();
       const badge = $("authBadge");
@@ -993,7 +1001,7 @@
       banner.innerHTML = activeCases.map((c) => `
         <div class="death-main-item" data-single-card="1">
           <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
-          <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+          <div class="clean-line">${formatCaseDateTime(c, L)}</div>
           <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
           ${renderBesnaBox(c, L)}
           ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
@@ -1192,7 +1200,7 @@
         area.innerHTML = pagePhotoBanner(L.cases, L) + (list.map((c, idx) => `
           <div class="card" data-single-card="1">
             <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
-            <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+            <div class="clean-line">${formatCaseDateTime(c, L)}</div>
             <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
             ${renderBesnaBox(c, L) || `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
             ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
@@ -1212,6 +1220,7 @@
           $("besnaSectionBox").style.display = "grid";
           $("cName").value = item.memberName || ""; $("cVillage").value = item.village || "";
           $("cDate").value = item.date || ""; $("cDateText").value = isoToDmy(item.date);
+          $("cTime").value = item.time || "";
           $("cBesnaDate").value = item.besnaDate || ""; $("cBesnaDateText").value = isoToDmy(item.besnaDate);
           $("cBesnaTime").value = item.besnaTime || ""; $("cBesnaAddress").value = item.besnaAddress || "";
           $("cBesnaVillage").value = item.besnaVillage || ""; $("cBesnaCity").value = item.besnaCity || "";
@@ -1367,14 +1376,14 @@
     $("openCaseModalBtn").addEventListener("click", () => {
       if (!hasPermCase()) return showToast("Admin + PIN required", true);
       state.editingCaseId = null; $("besnaSectionBox").style.display = "none";
-      $("cName").value = ""; $("cVillage").value = ""; $("cDate").value = new Date().toISOString().slice(0,10); $("cDateText").value = isoToDmy($("cDate").value); $("cNote").value = "";
+      $("cName").value = ""; $("cVillage").value = ""; $("cDate").value = new Date().toISOString().slice(0,10); $("cDateText").value = isoToDmy($("cDate").value); $("cTime").value = ""; $("cNote").value = "";
       $("caseModal").classList.add("open");
     });
     $("saveCaseBtn").addEventListener("click", async () => {
       const name = $("cName").value.trim();
       const dateIso = dmyToIso($("cDateText").value) || $("cDate").value;
       if (!name || !dateIso) return showToast("Name & Date required", true);
-      const payload = { memberName: name, village: $("cVillage").value.trim(), date: dateIso, note: $("cNote").value.trim() };
+      const payload = { memberName: name, village: $("cVillage").value.trim(), date: dateIso, time: $("cTime")?.value.trim() || "", note: $("cNote").value.trim() };
       if (state.editingCaseId) {
         await updateDoc(doc(db, "cases", state.editingCaseId), {
           ...payload,

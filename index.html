@@ -112,7 +112,7 @@
       position: fixed;
       right: 10px;
       top: 74px;
-      width: min(65vw, 275px);
+      width: min(68vw, 285px);
       max-height: calc(100vh - 92px);
       overflow-y: auto;
       background: linear-gradient(180deg, #182e66, var(--navy-2));
@@ -134,6 +134,7 @@
       cursor: pointer;
     }
     .menu-dropdown button:hover:not(:disabled) { background: var(--gold-soft); }
+    .menu-dropdown button:disabled { opacity: 0.92; cursor: default; }
 
     .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
     #captureArea { border-radius: 18px; padding: 4px; animation: fadePage 0.22s ease; }
@@ -211,6 +212,9 @@
     }
     .toolbar .field-input { flex: 1 1 200px; }
     .toolbar select { flex: 0 1 180px; }
+
+    .date-row { display: flex; gap: 8px; align-items: center; }
+    .date-row .field-input { flex: 1; }
 
     .btn-gold { background: linear-gradient(180deg, #e5c352, var(--gold)); color: #0b1736; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 #7c5f10; }
     .btn-wa { background: linear-gradient(180deg, #22c55e, var(--wa)); color: #fff; border: 0; border-radius: 11px; padding: 9px 13px; font-weight: 700; cursor: pointer; font-size: 0.85rem; box-shadow: 0 3px 0 #14532d; }
@@ -303,7 +307,13 @@
     .modal { width: 100%; max-width: 520px; background: linear-gradient(165deg, #1a316b, var(--navy-2)); border: 1.5px solid rgba(212,175,55,0.5); border-radius: 18px; padding: 18px; display: grid; gap: 10px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { margin: 0 0 4px; color: var(--gold); }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
     .box-panel { background: rgba(7,15,36,0.62); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; display: grid; gap: 8px; }
+    .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); gap: 8px; font-size: 0.86rem; }
+    .perm-row:last-child { border-bottom: 0; }
+    .switch-btn { min-width: 64px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+    .switch-btn.on { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    .switch-btn.off { background: rgba(255,255,255,0.08); color: var(--muted); }
     .toast { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(120px); background: var(--navy); color: var(--text); border: 1.5px solid var(--gold); border-radius: 13px; padding: 10px 16px; font-size: 0.88rem; z-index: 80; transition: transform 0.25s ease; }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.error { border-color: var(--danger); color: #fecaca; }
@@ -334,6 +344,10 @@
           <button id="openRulesBtn" type="button">📌 Scheme & Rules</button>
           <button id="gmailLoginBtn" type="button">Gmail Login</button>
           <button id="openPinBtn" type="button">🔐 Admin PIN Unlock</button>
+          <button id="openChangePinBtn" type="button" style="display:none;">🔑 Change PIN</button>
+          <button id="openSplitModalBtn" type="button" style="display:none;">⚙️ 20/5/75 સેટિંગ</button>
+          <button id="openManageAdminsBtn" type="button" style="display:none;">👥 એડમિન મેનેજ</button>
+          <button id="openAdminListBtn" type="button" style="display:none;">📋 એડમિન લિસ્ટ</button>
           <button id="openCaseModalBtn" type="button">+ Add Death Case</button>
           <button id="annualReportBtn" type="button">📊 Report (WhatsApp)</button>
           <button id="logoutBtn" type="button">Logout</button>
@@ -382,6 +396,7 @@
     <button class="bnav-btn" data-tab="sandesh" type="button"><span class="ico">🕊️</span><span id="bnSandesh">સંદેશ</span></button>
   </nav>
 
+  <!-- Case Modal -->
   <div id="caseModal" class="modal-backdrop">
     <div class="modal">
       <h3 id="caseModalTitle">અવસાન કેસ નોંધો</h3>
@@ -403,6 +418,7 @@
     </div>
   </div>
 
+  <!-- PIN Modal -->
   <div id="pinModal" class="modal-backdrop">
     <div class="modal">
       <h3>Admin PIN</h3>
@@ -414,12 +430,74 @@
     </div>
   </div>
 
+  <!-- Change PIN Modal -->
+  <div id="changePinModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Change Admin PIN</h3>
+      <input id="oldPinInput" class="field-input" type="password" inputmode="numeric" placeholder="Current PIN" />
+      <input id="newPinInput" class="field-input" type="password" inputmode="numeric" placeholder="New PIN (4-8 digits)" />
+      <input id="confirmPinInput" class="field-input" type="password" inputmode="numeric" placeholder="Confirm New PIN" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveNewPinBtn" class="btn-gold" type="button">Save PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Split Modal -->
+  <div id="splitModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>20/5/75 Split Settings</h3>
+      <input id="sReservePct" class="field-input" type="number" min="0" max="100" placeholder="Reserve %" />
+      <input id="sExpensePct" class="field-input" type="number" min="0" max="100" placeholder="Expense %" />
+      <input id="sFamilyPct" class="field-input" type="number" min="0" max="100" placeholder="Family %" />
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
+        <button id="saveSplitBtn" class="btn-gold" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Admins Modal -->
+  <div id="manageAdminsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>👥 એડમિન અને પરમિશન મેનેજ કરો</h3>
+      <div class="muted">Gmail ID નાખીને ગામ એડમિન બનાવો અને 1-click ON/OFF સ્વિચથી પરમિશન સેટ કરો.</div>
+      <input id="admVillage" class="field-input" type="text" list="villageDatalist" placeholder="ગામ (દા.ત. સાપાવાડા અથવા ALL)" />
+      <datalist id="villageDatalist"></datalist>
+      <div class="date-row">
+        <input id="admIdentifier" class="field-input" type="email" list="memberEmailDatalist" placeholder="Gmail ID (દા.ત. abhay@gmail.com)" />
+        <button id="fillFromMemberBtn" class="btn-outline" type="button">સભ્ય લો</button>
+      </div>
+      <datalist id="memberEmailDatalist"></datalist>
+      <input id="admName" class="field-input" type="text" placeholder="પ્રતિનિધિનું નામ" />
+      <select id="admRole" class="field-input">
+        <option value="village_collector">ગામ / Custom એડમિન</option>
+        <option value="superadmin">Super Admin</option>
+      </select>
+      <div class="box-panel">
+        <label class="check-row"><input id="admPerm100" type="checkbox" checked /><span>₹100 અવસાન ફાળો</span></label>
+        <label class="check-row"><input id="admPermMember" type="checkbox" /><span>સભ્ય ઉમેરો / Edit</span></label>
+        <label class="check-row"><input id="admPerm300" type="checkbox" /><span>₹300 ફી જમા</span></label>
+        <label class="check-row"><input id="admPermCase" type="checkbox" /><span>અવસાન કેસ</span></label>
+        <label class="check-row"><input id="admPermDelete" type="checkbox" /><span>Delete હક</span></label>
+        <label class="check-row"><input id="admPermReport" type="checkbox" checked /><span>રિપોર્ટ જુઓ</span></label>
+        <label class="check-row"><input id="admActive" type="checkbox" checked /><span>Active</span></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" type="button" onclick="closeModals()">બંધ કરો</button>
+        <button id="saveAdminPermBtn" class="btn-gold" type="button">એડમિન ઉમેરો / સાચવો</button>
+      </div>
+      <div id="adminsListBox" class="box-panel" style="max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, addDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCCffHZL2uyfRYSkTx-xWo_H8qst1GHViE",
@@ -433,6 +511,43 @@
 
     const DEFAULT_ADMIN_PIN = "1234";
     const APP_URL = "https://panchaljignesh05.github.io/parivar-suraksha-kavach/";
+    const PERM_DEFS = [
+      ["collect100", "₹100 અવસાન ફાળો"],
+      ["addMember", "સભ્ય ઉમેરો / Edit"],
+      ["collect300", "₹300 ફી જમા"],
+      ["addCase", "અવસાન કેસ"],
+      ["deleteRecords", "Delete હક"],
+      ["viewReports", "રિપોર્ટ જુઓ"]
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const state = {
+      lang: localStorage.getItem("psk_lang") || "gu",
+      tab: "scheme",
+      selectedVillage: "",
+      selectedCaseId: "",
+      search: "",
+      members: [], cases: [], payments: [], adminsList: [],
+      user: null, isFirestoreAdmin: false, adminRole: "none", adminPin: DEFAULT_ADMIN_PIN,
+      fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
+      pinUnlocked: false, editingCaseId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const t = () => I18N[state.lang] || I18N.gu;
+    const normEmail = (v) => String(v || "").trim().toLowerCase();
+    const normVillage = (v) => String(v || "").trim().toLowerCase();
+    const cleanRole = (v) => String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
+    const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const stripSw = (name) => String(name || "-").replace(/^સ્વ\.\s*/u, "").trim() || "-";
+    const formatDateDMY = (d) => { if (!d) return "-"; const p = String(d).trim().split("-"); return p.length === 3 && p[0].length === 4 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
+    const isoToDmy = (iso) => { const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
+    const dmyToIso = (dmy) => { const m = String(dmy || "").trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : ""; };
 
     const I18N = {
       gu: {
@@ -455,42 +570,32 @@
       }
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    const state = {
-      lang: localStorage.getItem("psk_lang") || "gu",
-      tab: "scheme",
-      selectedVillage: "",
-      selectedCaseId: "",
-      search: "",
-      members: [], cases: [], payments: [],
-      user: null, isFirestoreAdmin: false, adminRole: "none", adminPin: DEFAULT_ADMIN_PIN,
-      fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
-      pinUnlocked: false, editingCaseId: null
-    };
-
-    const $ = (id) => document.getElementById(id);
-    const t = () => I18N[state.lang] || I18N.gu;
-    const normEmail = (v) => String(v || "").trim().toLowerCase();
-    const cleanRole = (v) => String(v || "").replace(/^["']|["']$/g, "").trim().toLowerCase();
-    const escapeHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const stripSw = (name) => String(name || "-").replace(/^સ્વ\.\s*/u, "").trim() || "-";
-    const formatDateDMY = (d) => { if (!d) return "-"; const p = String(d).trim().split("-"); return p.length === 3 && p[0].length === 4 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
-    const isoToDmy = (iso) => { const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ""; };
-    const dmyToIso = (dmy) => { const m = String(dmy || "").trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : ""; };
-
     function showToast(msg, isError = false) {
       const el = $("toast"); el.textContent = msg; el.className = "toast show" + (isError ? " error" : "");
       clearTimeout(showToast._t); showToast._t = setTimeout(() => { el.className = "toast"; }, 3800);
     }
     window.closeModals = () => document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
 
+    function isSuperAdmin() {
+      return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked && cleanRole(state.adminRole) === "superadmin");
+    }
     function hasPermCase() {
       return Boolean(state.user && state.isFirestoreAdmin && state.pinUnlocked);
+    }
+
+    function syncSuperAdminMenu() {
+      const badge = $("authBadge");
+      if (badge) {
+        if (!state.user) badge.textContent = "View-Only";
+        else if (!state.isFirestoreAdmin) badge.textContent = "Not Admin";
+        else if (!state.pinUnlocked) badge.textContent = "PIN બાકી";
+        else badge.textContent = isSuperAdmin() ? "Super Admin" : "Admin";
+      }
+      const isSuper = isSuperAdmin();
+      ["openChangePinBtn", "openSplitModalBtn", "openManageAdminsBtn", "openAdminListBtn"].forEach((id) => {
+        const el = $(id);
+        if (el) el.style.display = isSuper ? "" : "none";
+      });
     }
 
     function applyLanguage() {
@@ -538,10 +643,68 @@
       banner.querySelectorAll("[data-open-100]").forEach((btn) => btn.addEventListener("click", () => { state.selectedCaseId = btn.dataset.open100; switchTab("death100"); }));
     }
 
+    function syncAdminSuggestions() {
+      const villages = [...new Set(state.members.map((m) => (m.village || "").trim()).filter(Boolean))].sort();
+      $("villageDatalist").innerHTML = `<option value="ALL"></option>` + villages.map((v) => `<option value="${escapeHtml(v)}"></option>`).join("");
+      const selV = normVillage($("admVillage")?.value);
+      const list = state.members.filter((m) => (!selV || selV === "all" || normVillage(m.village) === selV) && normEmail(m.email).includes("@"));
+      $("memberEmailDatalist").innerHTML = list.map((m) => `<option value="${escapeHtml(normEmail(m.email))}">${escapeHtml(m.name || "")}</option>`).join("");
+    }
+
+    function renderAdminsListInModal() {
+      const box = $("adminsListBox");
+      if (!box) return;
+      if (!state.adminsList.length) { box.innerHTML = `<div class="muted">કોઈ એડમિન નથી.</div>`; return; }
+      box.innerHTML = state.adminsList.map((a) => {
+        const isSelf = a.id === normEmail(state.user?.email);
+        const roleClean = cleanRole(a.role);
+        const perms = a.perms || {};
+        const switchesHtml = PERM_DEFS.map(([key, label]) => {
+          const isOn = roleClean === "superadmin" ? true : Boolean(perms[key]);
+          return `<div class="perm-row"><span>${label}</span><button class="switch-btn ${isOn ? "on" : "off"}" type="button" data-qperm="${key}" data-qid="${escapeHtml(a.id)}" ${roleClean === "superadmin" ? "disabled" : ""}>${isOn ? "ON" : "OFF"}</button></div>`;
+        }).join("");
+        return `
+          <div style="border-bottom:1px solid rgba(255,255,255,0.12); padding:8px 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div><strong style="color:var(--gold);">${escapeHtml(a.name || a.id)}</strong> <span class="muted">(${escapeHtml(a.village || "ALL")} • ${escapeHtml(a.id)})</span></div>
+              <button class="switch-btn ${a.active !== false ? "on" : "off"}" type="button" data-qactive="1" data-qid="${escapeHtml(a.id)}" ${isSelf ? "disabled" : ""}>${a.active !== false ? "ACTIVE" : "OFF"}</button>
+            </div>
+            <div style="margin-top:6px;">${switchesHtml}</div>
+            ${!isSelf ? `<div class="row-actions"><button class="btn-outline" type="button" style="color:#ef4444;border-color:#ef4444;" data-del-adm="${escapeHtml(a.id)}">Delete</button></div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-qactive]").forEach((btn) => btn.addEventListener("click", async () => {
+        const cur = state.adminsList.find((x) => x.id === btn.dataset.qid);
+        if (!cur) return;
+        await updateDoc(doc(db, "admins", cur.id), { active: !(cur.active !== false), updatedAt: serverTimestamp() });
+        showToast("Updated");
+      }));
+      box.querySelectorAll("[data-qperm]").forEach((btn) => btn.addEventListener("click", async () => {
+        const cur = state.adminsList.find((x) => x.id === btn.dataset.qid);
+        const key = btn.dataset.qperm;
+        if (!cur) return;
+        await setDoc(doc(db, "admins", cur.id), { perms: { [key]: !Boolean(cur.perms?.[key]) }, updatedAt: serverTimestamp() }, { merge: true });
+        showToast("Permission updated");
+      }));
+      box.querySelectorAll("[data-del-adm]").forEach((btn) => btn.addEventListener("click", async () => {
+        await deleteDoc(doc(db, "admins", btn.dataset.delAdm));
+        showToast("Admin deleted");
+      }));
+    }
+
+    function openManageAdminsModal(scrollToListOnly = false) {
+      $("menuDropdown")?.classList.remove("open");
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      $("admIdentifier").value = ""; $("admName").value = ""; $("admVillage").value = ""; $("admRole").value = "village_collector";
+      syncAdminSuggestions(); renderAdminsListInModal(); $("manageAdminsModal").classList.add("open");
+      if (scrollToListOnly) setTimeout(() => $("adminsListBox")?.scrollIntoView({ behavior: "smooth" }), 80);
+    }
+
     function renderApp() {
-      applyLanguage();
-      const L = t();
-      const isEn = state.lang === "en";
+      applyLanguage(); syncSuperAdminMenu();
+      const L = t(), isEn = state.lang === "en";
       const paid300 = state.members.filter((m) => m.feePaid).length;
       const deathSum = state.payments.filter((p) => p.type === "death").reduce((s, p) => s + (Number(p.amount) || 100), 0);
       $("statMembers").textContent = String(state.members.length);
@@ -591,14 +754,12 @@
               ["50 વર્ષ", "પુત્ર/પુત્રી 10મામાં છે."], ["55 વર્ષ", "તબિયત ઠીક નથી રહેતી."], ["60 વર્ષ", "બાળકોના લગ્ન કરાવવાના છે."],
               ["65–95 વર્ષ", "ઈચ્છા તો ઘણી છે, પણ ઘૂંટણનો દુખાવો વધી ગયો છે."], ["80 વર્ષ", "મૃત્યુ... (15 દિવસની વાત સાથે આ નોંધ મૂળ પોસ્ટરમાં હતી)"]
             ];
-
         const rowsHtml = timeline.map(([age, txt]) => `
           <div style="display:flex; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(212,175,55,0.18); align-items:baseline;">
             <strong style="color:var(--gold); min-width:86px; flex-shrink:0;">${escapeHtml(age)}</strong>
             <span style="font-size:0.92rem;">${escapeHtml(txt)}</span>
           </div>
         `).join("");
-
         area.innerHTML = `
           <div class="scheme-card">
             <div class="scheme-top">
@@ -720,15 +881,62 @@
       renderApp();
     });
     $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menuDropdown").classList.toggle("open"); });
-    document.addEventListener("click", () => $("menuDropdown")?.classList.remove("open"));
+    document.addEventListener("click", (e) => { if (!$("menuDropdown")?.contains(e.target) && !$("menuBtn")?.contains(e.target)) $("menuDropdown")?.classList.remove("open"); });
     $("shareViewPhotoBtn").addEventListener("click", sharePhoto);
     $("openRulesBtn").addEventListener("click", () => switchTab("scheme"));
     $("gmailLoginBtn").addEventListener("click", async () => { await authPersistenceReady; await signInWithPopup(auth, provider); });
     $("logoutBtn").addEventListener("click", async () => { state.pinUnlocked = false; await signOut(auth); });
     $("openPinBtn").addEventListener("click", () => { if (!state.user) return showToast("Gmail Login first", true); $("pinInput").value = ""; $("pinModal").classList.add("open"); });
     $("verifyPinBtn").addEventListener("click", () => {
-      if ($("pinInput").value.trim() === state.adminPin) { state.pinUnlocked = true; window.closeModals(); renderApp(); showToast("PIN Unlocked"); }
+      if ($("pinInput").value.trim() === state.adminPin) { state.pinUnlocked = true; window.closeModals(); syncSuperAdminMenu(); renderApp(); showToast("PIN Unlocked"); }
       else showToast("Wrong PIN", true);
+    });
+    $("openChangePinBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); $("changePinModal").classList.add("open"); });
+    $("saveNewPinBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return;
+      if ($("oldPinInput").value.trim() !== state.adminPin) return showToast("Current PIN wrong", true);
+      const n = $("newPinInput").value.trim();
+      if (!/^\d{4,8}$/.test(n) || n !== $("confirmPinInput").value.trim()) return showToast("PIN 4-8 digits & match", true);
+      await setDoc(doc(db, "config", "adminPin"), { pin: n, updatedAt: serverTimestamp() });
+      state.adminPin = n; window.closeModals(); showToast("PIN changed");
+    });
+    $("openSplitModalBtn").addEventListener("click", () => {
+      $("menuDropdown")?.classList.remove("open");
+      $("sReservePct").value = state.fundSplit.reservePct; $("sExpensePct").value = state.fundSplit.expensePct; $("sFamilyPct").value = state.fundSplit.familyPct;
+      $("splitModal").classList.add("open");
+    });
+    $("saveSplitBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return;
+      const r = +$("sReservePct").value, e = +$("sExpensePct").value, f = +$("sFamilyPct").value;
+      if (r + e + f !== 100) return showToast("Total must be 100%", true);
+      await setDoc(doc(db, "config", "fundSplit"), { reservePct: r, expensePct: e, familyPct: f, updatedAt: serverTimestamp() });
+      state.fundSplit = { reservePct: r, expensePct: e, familyPct: f }; window.closeModals(); renderApp(); showToast("Split saved");
+    });
+    $("openManageAdminsBtn").addEventListener("click", () => openManageAdminsModal(false));
+    $("openAdminListBtn").addEventListener("click", () => openManageAdminsModal(true));
+    $("admVillage").addEventListener("input", syncAdminSuggestions);
+    $("fillFromMemberBtn").addEventListener("click", () => {
+      const email = normEmail($("admIdentifier").value);
+      const m = state.members.find((x) => normEmail(x.email) === email);
+      if (!m) return showToast("Member Gmail not found", true);
+      $("admName").value = m.name || ""; $("admVillage").value = m.village || $("admVillage").value;
+    });
+    $("saveAdminPermBtn").addEventListener("click", async () => {
+      if (!isSuperAdmin()) return showToast("Super Admin only", true);
+      const email = normEmail($("admIdentifier").value);
+      if (!email || !email.includes("@")) return showToast("Valid Gmail required", true);
+      const role = cleanRole($("admRole").value);
+      const village = role === "superadmin" ? "ALL" : (($("admVillage").value || "").trim() || "ALL");
+      const perms = role === "superadmin"
+        ? { collect100: true, addMember: true, collect300: true, addCase: true, deleteRecords: true, viewReports: true }
+        : {
+            collect100: $("admPerm100").checked, addMember: $("admPermMember").checked,
+            collect300: $("admPerm300").checked, addCase: $("admPermCase").checked,
+            deleteRecords: $("admPermDelete").checked, viewReports: $("admPermReport").checked
+          };
+      await setDoc(doc(db, "admins", email), { email, name: $("admName").value.trim(), village, role, active: $("admActive").checked, perms, updatedAt: serverTimestamp() }, { merge: true });
+      showToast(`✅ ${email} saved`);
+      renderAdminsListInModal();
     });
     $("openCaseModalBtn").addEventListener("click", () => {
       if (!hasPermCase()) return showToast("Admin + PIN required", true);
@@ -752,7 +960,7 @@
     document.querySelectorAll(".tab-btn, .bnav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
     onAuthStateChanged(auth, async (user) => {
-      state.user = user || null; state.isFirestoreAdmin = false;
+      state.user = user || null; state.isFirestoreAdmin = false; state.adminRole = "none";
       if (user?.email) {
         const pinSnap = await getDoc(doc(db, "config", "adminPin"));
         if (pinSnap.exists() && pinSnap.data()?.pin) state.adminPin = String(pinSnap.data().pin).trim();
@@ -761,15 +969,16 @@
         const admSnap = await getDoc(doc(db, "admins", normEmail(user.email)));
         if (admSnap.exists() && admSnap.data()?.active !== false) { state.isFirestoreAdmin = true; state.adminRole = cleanRole(admSnap.data()?.role); }
       }
-      renderApp();
+      syncSuperAdminMenu(); renderApp();
     });
 
-    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) syncAdminSuggestions(); renderApp(); });
     onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(query(collection(db, "payments"), orderBy("createdAt", "desc")), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
 
     setTimeout(() => { $("splashScreen")?.classList.add("hide"); setTimeout(() => $("splashScreen")?.remove(), 350); }, 900);
-    renderApp();
+    syncSuperAdminMenu(); renderApp();
   </script>
 </body>
 </html>

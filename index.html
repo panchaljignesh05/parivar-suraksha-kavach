@@ -374,7 +374,7 @@
     </div>
   </div>
 
-  <!-- Member Edit Modal (₹300 + Case-wise ₹100) -->
+  <!-- Member Edit Modal -->
   <div id="memberModal" class="modal-backdrop">
     <div class="modal">
       <h3>✏️ સભ્યની વિગત સુધારો (₹300 / ₹100)</h3>
@@ -537,7 +537,7 @@
       selectedVillage: "",
       selectedCaseId: "ALL",
       search: "",
-      villages: [], members: [], cases: [], payments: [], adminsList: [],
+      villages: [], members: [], cases: [], payments: [], caseLedgers: [], adminsList: [],
       user: null, isFirestoreAdmin: false, adminRole: "none", adminPerms: {}, adminPin: DEFAULT_ADMIN_PIN,
       fundSplit: { reservePct: 20, expensePct: 5, familyPct: 75 },
       pinUnlocked: false, editingCaseId: null, editingMemberId: null, editingVillageId: null
@@ -832,6 +832,31 @@
       }
     }
 
+    async function saveCaseLedgerRecord(c, deathPayments) {
+      if (!isSuperAdmin() && !hasPerm("addCase")) return showToast("Admin + PIN required", true);
+      const paidCnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
+      const total100 = paidCnt * 100;
+      const s = state.fundSplit;
+      const split = calcSplit100(total100, s);
+      await setDoc(doc(db, "case_ledgers", c.id), {
+        caseId: c.id,
+        memberName: stripSw(c.memberName),
+        village: c.village || "",
+        caseDate: c.date || "",
+        paidCount: paidCnt,
+        total100,
+        reservePct: s.reservePct,
+        expensePct: s.expensePct,
+        familyPct: s.familyPct,
+        reserveAmt: split.reserve,
+        expenseAmt: split.expense,
+        familyAmt: split.family,
+        savedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast(`✅ સ્વ. ${stripSw(c.memberName)} નો રેકોર્ડ Save થયો`);
+    }
+
     function renderApp() {
       applyLanguage(); syncSuperAdminMenu(); syncToolbar();
       const L = t(), isEn = state.lang === "en", q = state.search.trim().toLowerCase();
@@ -1021,30 +1046,65 @@
       if (state.tab === "report") {
         const s = state.fundSplit;
         const grandTotal = fee300Total + deathSum;
-        const split100 = calcSplit100(deathSum, s);
-        const caseRows = state.cases.map((c, i) => {
+        const canSaveLedger = isSuperAdmin() || hasPerm("addCase");
+
+        const caseLedgerCards = state.cases.map((c, i) => {
           const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
-          return `<div class="calc-item"><div class="k">#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</div><div class="v">${cnt} × ₹100 = ₹${(cnt * 100).toLocaleString("en-IN")}</div></div>`;
+          const total100 = cnt * 100;
+          const sp = calcSplit100(total100, s);
+          const saved = state.caseLedgers.find((r) => r.id === c.id || r.caseId === c.id);
+          const inSync = saved && Number(saved.total100) === total100 && Number(saved.reserveAmt) === sp.reserve && Number(saved.expenseAmt) === sp.expense && Number(saved.familyAmt) === sp.family;
+
+          return `
+            <div class="card" data-single-card="1">
+              <h3>#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
+              <div class="clean-line"><b>${L.date}:</b> ${escapeHtml(formatDateDMY(c.date))} • <b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
+              <div class="clean-line"><b>₹100 જમા:</b> ${cnt} × ₹100 = <b>₹${total100.toLocaleString("en-IN")}</b></div>
+              <div class="calc-grid">
+                <div class="calc-item"><div class="k">Reserve (${s.reservePct}%)</div><div class="v">₹${sp.reserve.toLocaleString("en-IN")}</div></div>
+                <div class="calc-item"><div class="k">Expense (${s.expensePct}%)</div><div class="v">₹${sp.expense.toLocaleString("en-IN")}</div></div>
+                <div class="calc-item"><div class="k">Family (${s.familyPct}%)</div><div class="v">₹${sp.family.toLocaleString("en-IN")}</div></div>
+              </div>
+              <div class="muted">Record Status: <span class="${inSync ? "pill-ok" : "pill-pend"}">${inSync ? "Saved ✓" : saved ? "Updated (Save Pending)" : "Not Saved"}</span></div>
+              <div class="row-actions" data-html2canvas-ignore="true">
+                <button class="btn-photo" type="button" data-share-card="1">📷</button>
+                <button class="btn-wa" type="button" data-wa-case="${c.id}">📲</button>
+                ${canSaveLedger ? `<button class="btn-gold" type="button" data-save-ledger="${c.id}">${inSync ? "Saved ✓" : "💾 રેકોર્ડ Save"}</button>` : ""}
+              </div>
+            </div>`;
         }).join("");
+
+        const savedArchiveRows = state.caseLedgers.map((r) => `
+          <div class="tl-row">
+            <div>
+              <strong>સ્વ. ${escapeHtml(r.memberName || "-")}</strong>
+              <div class="muted">${escapeHtml(formatDateDMY(r.caseDate))} • ${escapeHtml(r.village || "-")} • Paid: ${r.paidCount || 0}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:var(--gold);">₹${(Number(r.total100) || 0).toLocaleString("en-IN")}</strong>
+              <div class="muted">R: ₹${r.reserveAmt || 0} | E: ₹${r.expenseAmt || 0} | F: ₹${r.familyAmt || 0}</div>
+            </div>
+          </div>`).join("");
+
         area.innerHTML = `
           <div class="scheme-card">
             <div class="scheme-top"><div class="muted">${L.sub}</div><h2>📊 ${L.report}</h2></div>
             <div class="calc-grid">
-              <div class="calc-item"><div class="k">₹300 One-time ફી (${paid300} સભ્યો)</div><div class="v">₹${fee300Total.toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">₹300 One-time ફી (${paid300} સભ્યો — Split માં નહીં)</div><div class="v">₹${fee300Total.toLocaleString("en-IN")}</div></div>
               <div class="calc-item"><div class="k">₹100 અવસાન ફાળો (${deathPayments.length} એન્ટ્રી)</div><div class="v">₹${deathSum.toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Grand Total (300+100)</div><div class="v">₹${grandTotal.toLocaleString("en-IN")}</div></div>
-            </div>
-            ${caseRows ? `<div class="calc-grid">${caseRows}</div>` : ""}
-            <div class="calc-grid">
-              <div class="calc-item"><div class="k">Reserve (${s.reservePct}% of ₹100)</div><div class="v">₹${split100.reserve.toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Expense (${s.expensePct}% of ₹100)</div><div class="v">₹${split100.expense.toLocaleString("en-IN")}</div></div>
-              <div class="calc-item"><div class="k">Family (${s.familyPct}% of ₹100)</div><div class="v">₹${split100.family.toLocaleString("en-IN")}</div></div>
+              <div class="calc-item"><div class="k">કુલ કલેક્શન (300+100)</div><div class="v">₹${grandTotal.toLocaleString("en-IN")}</div></div>
             </div>
             <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;">
               <button class="btn-photo" type="button" id="repPhotoBtn">${L.sharePhoto}</button>
               <button class="btn-wa" type="button" id="repWaBtn">${L.waShare}</button>
             </div>
+          </div>
+          ${caseLedgerCards || `<div class="card"><div class="muted">કોઈ અવસાન કેસ નથી.</div></div>`}
+          <div class="scheme-card" style="padding:14px;">
+            <strong style="color:var(--gold);">📁 સાચવેલા અવસાન રેકોર્ડ્સ (Permanent Ledger)</strong>
+            <div class="tl-list">${savedArchiveRows || `<div class="muted">હજુ કોઈ રેકોર્ડ Save થયો નથી.</div>`}</div>
           </div>`;
+
         $("repPhotoBtn")?.addEventListener("click", sharePhoto);
         $("repWaBtn")?.addEventListener("click", () => {
           const lines = [
@@ -1053,14 +1113,28 @@
             `• ₹100 અવસાન ફાળો (${deathPayments.length} એન્ટ્રી): ₹${deathSum.toLocaleString("en-IN")}`,
             ...state.cases.map((c, i) => {
               const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
-              return `  - #${i + 1} સ્વ. ${stripSw(c.memberName)}: ${cnt} Paid (₹${(cnt * 100).toLocaleString("en-IN")})`;
+              const tot = cnt * 100;
+              const sp = calcSplit100(tot, s);
+              return `  - #${i + 1} સ્વ. ${stripSw(c.memberName)}: ₹${tot.toLocaleString("en-IN")} (R ₹${sp.reserve} / E ₹${sp.expense} / F ₹${sp.family})`;
             }),
-            `• ₹100 ફાળા પર (${s.reservePct}/${s.expensePct}/${s.familyPct}%): Reserve ₹${split100.reserve.toLocaleString("en-IN")} | Expense ₹${split100.expense.toLocaleString("en-IN")} | Family ₹${split100.family.toLocaleString("en-IN")}`,
             `*કુલ (300+100): ₹${grandTotal.toLocaleString("en-IN")}*`,
             APP_URL
           ];
           window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
         });
+        area.querySelectorAll("[data-share-card]").forEach((btn) => btn.addEventListener("click", () => shareElement(btn.closest("[data-single-card]"), "case-ledger-hd.png")));
+        area.querySelectorAll("[data-wa-case]").forEach((btn) => btn.addEventListener("click", () => {
+          const c = state.cases.find((x) => x.id === btn.dataset.waCase); if (!c) return;
+          const cnt = deathPayments.filter((p) => String(p.caseId || "").trim() === String(c.id || "").trim()).length;
+          const tot = cnt * 100;
+          const sp = calcSplit100(tot, s);
+          const msg = `*સ્વ. ${stripSw(c.memberName)} — ₹100 હિસાબ*\n• જમા: ${cnt} × ₹100 = ₹${tot.toLocaleString("en-IN")}\n• Reserve (${s.reservePct}%): ₹${sp.reserve}\n• Expense (${s.expensePct}%): ₹${sp.expense}\n• Family (${s.familyPct}%): ₹${sp.family}\n${APP_URL}`;
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        }));
+        area.querySelectorAll("[data-save-ledger]").forEach((btn) => btn.addEventListener("click", async () => {
+          const c = state.cases.find((x) => x.id === btn.dataset.saveLedger); if (!c) return;
+          await saveCaseLedgerRecord(c, deathPayments);
+        }));
         return;
       }
 
@@ -1131,7 +1205,7 @@
     $("backupJsonBtn").addEventListener("click", () => {
       $("menuDropdown")?.classList.remove("open");
       if (!isSuperAdmin()) return showToast("Super Admin only", true);
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), villages: state.villages, members: state.members, cases: state.cases, payments: state.payments, admins: state.adminsList, fundSplit: state.fundSplit }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), villages: state.villages, members: state.members, cases: state.cases, payments: state.payments, caseLedgers: state.caseLedgers, admins: state.adminsList, fundSplit: state.fundSplit }, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `psk-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); showToast("Backup downloaded");
     });
     $("restoreJsonBtn").addEventListener("click", () => { $("menuDropdown")?.classList.remove("open"); if (!isSuperAdmin()) return showToast("Super Admin only", true); $("restoreFileInput").value = ""; $("restoreFileInput").click(); });
@@ -1143,6 +1217,7 @@
       for (const m of (raw.members || [])) if (m.id) await setDoc(doc(db, "members", m.id), { ...strip(m), restoredAt: serverTimestamp() }, { merge: true });
       for (const c of (raw.cases || [])) if (c.id) await setDoc(doc(db, "cases", c.id), { ...strip(c), restoredAt: serverTimestamp() }, { merge: true });
       for (const p of (raw.payments || [])) if (p.id) await setDoc(doc(db, "payments", p.id), { ...strip(p), restoredAt: serverTimestamp() }, { merge: true });
+      for (const l of (raw.caseLedgers || [])) if (l.id) await setDoc(doc(db, "case_ledgers", l.id), { ...strip(l), restoredAt: serverTimestamp() }, { merge: true });
       if (raw.fundSplit) await setDoc(doc(db, "config", "fundSplit"), { ...raw.fundSplit, updatedAt: serverTimestamp() }, { merge: true });
       showToast("Restore complete");
     });
@@ -1300,6 +1375,7 @@
     onSnapshot(query(collection(db, "members"), orderBy("createdAt", "desc")), (s) => { state.members = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) syncAdminSuggestions(); renderApp(); });
     onSnapshot(query(collection(db, "cases"), orderBy("createdAt", "desc")), (s) => { state.cases = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(collection(db, "payments"), (s) => { state.payments = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
+    onSnapshot(collection(db, "case_ledgers"), (s) => { state.caseLedgers = s.docs.map((d) => ({ id: d.id, ...d.data() })); renderApp(); });
     onSnapshot(collection(db, "admins"), (s) => { state.adminsList = s.docs.map((d) => ({ id: d.id, ...d.data() })); if ($("manageAdminsModal").classList.contains("open")) renderAdminsListInModal(); });
 
     setTimeout(() => { $("splashScreen")?.classList.add("hide"); setTimeout(() => $("splashScreen")?.remove(), 350); }, 900);

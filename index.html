@@ -374,15 +374,19 @@
     </div>
   </div>
 
-  <!-- Member Edit Modal -->
+  <!-- Member Edit Modal (₹300 + Case-wise ₹100) -->
   <div id="memberModal" class="modal-backdrop">
     <div class="modal">
-      <h3>✏️ સભ્યની વિગત સુધારો</h3>
+      <h3>✏️ સભ્યની વિગત સુધારો (₹300 / ₹100)</h3>
       <input id="mName" class="field-input" type="text" placeholder="સભ્યનું પૂરું નામ" />
       <input id="mVillage" class="field-input" type="text" list="villageDatalist" placeholder="મૂળ ગામ" />
       <input id="mPhone" class="field-input" type="tel" placeholder="મોબાઈલ નંબર" />
       <input id="mAddress" class="field-input" type="text" placeholder="હાલનું શહેર / સરનામું" />
       <label class="check-row"><input id="mFeePaid" type="checkbox" /><span>₹300 સભ્ય ફી ભરેલી છે (One-time)</span></label>
+      <div class="box-panel">
+        <strong style="color:var(--gold); font-size:0.9rem;">🕯️ ₹100 અવસાન ફાળો (કેસ મુજબ — Uncheck = Cancel/Undo)</strong>
+        <div id="mDeathCasesBox" style="display:grid; gap:6px;"></div>
+      </div>
       <div class="modal-footer">
         <button class="btn-outline" type="button" onclick="closeModals()">Cancel</button>
         <button id="saveMemberEditBtn" class="btn-gold" type="button">Save</button>
@@ -763,12 +767,34 @@
     }
 
     function openMemberEditModal(memberId) {
-      if (!hasPerm("addMember")) return showToast("Permission denied", true);
+      if (!hasPerm("addMember") && !hasPerm("collect100") && !hasPerm("collect300")) {
+        return showToast("Permission denied", true);
+      }
       const m = state.members.find((x) => x.id === memberId); if (!m) return;
       state.editingMemberId = m.id;
       syncAdminSuggestions();
-      $("mName").value = m.name || ""; $("mVillage").value = m.village || ""; $("mPhone").value = m.phone || ""; $("mAddress").value = m.address || "";
+
+      const canEditProfile = hasPerm("addMember");
+      $("mName").value = m.name || ""; $("mVillage").value = m.village || "";
+      $("mPhone").value = m.phone || ""; $("mAddress").value = m.address || "";
+      $("mName").disabled = !canEditProfile; $("mVillage").disabled = !canEditProfile;
+      $("mPhone").disabled = !canEditProfile; $("mAddress").disabled = !canEditProfile;
+
       $("mFeePaid").checked = isMemberPaid300(m);
+      $("mFeePaid").disabled = !hasPerm("collect300");
+
+      const box = $("mDeathCasesBox");
+      if (!state.cases.length) {
+        box.innerHTML = `<div class="muted">કોઈ અવસાન કેસ નથી.</div>`;
+      } else {
+        box.innerHTML = state.cases.map((c, i) => {
+          const checked = hasPaidDeath100(c.id, m.id);
+          return `<label class="check-row">
+            <input type="checkbox" data-mcase="${c.id}" ${checked ? "checked" : ""} ${hasPerm("collect100") ? "" : "disabled"} />
+            <span>#${i + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))} (₹100)</span>
+          </label>`;
+        }).join("");
+      }
       $("memberModal").classList.add("open");
     }
 
@@ -905,7 +931,7 @@
             ${m.address ? `<div class="clean-line"><b>${L.address}:</b> ${escapeHtml(m.address)}</div>` : ""}
             <div class="clean-line"><b>₹300 Fee:</b> <span class="${paid ? "pill-ok" : "pill-pend"}">${paid ? "Paid ✓" : "Pending"}</span> • <b>₹100 Cases:</b> ${m100Count}/${state.cases.length}</div>
             <div class="row-actions" data-html2canvas-ignore="true">
-              ${hasPerm("addMember") ? `<button class="btn-outline" type="button" data-edit-m="${m.id}">✏️ Edit</button>` : ""}
+              ${(hasPerm("addMember") || hasPerm("collect100") || hasPerm("collect300")) ? `<button class="btn-outline" type="button" data-edit-m="${m.id}">✏️ Edit</button>` : ""}
               ${hasPerm("collect300") ? `<button class="${paid ? "btn-outline" : "btn-wa"}" type="button" data-toggle-300="${m.id}" data-next-paid="${!paid}">${paid ? "Pending કરો" : "₹300 Paid"}</button>` : ""}
             </div>
           </div>`;
@@ -958,12 +984,16 @@
             <h3>${escapeHtml(m.name || "-")}</h3>
             <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(m.village || "-")} • <b>₹100 જમા:</b> ₹${memberTotal100.toLocaleString("en-IN")}</div>
             <div class="case-pills">${pillsHtml || `<span class="muted">No active cases</span>`}</div>
-            ${btnsHtml ? `<div class="row-actions" data-html2canvas-ignore="true">${btnsHtml}</div>` : ""}
+            <div class="row-actions" data-html2canvas-ignore="true">
+              ${(hasPerm("addMember") || hasPerm("collect100") || hasPerm("collect300")) ? `<button class="btn-outline" type="button" data-edit-m="${m.id}">✏️ Edit</button>` : ""}
+              ${btnsHtml}
+            </div>
           </div>`;
         }).join("") || `<div class="card"><div class="muted">No members.</div></div>`;
 
         area.innerHTML = summaryBanner + memberCards;
         area.querySelectorAll("[data-page-photo]").forEach((b) => b.addEventListener("click", sharePhoto));
+        area.querySelectorAll("[data-edit-m]").forEach((btn) => btn.addEventListener("click", () => openMemberEditModal(btn.dataset.editM)));
         area.querySelectorAll("[data-toggle-100]").forEach((btn) => btn.addEventListener("click", async () => {
           const m = state.members.find((x) => x.id === btn.dataset.mid);
           if (!m) return;
@@ -1125,15 +1155,47 @@
     });
 
     $("saveMemberEditBtn").addEventListener("click", async () => {
-      if (!hasPerm("addMember") || !state.editingMemberId) return;
-      const name = $("mName").value.trim(), village = $("mVillage").value.trim();
-      if (!name || !village) return showToast("નામ અને ગામ જરૂરી છે", true);
-      const paid = $("mFeePaid").checked;
-      await updateDoc(doc(db, "members", state.editingMemberId), {
-        name, village, phone: $("mPhone").value.trim(), address: $("mAddress").value.trim(),
-        feePaid: paid, fee: paid ? "paid" : "pending", updatedAt: serverTimestamp()
-      });
-      window.closeModals(); showToast("વિગત અપડેટ થઈ");
+      if (!state.editingMemberId) return;
+      const m = state.members.find((x) => x.id === state.editingMemberId); if (!m) return;
+
+      const memberPatch = { updatedAt: serverTimestamp() };
+      if (hasPerm("addMember")) {
+        const name = $("mName").value.trim(), village = $("mVillage").value.trim();
+        if (!name || !village) return showToast("નામ અને ગામ જરૂરી છે", true);
+        memberPatch.name = name; memberPatch.village = village;
+        memberPatch.phone = $("mPhone").value.trim(); memberPatch.address = $("mAddress").value.trim();
+      }
+      if (hasPerm("collect300")) {
+        const paid = $("mFeePaid").checked;
+        memberPatch.feePaid = paid; memberPatch.fee = paid ? "paid" : "pending";
+      }
+      if (Object.keys(memberPatch).length > 1) {
+        await updateDoc(doc(db, "members", m.id), memberPatch);
+      }
+
+      if (hasPerm("collect100")) {
+        const checks = [...document.querySelectorAll("#mDeathCasesBox [data-mcase]")];
+        for (const cb of checks) {
+          const caseId = cb.dataset.mcase;
+          const nextPaid = cb.checked;
+          const prevPaid = hasPaidDeath100(caseId, m.id);
+          if (nextPaid === prevPaid) continue;
+          const pid = deathPaymentId(caseId, m.id);
+          if (nextPaid) {
+            await setDoc(doc(db, "payments", pid), {
+              type: "death", caseId, memberId: m.id,
+              memberName: $("mName").value.trim() || m.name || "",
+              village: $("mVillage").value.trim() || m.village || "",
+              amount: 100, updatedAt: serverTimestamp()
+            }, { merge: true });
+          } else {
+            await deleteDoc(doc(db, "payments", pid));
+          }
+        }
+      }
+
+      window.closeModals();
+      showToast("₹300 / ₹100 વિગત અપડેટ થઈ");
     });
 
     $("admVillage").addEventListener("input", syncAdminSuggestions);

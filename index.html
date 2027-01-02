@@ -89,6 +89,31 @@
       text-rendering: geometricPrecision;
     }
 
+    /* Clean Single-Card Export Stage (No grey overlay / No corner blocks) */
+    .card-export-stage {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 560px;
+      padding: 18px;
+      background: #070f24;
+      z-index: -1;
+    }
+    .card-export-stage .card,
+    .card-export-stage .death-main-item {
+      transform: none !important;
+      transition: none !important;
+      background: #0d1d45 !important;
+      border: 2px solid #d4af37 !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55) !important;
+      border-radius: 18px !important;
+    }
+    .card-export-stage .besna-box {
+      background: #0b2626 !important;
+      border: 1.5px solid #22c55e !important;
+      box-shadow: none !important;
+    }
+
     header {
       position: sticky;
       top: 0;
@@ -1255,16 +1280,36 @@
 
     async function shareElement(targetEl, filename = "parivar-suraksha-kavach-hd.png") {
       if (typeof html2canvas !== "function" || !targetEl) return;
-      const wm = $("photoWatermark");
-      const root = $("fullCaptureBox");
-      if (wm) {
+
+      const isSingleCard = targetEl.matches("[data-single-card]");
+      let captureTarget = targetEl;
+      let stage = null;
+
+      if (isSingleCard) {
+        stage = document.createElement("div");
+        stage.className = "card-export-stage";
+        const clone = targetEl.cloneNode(true);
+        clone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+        const wm = document.createElement("div");
+        wm.style.cssText = "margin-top:10px;text-align:center;font-size:12px;color:#cbd5e1;";
         wm.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
-        wm.style.display = "block";
+        stage.appendChild(clone);
+        stage.appendChild(wm);
+        document.body.appendChild(stage);
+        captureTarget = stage;
       }
+
+      const wmMain = $("photoWatermark");
+      const root = $("fullCaptureBox");
+      if (!isSingleCard && wmMain) {
+        wmMain.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
+        wmMain.style.display = "block";
+      }
+
       root.classList.add("capturing-hd");
       try {
-        const hdScale = Math.min(3, Math.max(2.2, (window.devicePixelRatio || 2) * 1.25));
-        const canvas = await html2canvas(targetEl, {
+        const hdScale = Math.min(2.5, Math.max(2, window.devicePixelRatio || 2));
+        const canvas = await html2canvas(captureTarget, {
           backgroundColor: "#070f24",
           scale: hdScale,
           useCORS: true,
@@ -1277,7 +1322,8 @@
         else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
       } finally {
         root.classList.remove("capturing-hd");
-        if (wm) wm.style.display = "none";
+        if (wmMain) wmMain.style.display = "none";
+        if (stage) stage.remove();
       }
     }
 

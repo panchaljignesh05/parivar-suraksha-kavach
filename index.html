@@ -89,29 +89,56 @@
       text-rendering: geometricPrecision;
     }
 
-    /* Clean Single-Card Export Stage (No grey overlay / No corner blocks) */
-    .card-export-stage {
+    /* Clean Export Stage for both Single Card & Full Page (No grey overlay / No corner blocks) */
+    .export-stage {
       position: fixed;
       left: -9999px;
       top: 0;
-      width: 560px;
+      width: 600px;
       padding: 18px;
       background: #070f24;
       z-index: -1;
     }
-    .card-export-stage .card,
-    .card-export-stage .death-main-item {
+    .export-stage header {
+      position: static !important;
+      backdrop-filter: none !important;
+      background: #0b1736 !important;
+      box-shadow: none !important;
+      border-bottom: 2px solid #d4af37 !important;
+      border-radius: 16px !important;
+      margin-bottom: 12px !important;
+    }
+    .export-stage .stat-card,
+    .export-stage .card,
+    .export-stage .death-main-item,
+    .export-stage .scheme-card,
+    .export-stage .calc-item,
+    .export-stage .tl-row,
+    .export-stage .rules-box,
+    .export-stage .rules-list li,
+    .export-stage .scheme-top,
+    .export-stage .scheme-footer-banner {
       transform: none !important;
       transition: none !important;
+      box-shadow: none !important;
       background: #0d1d45 !important;
-      border: 2px solid #d4af37 !important;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55) !important;
-      border-radius: 18px !important;
+      border: 1.5px solid #d4af37 !important;
+      border-radius: 16px !important;
     }
-    .card-export-stage .besna-box {
+    .export-stage .scheme-highlight {
+      transform: none !important;
+      transition: none !important;
+      box-shadow: none !important;
+      background: #d4af37 !important;
+      color: #0b1736 !important;
+    }
+    .export-stage .besna-box {
+      transform: none !important;
+      transition: none !important;
+      box-shadow: none !important;
       background: #0b2626 !important;
       border: 1.5px solid #22c55e !important;
-      box-shadow: none !important;
+      border-left: 4px solid #22c55e !important;
     }
 
     header {
@@ -568,7 +595,7 @@
 </head>
 <body>
   <div id="splashScreen">
-    <img src="./icon-512.png" alt="Logo" />
+    <img src="./icon-512.png" crossorigin="anonymous" alt="Logo" />
     <div style="color:var(--gold); font-weight:800; font-size:1.15rem;">પરિવાર સુરક્ષા કવચ</div>
     <div class="muted">Parivar Suraksha Kavach</div>
   </div>
@@ -576,7 +603,7 @@
   <div id="fullCaptureBox">
     <header id="mainHeader">
       <div class="brand-wrap">
-        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" alt="Logo" />
+        <img id="headerBrandLogo" class="brand-logo" src="./icon-512.png" crossorigin="anonymous" alt="Logo" />
         <div class="brand">
           <h1 id="appTitleText">પરિવાર સુરક્ષા કવચ</h1>
           <p id="appSubText">શ્રી બેતાલીસ પંચાલ સેવા સમિતિ - પરદેશી ગ્રુપ • એક માટે સૌ, સૌ માટે એક</p>
@@ -1227,7 +1254,7 @@
             <h3>#${idx + 1} સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
             <div class="clean-line">${formatCaseDateTime(c, L)}</div>
             <div class="clean-line"><b>${L.village}:</b> ${escapeHtml(c.village || "-")}</div>
-            ${renderBesnaBox(c, L) || `<div class="clean-line note"><b>${L.besna}:</b> -</div>`}
+            ${renderBesnaBox(c, L)}
             ${c.note ? `<div class="clean-line note"><b>${L.note}:</b> ${escapeHtml(c.note)}</div>` : ""}
             <div class="row-actions" data-html2canvas-ignore="true">
               <button class="btn-photo" type="button" data-share-card="1">📷</button>
@@ -1282,34 +1309,29 @@
       if (typeof html2canvas !== "function" || !targetEl) return;
 
       const isSingleCard = targetEl.matches("[data-single-card]");
-      let captureTarget = targetEl;
-      let stage = null;
+      const stage = document.createElement("div");
+      stage.className = "export-stage";
+      if (isSingleCard) stage.style.width = "560px";
 
-      if (isSingleCard) {
-        stage = document.createElement("div");
-        stage.className = "card-export-stage";
-        const clone = targetEl.cloneNode(true);
-        clone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
-        const wm = document.createElement("div");
-        wm.style.cssText = "margin-top:10px;text-align:center;font-size:12px;color:#cbd5e1;";
-        wm.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
-        stage.appendChild(clone);
-        stage.appendChild(wm);
-        document.body.appendChild(stage);
-        captureTarget = stage;
+      const clone = targetEl.cloneNode(true);
+      clone.querySelectorAll("[data-html2canvas-ignore]").forEach((el) => el.remove());
+      if (!isSingleCard && state.tab === "cases") {
+        clone.querySelector("#activeDeathBanner")?.remove();
       }
 
-      const wmMain = $("photoWatermark");
+      const wm = document.createElement("div");
+      wm.style.cssText = "margin-top:12px;text-align:center;font-size:12px;color:#cbd5e1;";
+      wm.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
+
+      stage.appendChild(clone);
+      stage.appendChild(wm);
+      document.body.appendChild(stage);
+
       const root = $("fullCaptureBox");
-      if (!isSingleCard && wmMain) {
-        wmMain.textContent = `પરિવાર સુરક્ષા કવચ • ${new Date().toLocaleDateString("en-GB")}`;
-        wmMain.style.display = "block";
-      }
-
       root.classList.add("capturing-hd");
       try {
         const hdScale = Math.min(2.5, Math.max(2, window.devicePixelRatio || 2));
-        const canvas = await html2canvas(captureTarget, {
+        const canvas = await html2canvas(stage, {
           backgroundColor: "#070f24",
           scale: hdScale,
           useCORS: true,
@@ -1322,8 +1344,7 @@
         else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); }
       } finally {
         root.classList.remove("capturing-hd");
-        if (wmMain) wmMain.style.display = "none";
-        if (stage) stage.remove();
+        stage.remove();
       }
     }
 

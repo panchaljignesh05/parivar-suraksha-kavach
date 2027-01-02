@@ -271,7 +271,7 @@
     .switch-btn { min-width: 66px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-weight: 700; font-size: 0.76rem; cursor: pointer; box-shadow: var(--box-3d-sm); }
     .switch-btn.on { background: linear-gradient(180deg, #2ad467, #15803d); color: #fff; border-color: #86efac; }
     .switch-btn.off { background: linear-gradient(180deg, #1c2c52, #0b142b); color: var(--muted); }
-    .toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(120px); background: linear-gradient(180deg, #1b3473, #091432); color: var(--text); border: 1.5px solid var(--gold); border-radius: 14px; padding: 10px 16px; font-size: 0.88rem; z-index: 80; transition: transform 0.25s ease; box-shadow: var(--box-3d); }
+    .toast { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%) translateY(120px); background: linear-gradient(180deg, #1b3473, #091432); color: var(--text); border: 1.5px solid var(--gold); border-radius: 14px; padding: 10px 16px; font-size: 0.88rem; z-index: 120; transition: transform 0.25s ease; box-shadow: var(--box-3d); }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.error { border-color: var(--danger); color: #fecaca; }
   </style>
@@ -1155,47 +1155,70 @@
     });
 
     $("saveMemberEditBtn").addEventListener("click", async () => {
-      if (!state.editingMemberId) return;
-      const m = state.members.find((x) => x.id === state.editingMemberId); if (!m) return;
-
-      const memberPatch = { updatedAt: serverTimestamp() };
-      if (hasPerm("addMember")) {
-        const name = $("mName").value.trim(), village = $("mVillage").value.trim();
-        if (!name || !village) return showToast("નામ અને ગામ જરૂરી છે", true);
-        memberPatch.name = name; memberPatch.village = village;
-        memberPatch.phone = $("mPhone").value.trim(); memberPatch.address = $("mAddress").value.trim();
-      }
-      if (hasPerm("collect300")) {
-        const paid = $("mFeePaid").checked;
-        memberPatch.feePaid = paid; memberPatch.fee = paid ? "paid" : "pending";
-      }
-      if (Object.keys(memberPatch).length > 1) {
-        await updateDoc(doc(db, "members", m.id), memberPatch);
+      const memberId = state.editingMemberId;
+      if (!memberId) return showToast("સભ્ય ID મળ્યો નથી", true);
+      const m = state.members.find((x) => x.id === memberId);
+      if (!m) return showToast("સભ્ય રેકોર્ડ મળ્યો નથી", true);
+      if (!state.user) return showToast("પહેલા Gmail Login કરો", true);
+      if (!state.isFirestoreAdmin || !state.pinUnlocked) {
+        return showToast("⋮ મેનુમાંથી Admin PIN Unlock કરો", true);
       }
 
-      if (hasPerm("collect100")) {
-        const checks = [...document.querySelectorAll("#mDeathCasesBox [data-mcase]")];
-        for (const cb of checks) {
-          const caseId = cb.dataset.mcase;
-          const nextPaid = cb.checked;
-          const prevPaid = hasPaidDeath100(caseId, m.id);
-          if (nextPaid === prevPaid) continue;
-          const pid = deathPaymentId(caseId, m.id);
-          if (nextPaid) {
-            await setDoc(doc(db, "payments", pid), {
-              type: "death", caseId, memberId: m.id,
-              memberName: $("mName").value.trim() || m.name || "",
-              village: $("mVillage").value.trim() || m.village || "",
-              amount: 100, updatedAt: serverTimestamp()
-            }, { merge: true });
-          } else {
-            await deleteDoc(doc(db, "payments", pid));
+      const btn = $("saveMemberEditBtn");
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const name = $("mName").value.trim();
+        const village = $("mVillage").value.trim();
+        const phone = $("mPhone").value.trim();
+        const address = $("mAddress").value.trim();
+        const feePaid = $("mFeePaid").checked;
+
+        if (hasPerm("addMember")) {
+          if (!name || !village) return showToast("નામ અને ગામ જરૂરી છે", true);
+          await updateDoc(doc(db, "members", m.id), {
+            name, village, phone, address,
+            ...(hasPerm("collect300") ? { feePaid, fee: feePaid ? "paid" : "pending" } : {}),
+            updatedAt: serverTimestamp()
+          });
+        } else if (hasPerm("collect300")) {
+          await updateDoc(doc(db, "members", m.id), {
+            feePaid, fee: feePaid ? "paid" : "pending", updatedAt: serverTimestamp()
+          });
+        }
+
+        if (hasPerm("collect100")) {
+          const checks = [...document.querySelectorAll("#mDeathCasesBox input[type='checkbox'][data-mcase]")];
+          for (const cb of checks) {
+            const caseId = cb.dataset.mcase;
+            const wantPaid = cb.checked;
+            const alreadyPaid = hasPaidDeath100(caseId, m.id);
+            if (wantPaid === alreadyPaid) continue;
+            const pid = deathPaymentId(caseId, m.id);
+            if (wantPaid) {
+              await setDoc(doc(db, "payments", pid), {
+                type: "death", caseId, memberId: m.id,
+                memberName: name || m.name || "",
+                village: village || m.village || "",
+                amount: 100, updatedAt: serverTimestamp()
+              }, { merge: true });
+            } else {
+              await deleteDoc(doc(db, "payments", pid));
+            }
           }
         }
-      }
 
-      window.closeModals();
-      showToast("₹300 / ₹100 વિગત અપડેટ થઈ");
+        window.closeModals();
+        showToast("✅ ₹300 / ₹100 વિગત સેવ થઈ");
+      } catch (err) {
+        console.error("Save member error:", err);
+        showToast(`❌ Error: ${err?.code || err?.message || "Save failed"}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
     });
 
     $("admVillage").addEventListener("input", syncAdminSuggestions);

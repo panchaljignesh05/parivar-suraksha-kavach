@@ -258,61 +258,59 @@
       padding: 14px 16px;
       margin-bottom: 14px;
       display: grid;
-      gap: 10px;
+      gap: 12px;
       box-shadow:
         0 16px 32px -12px rgba(0, 0, 0, 0.75),
         0 5px 0 rgba(2, 6, 23, 0.95),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
-    .death-main-item {
-      background: rgba(7, 15, 36, 0.65);
-      border: 1px solid rgba(212, 175, 55, 0.38);
-      border-radius: 13px;
-      padding: 12px 13px;
-      display: grid;
-      gap: 10px;
-      box-shadow:
-        0 3px 0 rgba(2, 6, 23, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .death-main-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
 
-    /* Systematic separate boxes / rows for details */
-    .meta-list {
+    /* 3D Compact Card Style */
+    .death-main-item {
+      background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      padding: 14px 15px;
       display: grid;
       gap: 6px;
-      margin-top: 8px;
+      box-shadow:
+        0 12px 24px -6px rgba(0, 0, 0, 0.72),
+        0 5px 0 rgba(2, 6, 23, 0.95),
+        0 0 18px rgba(212, 175, 55, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(212, 175, 55, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .meta-row {
-      display: grid;
-      grid-template-columns: 92px minmax(0, 1fr);
-      gap: 8px;
-      align-items: baseline;
-      background: rgba(7, 15, 36, 0.56);
-      border: 1px solid rgba(212, 175, 55, 0.22);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.88rem;
-      line-height: 1.4;
-    }
-    .meta-key {
+    .clean-title {
+      font-weight: 800;
+      font-size: 1.06rem;
       color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    }
+    .clean-line {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .clean-line b {
+      color: #f3d87a;
       font-weight: 700;
-      font-size: 0.8rem;
-      white-space: nowrap;
+      margin-right: 4px;
     }
-    .meta-val {
-      color: var(--text);
-      word-break: break-word;
+    .clean-line.besna {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.1);
+      border-left: 3px solid var(--ok);
+      padding: 6px 9px;
+      border-radius: 6px;
+      margin-top: 2px;
     }
-    .meta-row.warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08); }
-    .meta-row.ok { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+    .clean-line.note {
+      color: var(--muted);
+      font-style: italic;
+    }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 13px; }
     .field-input, select {
@@ -423,19 +421,27 @@
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
     .card {
-      background: linear-gradient(165deg, #162a5c, var(--card));
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: linear-gradient(155deg, #1b316b 0%, #0d1d45 55%, #091330 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.48);
       border-radius: 16px;
       padding: 15px;
+      display: grid;
+      gap: 5px;
       box-shadow:
         0 14px 28px -10px rgba(0, 0, 0, 0.7),
         0 4px 0 rgba(2, 6, 23, 0.92),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--gold); }
+    .card h3 {
+      margin: 0 0 4px;
+      font-size: 1.03rem;
+      color: var(--gold);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
     .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
-    .row-actions { display: flex; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
     .pill-ok { color: var(--ok); font-weight: 600; font-size: 0.88rem; }
     .pill-warn { color: #f59e0b; font-weight: 600; font-size: 0.88rem; }
 
@@ -957,15 +963,6 @@
       return chk === iso ? iso : null;
     }
 
-    function renderMetaRows(rows) {
-      return `<div class="meta-list">${rows.filter((r) => r && r.value).map((r) => `
-        <div class="meta-row ${r.tone || ""}">
-          <span class="meta-key">${escapeHtml(r.label)}</span>
-          <span class="meta-val">${escapeHtml(r.value)}</span>
-        </div>
-      `).join("")}</div>`;
-    }
-
     function bindDatePair(textId, pickerId) {
       const txt = $(textId), pic = $(pickerId);
       if (!txt || !pic) return;
@@ -1138,21 +1135,20 @@
       const activeCases = getActiveBannerCases(0, 10);
       if (!activeCases.length) { banner.style.display = "none"; banner.innerHTML = ""; return; }
       banner.style.display = "grid";
-      banner.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="color:var(--gold);">🕯️ અવસાન શ્રદ્ધાંજલિ નોંધ (10 દિવસ સુધી)</strong><span class="muted">11મા દિવસે આપમેળે હટશે; રજિસ્ટરમાં કાયમ રહેશે</span></div>` +
+      banner.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;"><strong style="color:var(--gold);">🕯️ અવસાન શ્રદ્ધાંજલિ નોંધ (10 દિવસ સુધી)</strong><span class="muted">11મા દિવસે આપમેળે હટશે; રજિસ્ટરમાં કાયમ રહેશે</span></div>` +
         activeCases.map((c) => {
           const besnaTxt = buildBesnaLine(c);
           return `
             <div class="death-main-item">
-              <div class="death-main-top">
-                <div style="font-weight:800; font-size:1.02rem; color:var(--gold);">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
-                <button class="btn-gold" type="button" data-html2canvas-ignore="true" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
+              <div class="clean-title">સ્વ. ${escapeHtml(stripSw(c.memberName))}</div>
+              <div class="clean-line"><b>તારીખ:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+              <div class="clean-line"><b>ગામ:</b> ${escapeHtml(c.village || "-")}</div>
+              ${besnaTxt ? `<div class="clean-line besna"><b>બેસણું:</b> ${escapeHtml(besnaTxt)}</div>` : ""}
+              ${c.note ? `<div class="clean-line note"><b>નોંધ:</b> ${escapeHtml(c.note)}</div>` : ""}
+              <div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end; margin-top:8px;">
+                <button class="btn-gold" type="button" data-banner-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
               </div>
-              ${renderMetaRows([
-                { label: "ગામ", value: c.village || "-" },
-                { label: "તારીખ", value: formatDateDMY(c.date) },
-                { label: "બેસણું", value: besnaTxt, tone: besnaTxt ? "ok" : "" },
-                { label: "નોંધ", value: c.note || "" }
-              ])}
             </div>
           `;
         }).join("");
@@ -1540,21 +1536,19 @@
             return `
               <div class="card">
                 <h3>કેસ #${idx + 1}: સ્વ. ${escapeHtml(stripSw(c.memberName))}</h3>
-                ${renderMetaRows([
-                  { label: "ગામ", value: c.village || "-" },
-                  { label: "તારીખ", value: formatDateDMY(c.date) },
-                  { label: "મુદત", value: `${due.deadlineDisplay} (${due.daysLeftText})`, tone: "warn" },
-                  { label: "બેસણું", value: besnaTxt || "પછીથી Edit માં ભરી શકાશે", tone: besnaTxt ? "ok" : "" },
-                  { label: "નોંધ", value: c.note || "" }
-                ])}
+                <div class="clean-line"><b>તારીખ:</b> ${escapeHtml(formatDateDMY(c.date))}</div>
+                <div class="clean-line"><b>ગામ:</b> ${escapeHtml(c.village || "-")}</div>
+                <div class="clean-line"><b>મુદત:</b> <span class="pill-warn">${escapeHtml(due.deadlineDisplay)} (${escapeHtml(due.daysLeftText)})</span></div>
+                ${besnaTxt ? `<div class="clean-line besna"><b>બેસણું:</b> ${escapeHtml(besnaTxt)}</div>` : `<div class="clean-line note"><b>બેસણું:</b> પછીથી Edit માં ભરી શકાશે</div>`}
+                ${c.note ? `<div class="clean-line note"><b>નોંધ:</b> ${escapeHtml(c.note)}</div>` : ""}
                 <div class="box-panel" style="margin-top:8px;">
                   <div style="color:var(--gold);font-weight:700;">કુલ: ₹${sp.total.toLocaleString("en-IN")} (${cPays.length - guests} સભ્ય + ${guests} બિન-સભ્ય)</div>
                   <div class="muted">• રિઝર્વ (${sp.reservePct}%): ₹${sp.reserve}<br>• ખર્ચ (${sp.expensePct}%): ₹${sp.expense}<br>• સહાય (${sp.familyPct}%): <strong style="color:var(--ok);">₹${sp.family}</strong></div>
                   <details><summary class="muted" style="cursor:pointer;color:var(--gold);">કાયમી લિસ્ટ (${cPays.length})</summary><div class="muted" style="margin-top:6px;">${namesHtml}</div></details>
                 </div>
                 <div class="row-actions" data-html2canvas-ignore="true">
-                  <button class="btn-gold" type="button" data-open-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
                   ${hasPerm("addCase") ? `<button class="btn-outline" type="button" data-edit-case="${c.id}">Edit બેસણું</button>` : ""}
+                  <button class="btn-gold" type="button" data-open-case="${c.id}">₹100 લિસ્ટ ખોલો</button>
                 </div>
               </div>
             `;
@@ -1580,13 +1574,11 @@
             return `
               <div class="card">
                 <h3>${escapeHtml(m.name || "-")}</h3>
-                ${renderMetaRows([
-                  { label: "ગામ", value: m.village || "-" },
-                  { label: "શહેર", value: m.city || "" },
-                  { label: "મોબાઈલ", value: m.phone || "-" },
-                  { label: "સ્થિતિ", value: isPaid ? "₹100 ભરેલા" : "₹100 બાકી", tone: isPaid ? "ok" : "warn" }
-                ])}
-                ${!isPaid && canPay100 ? `<div class="row-actions" data-html2canvas-ignore="true"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}
+                <div class="clean-line"><b>ગામ:</b> ${escapeHtml(m.village || "-")}</div>
+                ${m.city ? `<div class="clean-line"><b>શહેર:</b> ${escapeHtml(m.city)}</div>` : ""}
+                <div class="clean-line"><b>મોબાઈલ:</b> ${escapeHtml(m.phone || "-")}</div>
+                <div class="clean-line"><b>સ્થિતિ:</b> <span class="${isPaid ? "pill-ok" : "pill-warn"}">${isPaid ? "₹100 ભરેલા" : "₹100 બાકી"}</span></div>
+                ${!isPaid && canPay100 ? `<div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-gold" type="button" data-pay100="${m.id}">₹100 જમા કરો</button></div>` : ""}
               </div>
             `;
           }).join("");
@@ -1605,7 +1597,7 @@
       if (state.tab === "folders" && !state.selectedVillage && !q) {
         const map = new Map();
         state.members.forEach((m) => { const v = (m.village || "અન્ય").trim(); map.set(v, (map.get(v) || 0) + 1); });
-        area.innerHTML = `<div class="case-banner"><strong style="color:var(--gold);">📁 ગામ વાઈઝ ફોલ્ડર્સ</strong></div>` + [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3>${renderMetaRows([{ label: "સભ્યો", value: `${count}` }])}<div class="row-actions" data-html2canvas-ignore="true"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("");
+        area.innerHTML = `<div class="case-banner"><strong style="color:var(--gold);">📁 ગામ વાઈઝ ફોલ્ડર્સ</strong></div>` + [...map.entries()].map(([v, count]) => `<div class="card"><h3>📁 ${escapeHtml(v)}</h3><div class="clean-line"><b>સભ્યો:</b> ${count}</div><div class="row-actions" data-html2canvas-ignore="true" style="justify-content:flex-end;"><button class="btn-outline" type="button" data-open-village="${escapeHtml(v)}">ખોલો</button></div></div>`).join("");
         area.querySelectorAll("[data-open-village]").forEach((btn) => btn.addEventListener("click", () => { state.selectedVillage = btn.dataset.openVillage; $("villageFilter").value = state.selectedVillage; renderApp(); }));
         return;
       }
@@ -1614,14 +1606,12 @@
       area.innerHTML = filtered.map((m) => `
         <div class="card">
           <h3>${escapeHtml(m.name || "-")}</h3>
-          ${renderMetaRows([
-            { label: "ગામ", value: m.village || "-" },
-            { label: "શહેર", value: m.city || "" },
-            { label: "સરનામું", value: m.address || "" },
-            { label: "મોબાઈલ", value: m.phone || "-" },
-            { label: "Gmail", value: m.email || "" },
-            { label: "₹300 ફી", value: m.feePaid ? "ભરેલ" : "બાકી", tone: m.feePaid ? "ok" : "warn" }
-          ])}
+          <div class="clean-line"><b>ગામ:</b> ${escapeHtml(m.village || "-")}</div>
+          ${m.city ? `<div class="clean-line"><b>શહેર:</b> ${escapeHtml(m.city)}</div>` : ""}
+          ${m.address ? `<div class="clean-line"><b>સરનામું:</b> ${escapeHtml(m.address)}</div>` : ""}
+          <div class="clean-line"><b>મોબાઈલ:</b> ${escapeHtml(m.phone || "-")}</div>
+          ${m.email ? `<div class="clean-line"><b>Gmail:</b> ${escapeHtml(m.email)}</div>` : ""}
+          <div class="clean-line"><b>₹300 ફી:</b> <span class="${m.feePaid ? "pill-ok" : "pill-warn"}">${m.feePaid ? "ભરેલ" : "બાકી"}</span></div>
           <div class="row-actions" data-html2canvas-ignore="true">
             ${!m.feePaid && hasPerm("collect300", m.village) ? `<button class="btn-gold" type="button" data-pay300="${m.id}">+₹300</button>` : ""}
             ${hasPerm("addMember", m.village) ? `<button class="btn-outline" type="button" data-edit="${m.id}">Edit</button>` : ""}
